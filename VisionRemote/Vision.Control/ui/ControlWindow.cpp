@@ -711,8 +711,9 @@ void ControlWindow::syncStreams(const std::vector<ControlSession::Tile>& tiles)
         full.longEdge = static_cast<uint16_t>(edge);
         full.edgeLock = static_cast<uint8_t>(m_config.lockPictureEdge()
             ? RemoteConst::kEdgeLockFixed : RemoteConst::kEdgeLockAdaptive);
-        full.codec = static_cast<uint8_t>(m_config.streamCodec >= 0 && m_config.streamCodec <= 4
-            ? m_config.streamCodec : 0);
+        // 旧配置里的 JPEG / H.264 不再当默认。只有原图才保持整帧，其余走差分
+        const int stored = m_config.streamCodec;
+        full.codec = static_cast<uint8_t>(stored == 3 ? 3 : 4);
         m_session.subscribe(tile.peerId, full);
         m_stream[tile.peerId] = want;
     }
@@ -1436,7 +1437,7 @@ void ControlWindow::connectByCode(const QString& deviceIdText, const QString& ac
     }
     QApplication::setOverrideCursor(Qt::WaitCursor);
     const bool opened = m_session.dialAccess(host.toStdString(), m_config.accessPort, deviceId.toStdString(),
-        accessCode.toStdString(), &err);
+        accessCode.toStdString(), m_config.accessKey.toStdString(), &err);
     QApplication::restoreOverrideCursor();
     if (!opened) {
         QMessageBox::warning(this, windowTitle(),

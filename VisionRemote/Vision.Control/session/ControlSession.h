@@ -12,6 +12,7 @@
 #include "DeskDelta.h"
 #include "H264Codec.h"
 #include "Messages.h"
+#include "RemoteAuth.h"
 #include "RemoteIdentity.h"
 #include "RemoteTcp.h"
 #include <map>
@@ -171,7 +172,8 @@ public:
      * @brief 用设备 ID 和验证码连固定域名。局域网反连、直连、中继不走这里
      * @param code 被控端屏幕上的 6 位验证码，连上后自动申请操作
      */
-    bool dialAccess(const std::string& host, int port, const std::string& deviceId, const std::string& code, std::string* err);
+    bool dialAccess(const std::string& host, int port, const std::string& deviceId, const std::string& code,
+        const std::string& accessKey, std::string* err);
     /** @brief 所有设备状态的拷贝，含最新 JPEG */
     std::vector<Tile> tiles() const;
 
@@ -227,6 +229,8 @@ private:
         ConfigMsg config;           ///< 待下发的共享配置
         SubscribeMsg subscribe;     ///< 待下发的订阅
         AuthRequestMsg auth;        ///< 待发的认证请求
+        std::string authSecret;     ///< 无人值守密码，只留内存，用来回答挑战。不进界面快照
+        int authRound;              ///< 密码挑战已回答次数，避免来回重试
         std::string downPath;       ///< 正在接收的本地路径
         uint32_t downId;            ///< 正在接收的传输号
         bool upOn;                  ///< 正在向被控端上传
@@ -247,7 +251,8 @@ private:
         uint8_t videoDecCodec;      ///< 解码器当前对应的 codec，切换时重建
         /** @brief 无待发数据 */
         Machine()
-            : lastRx(0)
+            : authRound(0)
+            , lastRx(0)
             , wantAuth(false)
             , wantRelease(false)
             , wantConfig(false)

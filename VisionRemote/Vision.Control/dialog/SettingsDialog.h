@@ -100,6 +100,7 @@ private:
     QLineEdit* m_relayKey;          ///< 中继口令
     QLineEdit* m_accessHost;        ///< 识别码域名
     QSpinBox* m_accessPort;         ///< 识别码端口
+    QLineEdit* m_accessKey;         ///< 识别码配对口令
     QLineEdit* m_shotDir;           ///< 截图保存目录
     SwitchButton* m_autoRecord;     ///< 取得操作时自动录制
     QLineEdit* m_recordDir;         ///< 录屏目录

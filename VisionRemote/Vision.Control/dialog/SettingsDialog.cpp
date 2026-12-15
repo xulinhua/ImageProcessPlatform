@@ -275,6 +275,11 @@ QWidget* SettingsDialog::buildNetwork(bool listening)
     m_accessPort->setValue(443);
     m_accessPort->setFixedWidth(90);
     addRow(access, QString::fromUtf8("域名"), line(m_accessHost, new QLabel(QString::fromUtf8("端口"), body), m_accessPort));
+    m_accessKey = new QLineEdit(body);
+    m_accessKey->setEchoMode(QLineEdit::Password);
+    m_accessKey->setFixedWidth(200);
+    m_accessKey->setPlaceholderText(QString::fromUtf8("与被控端相同，不能留空"));
+    addRow(access, QString::fromUtf8("配对口令"), line(m_accessKey));
 
     QGridLayout* order = group(col, QString::fromUtf8("连接顺序"));
     m_orderList = new QListWidget(body);
@@ -421,7 +426,7 @@ QWidget* SettingsDialog::buildPicture()
     m_streamCodec->addItem(QString::fromUtf8("差分"), 4);
     m_streamCodec->setFixedWidth(140);
     m_streamCodec->setToolTip(QString::fromUtf8("新会话默认发送方式。会话工具条可随时改，方便对比带宽与画质"));
-    m_streamCodec->setToolTip(QString::fromUtf8("原图带宽很大；H.264 需 openh264.dll 或系统编码器。新会话默认发送方式，会话工具条可随时改。"));
+    m_streamCodec->setToolTip(QString::fromUtf8("默认差分：只发变化区域，帧率和分辨率不变。H.264 文字会发虚，不作为默认。"));
     addRow(codec, QString::fromUtf8("默认发送"), line(m_streamCodec));
     col->addStretch(1);
     return body;
@@ -590,6 +595,9 @@ void SettingsDialog::load(const ControlConfig& config)
     if (m_accessPort) {
         m_accessPort->setValue(config.accessPort > 0 ? config.accessPort : 443);
     }
+    if (m_accessKey) {
+        m_accessKey->setText(config.accessKey);
+    }
     m_shotDir->setText(QDir::toNativeSeparators(config.shotDir));
     m_autoRecord->setChecked(config.autoRecord);
     m_recordDir->setText(QDir::toNativeSeparators(config.recordDir.isEmpty() ? config.shotDir : config.recordDir));
@@ -710,6 +718,9 @@ void SettingsDialog::store()
     }
     if (m_accessPort) {
         m_config->accessPort = m_accessPort->value();
+    }
+    if (m_accessKey) {
+        m_config->accessKey = m_accessKey->text();
     }
     m_config->shotDir = m_shotDir->text().trimmed();
     m_config->autoRecord = m_autoRecord->isChecked();

@@ -50,7 +50,7 @@ ControlConfig::ControlConfig()
     , cols(3)
     , defaultFps(RemoteConst::kMaxFpsDefault)
     , defaultQuality(1)
-    , streamCodec(1)
+    , streamCodec(4)
     , adaptive(true)
     , resolutionMode(0)
     , resolutionWidth(1920)
@@ -101,6 +101,7 @@ void ControlConfig::load()
     relayKey = obj.value("relayKey").toString(relayKey);
     accessHost = obj.value("accessHost").toString(accessHost);
     accessPort = obj.value("accessPort").toInt(accessPort);
+    accessKey = obj.value("accessKey").toString(accessKey);
     rows = obj.value("rows").toInt(rows);
     cols = obj.value("cols").toInt(cols);
     defaultFps = obj.value("defaultFps").toInt(defaultFps);
@@ -218,6 +219,7 @@ void ControlConfig::save() const
     obj.insert("relayKey", relayKey);
     obj.insert("accessHost", accessHost);
     obj.insert("accessPort", accessPort);
+    obj.insert("accessKey", accessKey);
     obj.insert("rows", rows);
     obj.insert("cols", cols);
     obj.insert("defaultFps", defaultFps);

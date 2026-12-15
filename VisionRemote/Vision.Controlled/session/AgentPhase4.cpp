@@ -85,24 +85,49 @@ bool AgentSession::pathAllowed(const std::wstring& path) const
     if (path.find(L"..") != std::wstring::npos) {
         return false;
     }
-    const std::wstring full = canonicalPath(path);
+    std::wstring full = canonicalPath(path);
+    // 目标还不存在时，最终路径解析不到重解析点。改用已存在的最近父目录判断是否逃出根
+    if (GetFileAttributesW(full.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        std::wstring parent = full;
+        while (parent.size() > 3) {
+            const size_t slash = parent.find_last_of(L"\\/");
+            if (slash == std::wstring::npos || slash < 3) {
+                break;
+            }
+            parent.resize(slash);
+            if (GetFileAttributesW(parent.c_str()) != INVALID_FILE_ATTRIBUTES) {
+                const std::wstring resolved = canonicalPath(parent);
+                const std::wstring rest = full.substr(parent.size());
+                full = resolved + rest;
+                break;
+            }
+        }
+    }
     if (full.size() < 3 || full[1] != L':') {
         return false;
     }
-    std::lock_guard<std::mutex> lock(m_mu);
-    // 未配置根目录：任意本机盘符路径都允许
-    if (m_roots.empty()) {
+    std::vector<std::wstring> roots;
+    {
+        std::lock_guard<std::mutex> lock(m_mu);
+        roots = m_roots;
+    }
+    // 未配置根目录：任意本机盘符路径都允许，便于文件传输
+    if (roots.empty()) {
         return full[2] == L'\\' || full.size() == 2;
     }
-    for (size_t i = 0; i < m_roots.size(); ++i) {
-        std::wstring root = m_roots[i];
-        if (!root.empty() && root.back() != L'\\') {
+    for (size_t i = 0; i < roots.size(); ++i) {
+        std::wstring root = canonicalPath(roots[i]);
+        if (root.empty()) {
+            continue;
+        }
+        if (root.back() != L'\\') {
             root += L'\\';
         }
-        if (full.size() >= root.size() && _wcsnicmp(full.c_str(), root.c_str(), root.size()) == 0) {
-            return true;
+        std::wstring probe = full;
+        if (probe.back() != L'\\') {
+            probe += L'\\';
         }
-        if (full.size() + 1 == root.size() && _wcsnicmp((full + L"\\").c_str(), root.c_str(), root.size()) == 0) {
+        if (probe.size() >= root.size() && _wcsnicmp(probe.c_str(), root.c_str(), root.size()) == 0) {
             return true;
         }
     }
@@ -147,7 +172,7 @@ std::string AgentSession::listDirectory(const std::wstring& path) const
             roots = m_roots;
         }
         if (roots.empty()) {
-            // 空=全部盘符（固定/移动/网络等，跳过光驱无介质也可列根）
+            // 空=全部盘符（固定/移动/网络等，跳过无效盘）
             const DWORD mask = GetLogicalDrives();
             for (int i = 0; i < 26; ++i) {
                 if ((mask & (1u << i)) == 0) {

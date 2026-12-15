@@ -106,6 +106,7 @@ AgentWindow::AgentWindow(QWidget* parent)
     , m_cleanNotify(0)
     , m_accessOn(0)
     , m_accessHost(0)
+    , m_accessKey(0)
     , m_accessPort(0)
     , m_production(0)
     , m_allowHighest(0)
@@ -186,6 +187,9 @@ AgentWindow::AgentWindow(QWidget* parent)
     }
     if (m_relayKey) {
         QObject::connect(m_relayKey, &QLineEdit::editingFinished, [this]() { applyLink(); });
+    }
+    if (m_accessKey) {
+        QObject::connect(m_accessKey, &QLineEdit::editingFinished, [this]() { applyLink(); });
     }
     if (m_relayPort) {
         QObject::connect(m_relayPort, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), [this](int) { applyLink(); });
@@ -730,6 +734,11 @@ QWidget* AgentWindow::buildConnectionPage(QWidget* parent)
     m_accessPort->setValue(443);
     m_accessPort->setFixedWidth(90);
     col->addWidget(line(m_accessOn, m_accessHost, m_accessPort));
+    m_accessKey = new QLineEdit(page);
+    m_accessKey->setEchoMode(QLineEdit::Password);
+    m_accessKey->setFixedWidth(200);
+    m_accessKey->setPlaceholderText(QString::fromUtf8("与中控台相同的配对口令"));
+    col->addWidget(line(new QLabel(QString::fromUtf8("识别码口令"), page), m_accessKey));
     m_cleanOnStart = new QCheckBox(QString::fromUtf8("启动时清理"), page);
     m_cleanOnStart->setChecked(true);
     m_cleanOnStart->setToolTip(QString::fromUtf8("启动时结束其他同名界面进程，并放开它们留下的直连、局域网查看和发现端口。不结束 Windows 服务和会话代理"));
@@ -963,7 +972,7 @@ QWidget* AgentWindow::buildPicturePage(QWidget* parent)
     QLabel* codecLabel = new QLabel(QString::fromUtf8("发送编码"), page);
     codecLabel->setProperty("role", "key");
     m_preferCodec = new QComboBox(page);
-    m_preferCodec->addItem(QString::fromUtf8("自动(优先 JPEG)"), 0);
+    m_preferCodec->addItem(QString::fromUtf8("自动(差分)"), 0);
     m_preferCodec->addItem(QString::fromUtf8("JPEG"), 1);
     m_preferCodec->addItem(QString::fromUtf8("H.264"), 2);
     m_preferCodec->addItem(QString::fromUtf8("原图 BGRA"), 3);
@@ -1270,7 +1279,10 @@ void AgentWindow::loadConfig()
     }
     if (m_accessHost) {
         const QString host = obj.value("accessHost").toString();
-        m_accessHost->setText(host.isEmpty() ? QString::fromUtf8(RemotePorts::accessHost()) : host);
+     
+    if (m_accessKey) {
+        m_accessKey->setText(obj.value("accessKey").toString());
+    }   m_accessHost->setText(host.isEmpty() ? QString::fromUtf8(RemotePorts::accessHost()) : host);
     }
     if (m_accessPort) {
         const int accessPort = obj.value("accessPort").toInt(443);
@@ -1320,8 +1332,9 @@ void AgentWindow::loadConfig()
         m_pipelineWorkers->setValue(workers <= 0 ? 0 : 1);
     }
     if (m_preferCodec) {
-        const int codec = obj.value("preferCodec").toInt(0);
-        const int idx = m_preferCodec->findData(codec >= 0 && codec <= 4 ? codec : 0);
+        const int stored = obj.value("preferCodec").toInt(0);
+        const int codec = stored == 3 ? 3 : (stored == 2 ? 2 : 0);
+        const int idx = m_preferCodec->findData(codec);
         m_preferCodec->blockSignals(true);
         m_preferCodec->setCurrentIndex(idx >= 0 ? idx : 0);
         m_preferCodec->blockSignals(false);
@@ -1377,6 +1390,7 @@ void AgentWindow::saveConfig() const
     obj.insert("relayKey", m_relayKey ? m_relayKey->text() : QString());
     obj.insert("cleanOnStart", !m_cleanOnStart || m_cleanOnStart->isChecked());
     obj.insert("cleanNotify", !m_cleanNotify || m_cleanNotify->isChecked());
+    obj.insert("accessKey", m_accessKey ? m_accessKey->text() : QString());
     obj.insert("accessOn", m_accessOn && m_accessOn->isChecked());
     obj.insert("accessHost", m_accessHost ? m_accessHost->text().trimmed() : QString::fromUtf8(RemotePorts::accessHost()));
     obj.insert("accessPort", m_accessPort ? m_accessPort->value() : 443);
@@ -1492,7 +1506,8 @@ void AgentWindow::apply()
     m_session.setExtraHosts(parseExtraHosts());
     std::string err;
     if (m_accessOn && m_accessHost && m_accessPort) {
-        m_session.setAccess(m_accessOn->isChecked(), m_accessHost->text().trimmed().toStdString(), m_accessPort->value());
+        m_session.setAccess(m_accessOn->isChecked(), m_accessHost->text().trimmed().toStdString(), m_accessPort->value(),
+            m_accessKey ? m_accessKey->text().toStdString() : std::string());
     }
     if (!m_session.start(host.toUtf8().constData(), port, m_title->text().trimmed().toStdWString(),
             m_process->process().toStdWString(), m_desktop->isChecked(), monitorValue(), &err)) {
@@ -1523,7 +1538,8 @@ void AgentWindow::applyLink()
             m_relayPort->value(), m_relayKey->text().toStdString());
     }
     if (m_accessOn && m_accessHost && m_accessPort) {
-        m_session.setAccess(m_accessOn->isChecked(), m_accessHost->text().trimmed().toStdString(), m_accessPort->value());
+        m_session.setAccess(m_accessOn->isChecked(), m_accessHost->text().trimmed().toStdString(), m_accessPort->value(),
+            m_accessKey ? m_accessKey->text().toStdString() : std::string());
     }
     if (m_directOn && m_directPort) {
         std::string err;

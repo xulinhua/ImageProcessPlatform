@@ -22,7 +22,16 @@ class RemoteIdentity;
  */
 class AccessTunnel {
 public:
-    static const char* token();
+    /**
+     * @brief 把配置里的识别码口令收成可放进 REG/OPEN 的一段
+     * @note 不再使用写死的 vision-access。空口令返回空串，调用方应拒绝配对
+     */
+    static std::string tokenWord(const std::string& raw);
+    /**
+     * @brief 本机识别码口令。没有配置时生成一份，写到 config\\access-token
+     * @note 远程首页两端在同一进程，用这一份；分进程部署须在两边填同一口令
+     */
+    static std::string token();
     static const char* defaultHost();
 
     /**

@@ -144,6 +144,7 @@ private:
     int m_fps;                  ///< 帧率上限，最高按 30 发
     int m_imageW;               ///< 最近一帧发给中控台的宽
     int m_imageH;               ///< 最近一帧发给中控台的高
+    int m_codec;                ///< 订阅编码，0/1/4 走差分，3 走整帧 JPEG
     uint64_t m_nextFrame;       ///< 下一帧的单调时钟毫秒
     uint64_t m_nextBeat;        ///< 下一次心跳的单调时钟毫秒
     uint64_t m_nextPreview;     ///< 下一张送出预览的单调时钟毫秒

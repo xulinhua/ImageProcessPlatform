@@ -16,7 +16,74 @@
 #include <QJsonObject>
 #include <QSaveFile>
 
+#include <vector>
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <wincrypt.h>
+
+#pragma comment(lib, "crypt32.lib")
+
 namespace Vision {
+
+namespace {
+
+QString sealPassword(const QString& plain)
+{
+    if (plain.isEmpty()) {
+        return QString();
+    }
+    const QByteArray utf8 = plain.toUtf8();
+    DATA_BLOB in;
+    in.pbData = reinterpret_cast<BYTE*>(const_cast<char*>(utf8.constData()));
+    in.cbData = static_cast<DWORD>(utf8.size());
+    DATA_BLOB out = {};
+    if (!CryptProtectData(&in, L"Vision.Remote.Device", 0, 0, 0, 0, &out) || !out.pbData || out.cbData == 0) {
+        return QString();
+    }
+    DWORD chars = 0;
+    CryptBinaryToStringA(out.pbData, out.cbData, CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF, 0, &chars);
+    std::string b64(chars ? chars : 1, '\0');
+    if (!CryptBinaryToStringA(out.pbData, out.cbData, CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF, &b64[0], &chars)) {
+        LocalFree(out.pbData);
+        return QString();
+    }
+    LocalFree(out.pbData);
+    if (chars > 0 && b64[chars - 1] == '\0') {
+        --chars;
+    }
+    return QString::fromLatin1("dpapi:") + QString::fromLatin1(b64.data(), static_cast<int>(chars));
+}
+
+QString openPassword(const QString& stored)
+{
+    if (!stored.startsWith(QLatin1String("dpapi:"))) {
+        return stored;
+    }
+    const QByteArray b64 = stored.mid(6).toLatin1();
+    DWORD bytes = 0;
+    if (!CryptStringToBinaryA(b64.constData(), static_cast<DWORD>(b64.size()), CRYPT_STRING_BASE64, 0, &bytes, 0, 0) || bytes == 0) {
+        return QString();
+    }
+    std::vector<BYTE> blob(bytes);
+    if (!CryptStringToBinaryA(b64.constData(), static_cast<DWORD>(b64.size()), CRYPT_STRING_BASE64, blob.data(), &bytes, 0, 0)) {
+        return QString();
+    }
+    DATA_BLOB in;
+    in.pbData = blob.data();
+    in.cbData = bytes;
+    DATA_BLOB out = {};
+    if (!CryptUnprotectData(&in, 0, 0, 0, 0, 0, &out) || !out.pbData) {
+        return QString();
+    }
+    const QString plain = QString::fromUtf8(reinterpret_cast<const char*>(out.pbData), static_cast<int>(out.cbData));
+    LocalFree(out.pbData);
+    return plain;
+}
+
+}
 
 DeviceStore::DeviceStore()
     : m_path(RemoteFiles::configFile("devices.json"))
@@ -64,7 +131,7 @@ void DeviceStore::load()
         device.quality = obj.value("quality").toInt(-1);
         device.highestPrivilege = obj.value("highestPrivilege").toInt(-1);
         device.rememberPassword = obj.value("rememberPassword").toBool(false);
-        device.password = device.rememberPassword ? obj.value("password").toString() : QString();
+        device.password = device.rememberPassword ? openPassword(obj.value("password").toString()) : QString();
         if (device.linkMode < 0 || device.linkMode > 3) {
             device.linkMode = 0;
         }
@@ -106,8 +173,11 @@ void DeviceStore::save() const
         obj.insert("quality", device.quality);
         obj.insert("highestPrivilege", device.highestPrivilege);
         obj.insert("rememberPassword", device.rememberPassword);
-        if (device.rememberPassword) {
-            obj.insert("password", device.password);
+        if (device.rememberPassword && !device.password.isEmpty()) {
+            const QString sealed = sealPassword(device.password);
+            if (!sealed.isEmpty()) {
+                obj.insert("password", sealed);
+            }
         }
         devices.append(obj);
     }

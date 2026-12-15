@@ -8,6 +8,7 @@
 #ifndef REMOTE_CLIENT_DESK_H
 #define REMOTE_CLIENT_DESK_H
 
+#include "DeskDelta.h"
 #include "Messages.h"
 
 #include <X11/Xlib.h>
@@ -32,9 +33,9 @@ public:
     std::string summary() const;
 
     /**
-     * @brief 抓整屏，按长边缩小后压成 JPEG
+     * @brief 抓整屏，按长边缩小后压成差分。没变化时返回 false，不表示失败
      * @param longEdge RemoteConst::kNativeEdge（65535）表示不缩小
-     * @param quality JPEG 质量 1–100
+     * @param quality 保留，差分不再按 JPEG 质量压糊
      */
     bool grabJpeg(int longEdge, int quality, CommBytes* jpeg, int* imageW, int* imageH, std::string* err);
     /**
@@ -106,7 +107,8 @@ private:
     int m_srcH;                 ///< 这一帧的高
     int m_capX;                 ///< 这一帧在屏幕上的左上角
     int m_capY;                 ///< 这一帧在屏幕上的左上角
-    std::vector<unsigned char> m_rgb; ///< 缩小后的 RGB，送给 libjpeg
+    std::vector<unsigned char> m_bgra; ///< 缩小后的 BGRA，送给差分
+    DeskDelta m_delta;                 ///< 相对上一帧的搬移和补丁
 };
 
 }

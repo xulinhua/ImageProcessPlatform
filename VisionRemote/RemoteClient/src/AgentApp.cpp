@@ -134,6 +134,7 @@ int AgentApp::run(int argc, char** argv)
     m_fps = 15;
     m_imageW = 0;
     m_imageH = 0;
+    m_codec = 4;
     m_nextFrame = 0;
     m_nextBeat = 0;
     m_nextDial = 0;
@@ -377,6 +378,11 @@ void AgentApp::handle(const Frame::Packet& packet)
             const bool on = sub.enable != 0;
             if (sub.stream == 1) {
                 m_mainOn = on;
+                if (sub.codec == 3) {
+                    m_codec = 3;
+                } else if (sub.codec != 0) {
+                    m_codec = 4;
+                }
                 tune(sub.maxFps, sub.jpegQuality, sub.longEdge, false);
             } else {
                 m_thumbOn = on;
@@ -469,7 +475,7 @@ void AgentApp::sendPictures()
                 picture.clientH = static_cast<uint32_t>(h);
                 picture.imageW = static_cast<uint32_t>(w);
                 picture.imageH = static_cast<uint32_t>(h);
-                picture.codec = 1;
+                picture.codec = m_codec == 3 ? 1 : 4;
                 picture.key = 1;
                 // 1 表示这块画面可以申请操作。当前有没有人拿着操作权，由认证结果另说。
                 picture.operable = 1;
@@ -477,7 +483,7 @@ void AgentApp::sendPictures()
                 bool sentMain = false;
                 if (m_mainOn) {
                     sentMain = sendPacked(Messages::packPicture(picture, Frame::ChVideo, &err));
-                    if (sentMain) {
+                    if (sentMain && picture.codec == 1) {
                         showPreview(picture.jpeg, w, h);
                     }
                 }

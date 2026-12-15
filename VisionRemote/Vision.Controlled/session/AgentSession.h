@@ -154,7 +154,7 @@ public:
     /** @brief 允许远端的权限，Perm* 按位或。观看始终保留。关掉操作会立刻收回键鼠 */
     void setAllow(uint32_t mask);
     /**
-     * @brief 允许最高权限：对中控台开放全部权限，跳过现场确认/工站拦截；中控台 AuthMethodHighest 始终放行
+     * @brief 允许最高权限：对中控台开放全部权限，跳过现场确认/工站拦截。中控台 AuthMethodHighest 始终放行
      */
     void setAllowHighest(bool on);
     /** @brief 当前是否允许这一项。bit 取 PermOperate 等 */
@@ -205,7 +205,9 @@ public:
      * @brief 识别码通道。没连上生产中控台时，挂到固定域名等对方用设备 ID 来连
      * @note 反连、直连、局域网中继优先，这条只在那些都没连上时使用
      */
-    void setAccess(bool on, const std::string& host, int port);
+    void setAccess(bool on, const std::string& host, int port, const std::string& pairKey = std::string());
+    /** @brief 当前识别码配对口令。远程首页用它去连本机挂上的那条通道 */
+    std::string accessPairKey() const;
     /** @brief 生产保护：操作必须现场确认。工站文件 block 为真时直接拒绝操作 */
     void setProduction(bool on);
     /**
@@ -571,6 +573,9 @@ private:
     RawFrame m_raw;                 ///< 最新原始帧
     uint64_t m_rawSeq;              ///< 原始帧序号，抓屏线程写
     uint64_t m_rawTaken;            ///< 编码线程已取到的序号
+    CommBytes m_lastRaw;            ///< 编码线程上一帧像素，相同则不再编码
+    int m_lastRawW;                 ///< 上一帧宽
+    int m_lastRawH;                 ///< 上一帧高
 
     int m_confirm;                      ///< 来访确认策略，取 Confirm 的值
     std::vector<std::string> m_trusted; ///< 信任的控制端显示名（UTF-8）
@@ -590,6 +595,7 @@ private:
     bool m_accessOn;                ///< 允许识别码通道
     std::string m_accessHost;       ///< 识别码域名
     int m_accessPort;               ///< 识别码端口，一般是 443
+    std::string m_accessKey;        ///< 识别码配对口令，须与中控台一致
     uintptr_t m_accessReady;        ///< 已收到 GO 的本机套接字，收包线程取走
     bool m_accessGate;              ///< 这次会话来自识别码：验证码通过前不发画面
 };

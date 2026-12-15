@@ -25,6 +25,8 @@ add_executable(RemoteClient
     src/FileBox.cpp
     src/protocol/Frame.cpp
     src/protocol/Messages.cpp
+    src/protocol/PixelPack.cpp
+    src/protocol/DeskDelta.cpp
     remoteclient.qrc
 )
 

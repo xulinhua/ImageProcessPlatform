@@ -196,7 +196,112 @@ bool RemoteAuth::checkPassword(const std::string& password) const
     if (!pbkdf2(password, m_salt, sizeof(m_salt), dig, sizeof(dig))) {
         return false;
     }
-    return std::memcmp(dig, m_hash, sizeof(m_hash)) == 0;
+    return equalSecret(std::string(reinterpret_cast<const char*>(dig), sizeof(dig)),
+        std::string(reinterpret_cast<const char*>(m_hash), sizeof(m_hash)));
+}
+
+namespace {
+
+bool hmacSha256(const unsigned char* key, size_t keyLen, const unsigned char* data, size_t dataLen,
+    unsigned char out[32])
+{
+    BCRYPT_ALG_HANDLE alg = nullptr;
+    BCRYPT_HASH_HANDLE hash = nullptr;
+    if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, BCRYPT_ALG_HANDLE_HMAC_FLAG) != 0) {
+        return false;
+    }
+    const bool ok = BCryptCreateHash(alg, &hash, nullptr, 0,
+            const_cast<PUCHAR>(key), static_cast<ULONG>(keyLen), 0) == 0
+        && BCryptHashData(hash, const_cast<PUCHAR>(data), static_cast<ULONG>(dataLen), 0) == 0
+        && BCryptFinishHash(hash, out, 32, 0) == 0;
+    if (hash) {
+        BCryptDestroyHash(hash);
+    }
+    BCryptCloseAlgorithmProvider(alg, 0);
+    return ok;
+}
+
+} // namespace
+
+std::string RemoteAuth::makeChallenge() const
+{
+    if (!m_hasPassword) {
+        return std::string();
+    }
+    unsigned char nonce[16];
+    if (BCryptGenRandom(nullptr, nonce, sizeof(nonce), BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) {
+        return std::string();
+    }
+    return toHex(m_salt, sizeof(m_salt)) + "." + toHex(nonce, sizeof(nonce));
+}
+
+bool RemoteAuth::checkPasswordProof(const std::string& proofHex, const std::string& challenge) const
+{
+    if (!m_hasPassword || proofHex.size() != 64) {
+        return false;
+    }
+    const size_t dot = challenge.find('.');
+    if (dot == std::string::npos || dot + 1 >= challenge.size()) {
+        return false;
+    }
+    unsigned char salt[kSaltBytes];
+    unsigned char nonce[16];
+    unsigned char proof[32];
+    if (!fromHex(challenge.substr(0, dot), salt, sizeof(salt))
+        || !fromHex(challenge.substr(dot + 1), nonce, sizeof(nonce))
+        || !fromHex(proofHex, proof, sizeof(proof))) {
+        return false;
+    }
+    if (!equalSecret(std::string(reinterpret_cast<const char*>(salt), sizeof(salt)),
+            std::string(reinterpret_cast<const char*>(m_salt), sizeof(m_salt)))) {
+        return false;
+    }
+    unsigned char expect[32];
+    if (!hmacSha256(m_hash, sizeof(m_hash), nonce, sizeof(nonce), expect)) {
+        return false;
+    }
+    return equalSecret(std::string(reinterpret_cast<const char*>(proof), sizeof(proof)),
+        std::string(reinterpret_cast<const char*>(expect), sizeof(expect)));
+}
+
+std::string RemoteAuth::passwordProof(const std::string& password, const std::string& challenge) const
+{
+    if (password.empty()) {
+        return std::string();
+    }
+    const size_t dot = challenge.find('.');
+    if (dot == std::string::npos || dot + 1 >= challenge.size()) {
+        return std::string();
+    }
+    unsigned char salt[kSaltBytes];
+    unsigned char nonce[16];
+    if (!fromHex(challenge.substr(0, dot), salt, sizeof(salt))
+        || !fromHex(challenge.substr(dot + 1), nonce, sizeof(nonce))) {
+        return std::string();
+    }
+    unsigned char key[kHashBytes];
+    if (!pbkdf2(password, salt, sizeof(salt), key, sizeof(key))) {
+        return std::string();
+    }
+    unsigned char mac[32];
+    if (!hmacSha256(key, sizeof(key), nonce, sizeof(nonce), mac)) {
+        SecureZeroMemory(key, sizeof(key));
+        return std::string();
+    }
+    SecureZeroMemory(key, sizeof(key));
+    return toHex(mac, sizeof(mac));
+}
+
+bool RemoteAuth::equalSecret(const std::string& a, const std::string& b)
+{
+    const size_t n = a.size() > b.size() ? a.size() : b.size();
+    unsigned char diff = static_cast<unsigned char>(a.size() ^ b.size());
+    for (size_t i = 0; i < n; ++i) {
+        const unsigned char ca = i < a.size() ? static_cast<unsigned char>(a[i]) : 0;
+        const unsigned char cb = i < b.size() ? static_cast<unsigned char>(b[i]) : 0;
+        diff = static_cast<unsigned char>(diff | (ca ^ cb));
+    }
+    return diff == 0;
 }
 
 bool RemoteAuth::onFail(uint32_t* lockSecLeft)

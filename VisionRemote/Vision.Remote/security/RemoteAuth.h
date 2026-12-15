@@ -44,8 +44,25 @@ public:
     bool loadPasswordHash(const std::string& stored);
     /** @brief 是否已设密码 */
     bool hasPassword() const;
-    /** @brief 校验密码明文 */
+    /** @brief 校验密码明文。仅本机设置口令时使用，不要把明文发到网上 */
     bool checkPassword(const std::string& password) const;
+    /**
+     * @brief 生成密码挑战。格式 saltHex.nonceHex，控制端用同一盐做 PBKDF2 再对 nonce 做 HMAC
+     * @return 未设密码或随机数失败时返回空串
+     */
+    std::string makeChallenge() const;
+    /**
+     * @brief 用本机保存的 PBKDF2 结果核对挑战应答。proofHex 为 HMAC-SHA256(key=hash, data=nonce) 的十六进制
+     * @param challenge 须是本对象 makeChallenge 的返回值
+     */
+    bool checkPasswordProof(const std::string& proofHex, const std::string& challenge) const;
+    /**
+     * @brief 控制端计算挑战应答。challenge 为 saltHex.nonceHex，返回 HMAC 十六进制；失败返回空串
+     * @note 密码只留在本机，网上只发返回值
+     */
+    std::string passwordProof(const std::string& password, const std::string& challenge) const;
+    /** @brief 常量时间比较两段口令。长度不同也走完比较，避免用耗时判断长度 */
+    static bool equalSecret(const std::string& a, const std::string& b);
 
     /** @brief 记录一次失败；返回是否已锁定，以及剩余锁定秒 */
     bool onFail(uint32_t* lockSecLeft);

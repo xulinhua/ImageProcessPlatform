@@ -10,7 +10,9 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include "AccessTunnel.h"
+#include "RemoteAuth.h"
 #include "RemoteIdentity.h"
+#include "RemotePaths.h"
 #include "RemotePorts.h"
 #include "TlsPipe.h"
 
@@ -454,9 +456,53 @@ SOCKET tcpConnect(const std::string& host, int port, std::string* err)
 
 }
 
-const char* AccessTunnel::token()
+std::string AccessTunnel::tokenWord(const std::string& raw)
 {
-    return "vision-access";
+    std::string out;
+    for (size_t i = 0; i < raw.size() && out.size() < 120; ++i) {
+        const unsigned char c = static_cast<unsigned char>(raw[i]);
+        if (c > 32 && c < 127 && c != '"' && c != '\\') {
+            out.push_back(static_cast<char>(c));
+        }
+    }
+    return out;
+}
+
+std::string AccessTunnel::token()
+{
+    static std::string cached;
+    if (!cached.empty()) {
+        return cached;
+    }
+    const std::wstring path = RemotePaths::configFileW(L"access-token");
+    HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    if (file != INVALID_HANDLE_VALUE) {
+        char buf[160] = {};
+        DWORD got = 0;
+        ReadFile(file, buf, sizeof(buf) - 1, &got, 0);
+        CloseHandle(file);
+        cached = tokenWord(std::string(buf, buf + got));
+        if (!cached.empty()) {
+            return cached;
+        }
+    }
+    unsigned char rnd[24];
+    if (BCryptGenRandom(nullptr, rnd, sizeof(rnd), BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) {
+        return std::string();
+    }
+    const std::string hex = RemoteAuth::fingerprintOf(std::string(reinterpret_cast<const char*>(rnd), sizeof(rnd)));
+    cached = hex.size() >= 32 ? hex.substr(0, 32) : hex;
+    if (cached.empty()) {
+        return std::string();
+    }
+    RemotePaths::ensureLayout();
+    HANDLE out = CreateFileW(path.c_str(), GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    if (out != INVALID_HANDLE_VALUE) {
+        DWORD wrote = 0;
+        WriteFile(out, cached.data(), static_cast<DWORD>(cached.size()), &wrote, 0);
+        CloseHandle(out);
+    }
+    return cached;
 }
 
 const char* AccessTunnel::defaultHost()

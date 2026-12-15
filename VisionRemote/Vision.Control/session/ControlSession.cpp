@@ -296,10 +296,20 @@ void ControlSession::requestOperate(const std::string& peerId, uint8_t method, c
     }
     Machine& machine = m_machines[static_cast<size_t>(index)];
     machine.auth.method = method;
-    machine.auth.token = token;
+    machine.auth.challenge.clear();
+    machine.authRound = 0;
+    machine.authSecret.clear();
+    if (method == AuthMethodPassword) {
+        // 第一次只申请挑战，密码留在本机，等被控端回 salt.nonce 再算应答
+        machine.authSecret = token;
+        machine.auth.token.clear();
+    } else {
+        machine.auth.token = token;
+    }
     machine.auth.perms = method == AuthMethodHighest ? PermAll : PermDefaultRequest;
     machine.wantAuth = true;
-    machine.tile.hint = method == AuthMethodHighest ? "最高权限申请操作…" : "正在申请操作…";
+    machine.tile.hint = method == AuthMethodHighest ? "最高权限申请操作…"
+        : (method == AuthMethodPassword ? "正在核对密码…" : "正在申请操作…");
 }
 
 void ControlSession::pushConfig(const std::string& peerId, const ConfigMsg& cfg)
@@ -508,7 +518,8 @@ void ControlSession::readMain()
                     // 原图 BGRA 经分片重组后可到十余 MB；JPEG/H.264 仍按更紧的上限过滤
                     const uint8_t picCodec = picture.codec == 0 ? 1 : picture.codec;
                     const size_t hardCap = picCodec == 3 ? 12u * 1024u * 1024u
-                        : (picCodec == 2 ? 2u * 1024u * 1024u : Frame::kMaxPayload);
+                        : (picCodec == 4 ? 8u * 1024u * 1024u
+                        : (picCodec == 2 ? 2u * 1024u * 1024u : Frame::kMaxPayload));
                     if (picture.imageW > 8192 || picture.imageH > 8192 || picture.jpeg.size() > hardCap) {
                         continue;
                     }
@@ -534,7 +545,7 @@ void ControlSession::readMain()
                     }
                     CommBytes* slot = packet.channel == Frame::ChThumb ? &machine.tile.thumb : &machine.tile.jpeg;
                     const size_t cap = picCodec == 3 ? 12u * 1024u * 1024u
-                        : (picCodec == 4 ? 1024u * 1024u
+                        : (picCodec == 4 ? 8u * 1024u * 1024u
                         : (picCodec == 2 ? 2u * 1024u * 1024u : 512u * 1024u));
                     if (picture.jpeg.size() <= cap) {
                         slot->swap(picture.jpeg);
@@ -645,8 +656,25 @@ void ControlSession::readMain()
                     if (ok && ack.code == 0) {
                         machine.tile.operating = (ack.perms & PermOperate) != 0;
                         machine.tile.hint.clear();
+                        machine.authSecret.clear();
+                        machine.authRound = 0;
+                    } else if (ok && ack.code == 1 && machine.auth.method == AuthMethodPassword
+                        && !ack.challenge.empty() && !machine.authSecret.empty() && machine.authRound < 1) {
+                        const std::string proof = RemoteAuth().passwordProof(machine.authSecret, ack.challenge);
+                        machine.authRound += 1;
+                        if (proof.empty()) {
+                            machine.tile.operating = false;
+                            machine.tile.hint = "认证失败";
+                            machine.authSecret.clear();
+                        } else {
+                            machine.auth.token = proof;
+                            machine.auth.challenge = ack.challenge;
+                            machine.wantAuth = true;
+                            machine.tile.hint = "正在核对密码…";
+                        }
                     } else {
                         machine.tile.operating = false;
+                        machine.authSecret.clear();
                         if (ok && ack.code == 3) {
                             machine.tile.hint = "对方已拒绝本次操作";
                         } else if (ok && ack.code == 4) {
@@ -793,7 +821,8 @@ bool ControlSession::dialDevice(const std::string& address, const std::string& d
     return dial.reachOrdered(&m_tcp, address, RemotePorts::direct(), relayHost, relayPort, token, deviceId, steps, relayOn, err);
 }
 
-bool ControlSession::dialAccess(const std::string& host, int port, const std::string& deviceId, const std::string& code, std::string* err)
+bool ControlSession::dialAccess(const std::string& host, int port, const std::string& deviceId, const std::string& code,
+    const std::string& accessKey, std::string* err)
 {
     std::string id = deviceId;
     for (size_t i = 0; i < id.size();) {
@@ -814,7 +843,15 @@ bool ControlSession::dialAccess(const std::string& host, int port, const std::st
     if (!AccessTunnel::open(useHost, port > 0 ? port : 443, m_identity, &sock, err)) {
         return false;
     }
-    const std::string line = "OPEN " + id + " " + AccessTunnel::token() + "\n";
+    const std::string pair = AccessTunnel::tokenWord(accessKey);
+    if (pair.empty()) {
+        AccessTunnel::discard(sock);
+        if (err) {
+            *err = "还没有填写识别码配对口令";
+        }
+        return false;
+    }
+    const std::string line = "OPEN " + id + " " + pair + "\n";
     if (!AccessTunnel::writeLine(sock, line)) {
         AccessTunnel::discard(sock);
         if (err) {

@@ -72,6 +72,7 @@ public:
     QString relayKey;   ///< 中继口令，与被控端一致
     QString accessHost; ///< 识别码域名，默认 remote.subapi.fun。局域网连接不用它
     int accessPort;     ///< 识别码端口，默认 443
+    QString accessKey;  ///< 识别码配对口令，须与被控端一致。空则不能走识别码
     int rows;           ///< 监控墙行数
     int cols;           ///< 监控墙列数
     int defaultFps;     ///< 新会话的帧率上限，5–500

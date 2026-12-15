@@ -15,7 +15,9 @@
 
 class QLabel;
 class QLineEdit;
+class QListWidget;
 class QPushButton;
+class QStackedWidget;
 class QShowEvent;
 class QTimer;
 class QVBoxLayout;
@@ -61,6 +63,10 @@ private:
     void refreshTitles();
     void refreshRecent();
     void rememberRecent(const QString& deviceId);
+    void loadDeskSettings();
+    void saveDeskSettings();
+    QWidget* buildDevices();
+    QWidget* buildSettings();
 
     AgentSession* m_agent;
     ControlSession* m_control;
@@ -68,16 +74,20 @@ private:
     DeskView* m_view;
     bool m_agentOn;
     bool m_lanRule;
+    int m_quality;
     QTimer* m_timer;
     QPushButton* m_connect;
     QLineEdit* m_peerId;
     QLineEdit* m_peerCode;
+    QLineEdit* m_accessKey;
     QLabel* m_localId;
     QLabel* m_code;
     QLabel* m_agentChip;
     QLabel* m_controlChip;
     QLabel* m_hint;
     QVBoxLayout* m_recentLay;
+    QListWidget* m_deviceList;
+    QStackedWidget* m_pages;
 };
 
 }

@@ -1,23 +1,17 @@
 /**
  * @file DeskDelta.cpp
- * @brief 桌面差分：平移用搬移，纯色用填充，只有新像素才压 JPEG
- * @author Hoson
- *
- * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ * @brief desktop delta
  */
 
 #include "DeskDelta.h"
+#include "PixelPack.h"
 
-#include <objidl.h>
-#include <gdiplus.h>
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
-#include <map>
+#include <mutex>
 #include <utility>
 #include <vector>
-
-#pragma comment(lib, "gdiplus.lib")
 
 namespace Vision {
 
@@ -93,7 +87,6 @@ bool DeskDelta::takeU32(const CommBytes& in, size_t* off, uint32_t* v)
 DeskDelta::DeskDelta()
     : m_w(0)
     , m_h(0)
-    , m_gdi(false)
 {
 }
 
@@ -105,139 +98,33 @@ void DeskDelta::reset()
     m_h = 0;
 }
 
-bool DeskDelta::ensureGdi()
+bool DeskDelta::packPixels(const unsigned char* bgra, int width, int height, int stride, CommBytes* packed) const
 {
-    if (m_gdi) {
-        return true;
-    }
-    Gdiplus::GdiplusStartupInput input;
-    ULONG_PTR token = 0;
-    m_gdi = Gdiplus::GdiplusStartup(&token, &input, nullptr) == Gdiplus::Ok;
-    return m_gdi;
-}
-
-bool DeskDelta::encodeJpeg(const unsigned char* bgra, int width, int height, int quality, CommBytes* jpeg)
-{
-    if (!jpeg || !bgra || width <= 0 || height <= 0 || !ensureGdi()) {
+    if (!bgra || !packed || width <= 0 || height <= 0 || stride < width * 4) {
         return false;
     }
-    if (quality < 1) {
-        quality = 1;
-    }
-    if (quality > 100) {
-        quality = 100;
-    }
-    BITMAPINFO info;
-    ZeroMemory(&info, sizeof(info));
-    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth = width;
-    info.bmiHeader.biHeight = -height;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    info.bmiHeader.biCompression = BI_RGB;
-    Gdiplus::Bitmap bitmap(&info, const_cast<unsigned char*>(bgra));
-    if (bitmap.GetLastStatus() != Gdiplus::Ok) {
-        return false;
-    }
-    CLSID clsid = {};
-    UINT num = 0;
-    UINT size = 0;
-    Gdiplus::GetImageEncodersSize(&num, &size);
-    if (size == 0) {
-        return false;
-    }
-    std::vector<unsigned char> buf(size);
-    Gdiplus::ImageCodecInfo* codecs = reinterpret_cast<Gdiplus::ImageCodecInfo*>(buf.data());
-    Gdiplus::GetImageEncoders(num, size, codecs);
-    bool found = false;
-    for (UINT i = 0; i < num; ++i) {
-        if (wcscmp(codecs[i].MimeType, L"image/jpeg") == 0) {
-            clsid = codecs[i].Clsid;
-            found = true;
-            break;
+    CommBytes raw(static_cast<size_t>(width) * static_cast<size_t>(height) * 4u);
+    if (stride == width * 4) {
+        std::memcpy(raw.data(), bgra, raw.size());
+    } else {
+        for (int y = 0; y < height; ++y) {
+            std::memcpy(raw.data() + static_cast<size_t>(y) * static_cast<size_t>(width) * 4u,
+                bgra + static_cast<size_t>(y) * static_cast<size_t>(stride),
+                static_cast<size_t>(width) * 4u);
         }
     }
-    if (!found) {
-        return false;
-    }
-    IStream* stream = nullptr;
-    if (CreateStreamOnHGlobal(nullptr, TRUE, &stream) != S_OK || !stream) {
-        return false;
-    }
-    Gdiplus::EncoderParameters params;
-    params.Count = 1;
-    params.Parameter[0].Guid = Gdiplus::EncoderQuality;
-    params.Parameter[0].Type = Gdiplus::EncoderParameterValueTypeLong;
-    params.Parameter[0].NumberOfValues = 1;
-    ULONG q = static_cast<ULONG>(quality);
-    params.Parameter[0].Value = &q;
-    if (bitmap.Save(stream, &clsid, &params) != Gdiplus::Ok) {
-        stream->Release();
-        return false;
-    }
-    HGLOBAL mem = nullptr;
-    if (GetHGlobalFromStream(stream, &mem) != S_OK || !mem) {
-        stream->Release();
-        return false;
-    }
-    const SIZE_T bytes = GlobalSize(mem);
-    void* ptr = GlobalLock(mem);
-    if (!ptr || bytes == 0) {
-        if (ptr) {
-            GlobalUnlock(mem);
-        }
-        stream->Release();
-        return false;
-    }
-    jpeg->assign(static_cast<const unsigned char*>(ptr), static_cast<const unsigned char*>(ptr) + bytes);
-    GlobalUnlock(mem);
-    stream->Release();
-    return !jpeg->empty();
+    return PixelPack::deflate(raw.data(), raw.size(), packed) && !packed->empty();
 }
 
-bool DeskDelta::decodeJpeg(const unsigned char* jpeg, int bytes, CommBytes* bgra, int* width, int* height)
+bool DeskDelta::unpackPixels(const unsigned char* data, int bytes, int width, int height, CommBytes* bgra) const
 {
-    if (!jpeg || bytes <= 0 || !bgra || !width || !height || !ensureGdi()) {
+    if (!data || bytes <= 0 || !bgra || width <= 0 || height <= 0) {
         return false;
     }
-    HGLOBAL mem = GlobalAlloc(GMEM_MOVEABLE, static_cast<SIZE_T>(bytes));
-    if (!mem) {
-        return false;
-    }
-    void* ptr = GlobalLock(mem);
-    if (!ptr) {
-        GlobalFree(mem);
-        return false;
-    }
-    memcpy(ptr, jpeg, static_cast<size_t>(bytes));
-    GlobalUnlock(mem);
-    IStream* stream = nullptr;
-    if (CreateStreamOnHGlobal(mem, TRUE, &stream) != S_OK || !stream) {
-        GlobalFree(mem);
-        return false;
-    }
-    Gdiplus::Bitmap bitmap(stream);
-    stream->Release();
-    if (bitmap.GetLastStatus() != Gdiplus::Ok || bitmap.GetWidth() == 0 || bitmap.GetHeight() == 0) {
-        return false;
-    }
-    const int w = static_cast<int>(bitmap.GetWidth());
-    const int h = static_cast<int>(bitmap.GetHeight());
-    Gdiplus::BitmapData bits;
-    Gdiplus::Rect rect(0, 0, w, h);
-    if (bitmap.LockBits(&rect, Gdiplus::ImageLockModeRead, PixelFormat32bppARGB, &bits) != Gdiplus::Ok) {
-        return false;
-    }
-    bgra->resize(static_cast<size_t>(w) * static_cast<size_t>(h) * 4u);
-    for (int y = 0; y < h; ++y) {
-        const unsigned char* row = static_cast<const unsigned char*>(bits.Scan0) + static_cast<size_t>(y) * bits.Stride;
-        memcpy(bgra->data() + static_cast<size_t>(y) * static_cast<size_t>(w) * 4u, row, static_cast<size_t>(w) * 4u);
-    }
-    bitmap.UnlockBits(&bits);
-    *width = w;
-    *height = h;
-    return true;
+    const size_t need = static_cast<size_t>(width) * static_cast<size_t>(height) * 4u;
+    return PixelPack::inflate(data, static_cast<size_t>(bytes), need, bgra);
 }
+
 
 bool DeskDelta::sameBlock(const unsigned char* prev, const unsigned char* cur, int imgW, int imgH,
     int x, int y, int ox, int oy, int w, int h) const
@@ -341,35 +228,18 @@ bool DeskDelta::solidBlock(const unsigned char* cur, int imgW, int x, int y, int
     return true;
 }
 
-int DeskDelta::sharpQuality(int quality) const
+bool DeskDelta::writeKeyframe(const unsigned char* bgra, int width, int height, CommBytes* payload)
 {
-    int q = quality > 0 ? quality : 82;
-    if (q < 78) {
-        q = 78;
-    }
-    if (q > 90) {
-        q = 90;
-    }
-    return q;
-}
-
-bool DeskDelta::writeKeyframe(const unsigned char* bgra, int width, int height, int quality, CommBytes* payload)
-{
-    CommBytes jpeg;
-    const int q = sharpQuality(quality);
-    if (!encodeJpeg(bgra, width, height, q, &jpeg)) {
+    CommBytes packed;
+    if (!packPixels(bgra, width, height, width * 4, &packed)) {
         return false;
     }
-    if (jpeg.size() > 1600 * 1024 && q > 78) {
-        CommBytes smaller;
-        if (encodeJpeg(bgra, width, height, 78, &smaller) && !smaller.empty() && smaller.size() < jpeg.size()) {
-            jpeg.swap(smaller);
-        }
-    }
     payload->clear();
+    putU8(payload, 2);
     putU8(payload, 1);
-    putU8(payload, 1);
-    payload->insert(payload->end(), jpeg.begin(), jpeg.end());
+    putU16(payload, static_cast<uint16_t>(width));
+    putU16(payload, static_cast<uint16_t>(height));
+    payload->insert(payload->end(), packed.begin(), packed.end());
     m_prev.assign(bgra, bgra + static_cast<size_t>(width) * static_cast<size_t>(height) * 4u);
     m_w = width;
     m_h = height;
@@ -442,7 +312,7 @@ bool DeskDelta::encode(const unsigned char* bgra, int width, int height, int qua
         if (key) {
             *key = true;
         }
-        return writeKeyframe(bgra, width, height, quality, payload);
+        return writeKeyframe(bgra, width, height, payload);
     }
     struct Cell {
         int x;
@@ -466,8 +336,8 @@ bool DeskDelta::encode(const unsigned char* bgra, int width, int height, int qua
             Cell& cell = cells[static_cast<size_t>(row * cols + col)];
             cell.x = col * kTile;
             cell.y = row * kTile;
-            cell.w = (std::min)(kTile, width - cell.x);
-            cell.h = (std::min)(kTile, height - cell.y);
+            cell.w = kTile < width - cell.x ? kTile : width - cell.x;
+            cell.h = kTile < height - cell.y ? kTile : height - cell.y;
             cell.kind = sameBlock(m_prev.data(), bgra, width, height, cell.x, cell.y, 0, 0, cell.w, cell.h) ? 0 : 3;
             if (cell.kind == 3) {
                 changed.push_back(row * cols + col);
@@ -477,8 +347,13 @@ bool DeskDelta::encode(const unsigned char* bgra, int width, int height, int qua
     if (changed.empty()) {
         return false;
     }
-    std::map<std::pair<int, int>, int> votes;
-    const int samples = (std::min)(static_cast<int>(changed.size()), 24);
+    struct Shift {
+        int ox;
+        int oy;
+        int votes;
+    };
+    std::vector<Shift> votes;
+    const int samples = static_cast<int>(changed.size()) < 24 ? static_cast<int>(changed.size()) : 24;
     for (int i = 0; i < samples; ++i) {
         const Cell& cell = cells[static_cast<size_t>(changed[static_cast<size_t>((i * changed.size()) / samples)])];
         uint32_t color = 0;
@@ -493,16 +368,30 @@ bool DeskDelta::encode(const unsigned char* bgra, int width, int height, int qua
         if (ox == 0 && oy == 0) {
             continue;
         }
-        votes[std::make_pair(ox, oy)] += 1;
+        bool found = false;
+        for (size_t v = 0; v < votes.size(); ++v) {
+            if (votes[v].ox == ox && votes[v].oy == oy) {
+                votes[v].votes += 1;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            Shift shift;
+            shift.ox = ox;
+            shift.oy = oy;
+            shift.votes = 1;
+            votes.push_back(shift);
+        }
     }
     int bestOx = 0;
     int bestOy = 0;
     int bestVotes = 0;
-    for (std::map<std::pair<int, int>, int>::const_iterator it = votes.begin(); it != votes.end(); ++it) {
-        if (it->second > bestVotes) {
-            bestVotes = it->second;
-            bestOx = it->first.first;
-            bestOy = it->first.second;
+    for (size_t v = 0; v < votes.size(); ++v) {
+        if (votes[v].votes > bestVotes) {
+            bestVotes = votes[v].votes;
+            bestOx = votes[v].ox;
+            bestOy = votes[v].oy;
         }
     }
     if (bestVotes >= 4) {
@@ -533,7 +422,7 @@ bool DeskDelta::encode(const unsigned char* bgra, int width, int height, int qua
         if (key) {
             *key = true;
         }
-        return writeKeyframe(bgra, width, height, quality, payload);
+        return writeKeyframe(bgra, width, height, payload);
     }
     int searched = 0;
     for (size_t i = 0; i < changed.size() && searched < 320; ++i) {
@@ -627,10 +516,10 @@ bool DeskDelta::encode(const unsigned char* bgra, int width, int height, int qua
         if (key) {
             *key = true;
         }
-        return writeKeyframe(bgra, width, height, quality, payload);
+        return writeKeyframe(bgra, width, height, payload);
     }
     payload->clear();
-    putU8(payload, 1);
+    putU8(payload, 2);
     putU8(payload, 0);
     const size_t countAt = payload->size();
     putU16(payload, 0);
@@ -656,18 +545,14 @@ bool DeskDelta::encode(const unsigned char* bgra, int width, int height, int qua
             putU32(payload, region.color);
             ops += 1;
         } else if (region.kind == 3) {
-            CommBytes packed(static_cast<size_t>(region.w) * static_cast<size_t>(region.h) * 4u);
-            for (int y = 0; y < region.h; ++y) {
-                memcpy(packed.data() + static_cast<size_t>(y) * static_cast<size_t>(region.w) * 4u,
-                    bgra + static_cast<size_t>(region.y + y) * stride + static_cast<size_t>(region.x) * 4u,
-                    static_cast<size_t>(region.w) * 4u);
-            }
             CommBytes jpeg;
-            if (!encodeJpeg(packed.data(), region.w, region.h, sharpQuality(quality), &jpeg)) {
+            const unsigned char* origin = bgra + static_cast<size_t>(region.y) * static_cast<size_t>(stride)
+                + static_cast<size_t>(region.x) * 4u;
+            if (!packPixels(origin, region.w, region.h, stride, &jpeg)) {
                 if (key) {
                     *key = true;
                 }
-                return writeKeyframe(bgra, width, height, quality, payload);
+                return writeKeyframe(bgra, width, height, payload);
             }
             putU8(payload, 3);
             putU16(payload, static_cast<uint16_t>(region.x));
@@ -698,14 +583,22 @@ bool DeskDelta::apply(const CommBytes& payload, CommBytes* bgra, int* width, int
         return false;
     }
     std::lock_guard<std::mutex> lock(m_mu);
-    if (payload[0] != 1) {
+    if (payload[0] != 2) {
         return false;
     }
     if ((payload[1] & 1) != 0) {
         int w = 0;
         int h = 0;
         CommBytes frame;
-        if (!decodeJpeg(payload.data() + 2, static_cast<int>(payload.size() - 2), &frame, &w, &h)) {
+        size_t body = 2;
+        uint16_t uw = 0;
+        uint16_t uh = 0;
+        if (!takeU16(payload, &body, &uw) || !takeU16(payload, &body, &uh) || uw == 0 || uh == 0) {
+            return false;
+        }
+        w = uw;
+        h = uh;
+        if (!unpackPixels(payload.data() + body, static_cast<int>(payload.size() - body), w, h, &frame)) {
             return false;
         }
         m_prev.swap(frame);
@@ -725,7 +618,7 @@ bool DeskDelta::apply(const CommBytes& payload, CommBytes* bgra, int* width, int
     }
     size_t off = 2;
     uint16_t ops = 0;
-    if (!takeU16(payload, &off, &ops) || ops > 400) {
+    if (!takeU16(payload, &off, &ops) || ops > 480) {
         return false;
     }
     CommBytes next = m_prev;
@@ -772,20 +665,20 @@ bool DeskDelta::apply(const CommBytes& payload, CommBytes* bgra, int* width, int
                 return false;
             }
             CommBytes patch;
-            int pw = 0;
-            int ph = 0;
-            if (!decodeJpeg(payload.data() + off, static_cast<int>(len), &patch, &pw, &ph)) {
+            if (!unpackPixels(payload.data() + off, static_cast<int>(len), static_cast<int>(w), static_cast<int>(h), &patch)) {
                 return false;
             }
             off += len;
-            const int copyW = (std::min)(pw, static_cast<int>(w));
-            const int copyH = (std::min)(ph, static_cast<int>(h));
+            const int pw = static_cast<int>(w);
+            const int ph = static_cast<int>(h);
+            const int copyW = pw;
+            const int copyH = ph;
             for (int row = 0; row < copyH; ++row) {
                 if (static_cast<int>(y) + row >= m_h || static_cast<int>(x) >= m_w) {
                     break;
                 }
                 const int room = m_w - static_cast<int>(x);
-                const int nbyte = (std::min)(copyW, room) * 4;
+                const int nbyte = (copyW < room ? copyW : room) * 4;
                 memcpy(next.data() + (static_cast<size_t>(y) + static_cast<size_t>(row)) * static_cast<size_t>(m_w) * 4u
                         + static_cast<size_t>(x) * 4u,
                     patch.data() + static_cast<size_t>(row) * static_cast<size_t>(pw) * 4u,
@@ -807,3 +700,4 @@ bool DeskDelta::apply(const CommBytes& payload, CommBytes* bgra, int* width, int
 }
 
 }
+

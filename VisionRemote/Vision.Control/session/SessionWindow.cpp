@@ -187,9 +187,10 @@ QWidget* SessionWindow::buildToolbar()
     m_codec->addItem(QString::fromUtf8("原图"), 3);
     m_codec->addItem(QString::fromUtf8("差分"), 4);
     {
-        const int want = m_config ? m_config->streamCodec : 0;
+        const int stored = m_config ? m_config->streamCodec : 4;
+        const int want = stored == 3 ? 3 : 4;
         const int idx = m_codec->findData(want);
-        m_codec->setCurrentIndex(idx >= 0 ? idx : 0);
+        m_codec->setCurrentIndex(idx >= 0 ? idx : 4);
     }
     m_codec->setFixedWidth(88);
     m_codec->setToolTip(QString::fromUtf8("发送方式：JPEG / H.264 / 原图 / 差分。差分只传变化，大块移动用搬移"));
@@ -743,8 +744,9 @@ void SessionWindow::usePictureDefaults()
             m_quality->setCurrentIndex(m_config->defaultQuality);
         }
         if (m_codec) {
-            const int idx = m_codec->findData(m_config->streamCodec);
-            m_codec->setCurrentIndex(idx >= 0 ? idx : 0);
+            const int stored = m_config->streamCodec;
+            const int idx = m_codec->findData(stored == 3 ? 3 : 4);
+            m_codec->setCurrentIndex(idx >= 0 ? idx : 4);
         }
         if (m_maxFps) {
             m_maxFps->setValue(m_config->defaultFps);

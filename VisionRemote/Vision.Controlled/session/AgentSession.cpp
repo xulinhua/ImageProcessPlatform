@@ -61,6 +61,8 @@ AgentSession::AgentSession()
     , m_sentCodec(1)
     , m_streamW(0)
     , m_streamH(0)
+    , m_lastRawW(0)
+    , m_lastRawH(0)
     , m_cursorHash(0)
     , m_lastCursorShapeMs(0)
     , m_dirSeq(0)
@@ -434,6 +436,9 @@ void AgentSession::setPreferCodec(int codec)
         m_preferCodec = codec;
         m_mainLatched = false;
         m_desk.reset();
+        m_lastRaw.clear();
+        m_lastRawW = 0;
+        m_lastRawH = 0;
         m_shareGen += 1;
         changed = true;
     }
@@ -997,6 +1002,7 @@ void AgentSession::stepAdapt(bool bad, uint64_t now)
     const int beforeEdge = m_longEdge;
     const int beforeQ = m_jpegQuality;
     const int beforeMs = m_captureMs;
+    const int beforeBr = m_targetBitrateBps;
     const int fpsFloor = 100;
     if (bad) {
         if (!m_edgeLock && m_longEdge < RemoteConst::kNativeEdge && m_longEdge > 960) {
@@ -1017,10 +1023,11 @@ void AgentSession::stepAdapt(bool bad, uint64_t now)
             m_captureMs = slower;
         }
         m_lastAdapt = now;
-        if (beforeEdge != m_longEdge || beforeQ != m_jpegQuality || beforeMs != m_captureMs) {
+        if (beforeEdge != m_longEdge || beforeQ != m_jpegQuality || beforeMs != m_captureMs || beforeBr != m_targetBitrateBps) {
             RemoteLog::writef(RemoteLog::Warn, "画面",
-                "自适应降档 边%d→%d Q%d→%d 间隔%d→%dms",
-                beforeEdge, m_longEdge, beforeQ, m_jpegQuality, beforeMs, m_captureMs);
+                "自适应降档 边%d→%d Q%d→%d 间隔%d→%dms 码率%d→%d",
+                beforeEdge, m_longEdge, beforeQ, m_jpegQuality, beforeMs, m_captureMs,
+                beforeBr, m_targetBitrateBps);
         }
         return;
     }
@@ -1101,12 +1108,19 @@ void AgentSession::setRelay(bool on, const std::string& host, int port, const st
     m_relayToken = token;
 }
 
-void AgentSession::setAccess(bool on, const std::string& host, int port)
+void AgentSession::setAccess(bool on, const std::string& host, int port, const std::string& pairKey)
 {
     std::lock_guard<std::mutex> lock(m_mu);
     m_accessOn = on && !host.empty();
     m_accessHost = host.empty() ? AccessTunnel::defaultHost() : host;
     m_accessPort = port > 0 ? port : 443;
+    m_accessKey = pairKey;
+}
+
+std::string AgentSession::accessPairKey() const
+{
+    std::lock_guard<std::mutex> lock(m_mu);
+    return m_accessKey;
 }
 
 void AgentSession::accessMain()
@@ -1118,6 +1132,7 @@ void AgentSession::accessMain()
         std::string host;
         int port = 443;
         std::string id;
+        std::string pair;
         {
             std::lock_guard<std::mutex> lock(m_mu);
             run = m_run;
@@ -1126,6 +1141,11 @@ void AgentSession::accessMain()
             host = m_accessHost;
             port = m_accessPort;
             id = m_deviceId;
+            pair = AccessTunnel::tokenWord(m_accessKey);
+        }
+        if (on && pair.empty()) {
+            Sleep(2000);
+            continue;
         }
         if (!run) {
             std::lock_guard<std::mutex> lock(m_mu);
@@ -1152,7 +1172,7 @@ void AgentSession::accessMain()
                 ++i;
             }
         }
-        const std::string line = std::string("REG ") + id + " " + AccessTunnel::token() + "\n";
+        const std::string line = std::string("REG ") + id + " " + pair + "\n";
         if (!AccessTunnel::writeLine(local, line)) {
             AccessTunnel::discard(local);
             Sleep(2000);
@@ -1217,8 +1237,6 @@ bool AgentSession::takeAccess()
     if (!m_tcp.attach(sock, "access:" + id, &err)) {
         return false;
     }
-    // 局域网连接保留 1MB 发送缓冲。识别码这条慢，缓冲一大，旧画面会把心跳堵在后面
-    m_tcp.limitSendBuffer(64 * 1024);
     return true;
 }
 
@@ -1466,15 +1484,18 @@ bool AgentSession::encodePicture(const CommBytes& bgra, int width, int height, i
         bitrate = m_targetBitrateBps;
     }
     if (bitrate <= 0) {
-        // 桌面文字要更高 bpp；清晰档约 0.55，封顶 40Mbps
-        const double bpp = 0.18 + static_cast<double>(q) / 100.0 * 0.45;
+        // 识别码/外网按约 0.08 bpp，静止画面远小于整帧 JPEG；局域网仍按清晰档
+        const bool wan = m_accessGate;
+        const double bpp = wan ? 0.08 : (0.12 + static_cast<double>(q) / 100.0 * 0.28);
         bitrate = static_cast<int>(static_cast<double>(ew) * static_cast<double>(eh)
             * static_cast<double>(encFps) * bpp);
-        if (bitrate < 6000000) {
-            bitrate = 6000000;
+        const int floor = wan ? 800000 : 2500000;
+        const int cap = wan ? 4000000 : 20000000;
+        if (bitrate < floor) {
+            bitrate = floor;
         }
-        if (bitrate > 40000000) {
-            bitrate = 40000000;
+        if (bitrate > cap) {
+            bitrate = cap;
         }
     } else {
         if (bitrate < 100000) {
@@ -1557,6 +1578,10 @@ bool AgentSession::encodeByPrefer(const CommBytes& bgra, int width, int height, 
         std::lock_guard<std::mutex> lock(m_mu);
         prefer = m_preferCodec;
     }
+    // 沿用和 JPEG 都走差分。整帧 JPEG 在同样帧率、分辨率下比脏块大一个数量级。H.264、原图仍听手动选择
+    if (prefer == 0 || prefer == 1) {
+        prefer = 4;
+    }
     if (prefer != 4) {
         m_desk.reset();
     }
@@ -1588,7 +1613,6 @@ bool AgentSession::encodeByPrefer(const CommBytes& bgra, int width, int height, 
         keepPreview(m_capture.fromBgra(const_cast<CommBytes&>(bgra), width, height, width, height, true, 50, 480));
         return true;
     }
-    // 0=自动走 JPEG（桌面文字更清晰，也是改 H.264 之前的观感）；2=强制 H.264；1=强制 JPEG
     if (prefer != 2) {
         *shot = m_capture.fromBgra(const_cast<CommBytes&>(bgra), width, height, width, height, true, quality, longEdge);
         shot->codec = 1;
@@ -1788,7 +1812,9 @@ void AgentSession::commitEncoded(PictureMsg& shot, PictureMsg* thumb, bool haveT
             }
         }
         // 流水线下积压 1–2 帧是正常的（发不过来就丢旧帧），不要当成拥塞去降帧率
-        if (m_pictureSeq > m_sentSeq + 8) {
+        if (m_accessGate && m_pictureSeq > m_sentSeq + 2) {
+            stepAdapt(true, started);
+        } else if (m_pictureSeq > m_sentSeq + 8) {
             stepAdapt(true, started);
         }
         RemoteLog::writef(RemoteLog::Info, "画面",
@@ -1858,6 +1884,16 @@ void AgentSession::encodeMain()
         (void)seq;
         if (raw.bgra.empty() || raw.width <= 0 || raw.height <= 0) {
             continue;
+        }
+        if (!raw.forcePublish && !raw.bgra.empty()) {
+            const size_t bytes = static_cast<size_t>(raw.width) * static_cast<size_t>(raw.height) * 4u;
+            if (bytes == m_lastRaw.size() && raw.width == m_lastRawW && raw.height == m_lastRawH
+                && std::memcmp(m_lastRaw.data(), raw.bgra.data(), bytes) == 0) {
+                continue;
+            }
+            m_lastRaw.assign(raw.bgra.begin(), raw.bgra.begin() + static_cast<std::ptrdiff_t>(bytes));
+            m_lastRawW = raw.width;
+            m_lastRawH = raw.height;
         }
         PictureMsg shot;
         PictureMsg thumb;
@@ -2451,15 +2487,24 @@ void AgentSession::readMain()
                         ack.code = 2;
                     } else {
                         bool authed = false;
+                        bool waitProof = false;
                         const bool highestMethod = auth.method == AuthMethodHighest;
+                        // 生产中控台自带最高权限，AuthMethodHighest 直接放行；本机开关只是普通认证也给满权限
                         const bool useHighest = highestMethod || m_allowHighest;
                         if (highestMethod) {
-                            // 中控台单边最高权限：跳过口令/信任校验
                             authed = true;
                         } else if (auth.method == AuthMethodCode) {
                             authed = m_auth.checkCode(auth.token);
                         } else if (auth.method == AuthMethodPassword) {
-                            authed = m_auth.checkPassword(auth.token);
+                            if (auth.token.empty() || auth.challenge.empty()) {
+                                ack.challenge = m_auth.makeChallenge();
+                                if (!ack.challenge.empty()) {
+                                    ack.code = 1;
+                                    waitProof = true;
+                                }
+                            } else {
+                                authed = m_auth.checkPasswordProof(auth.token, auth.challenge);
+                            }
                         } else if (auth.method == AuthMethodTrusted) {
                             authed = (!m_peerFingerprint.empty()
                                 && std::find(m_trusted.begin(), m_trusted.end(), m_peerFingerprint) != m_trusted.end())
@@ -2472,7 +2517,9 @@ void AgentSession::readMain()
                                 authed = m_auth.checkCode(auth.token);
                             }
                         }
-                        if (!authed) {
+                        if (waitProof) {
+                            // 只下发挑战，不算失败，也不授予权限
+                        } else if (!authed) {
                             uint32_t left = 0;
                             if (m_auth.onFail(&left)) {
                                 ack.code = 6;
@@ -2506,7 +2553,7 @@ void AgentSession::readMain()
                             }
                         }
                     }
-                    if (m_accessGate && ack.code != 0 && !m_pendingActive) {
+                    if (m_accessGate && ack.code != 0 && ack.code != 1 && !m_pendingActive) {
                         dropAccess = true;
                     }
                 }
@@ -2707,7 +2754,7 @@ void AgentSession::writeMain()
             const CommBytes packet = Messages::packPicture(picture, Frame::ChVideo, &err);
             const uint64_t packMs = RemoteLog::tickMs() - t0;
             const uint64_t t1 = RemoteLog::tickMs();
-            // 只发当前这一帧；更新的帧留在 m_picture，这次写完再取。超时放宽，慢链路上一帧 JPEG 发不完 1 秒
+            // 只发最新一帧。识别码上旧 JPEG/H.264 发不及就丢掉，避免越积越卡
             const bool ok = m_tcp.write("", packet, 15000, &err);
             const uint64_t writeMs = RemoteLog::tickMs() - t1;
             if (ok) {
@@ -2718,6 +2765,10 @@ void AgentSession::writeMain()
                 std::lock_guard<std::mutex> lock(m_mu);
                 m_sentSeq = seq;
                 backlog = m_pictureSeq > m_sentSeq ? static_cast<int>(m_pictureSeq - m_sentSeq) : 0;
+                if (m_accessGate && backlog > 1) {
+                    m_sentSeq = m_pictureSeq - 1;
+                    backlog = 1;
+                }
             }
             RemoteLog::writef(ok ? RemoteLog::Info : RemoteLog::Warn, "发送",
                 "主画面 seq=%llu 打包%llums 写出%llums %zuB codec=%u %ux%u 积压%d %s",

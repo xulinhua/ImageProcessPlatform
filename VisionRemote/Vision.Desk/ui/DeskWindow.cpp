@@ -7,6 +7,7 @@
  */
 
 #include "DeskWindow.h"
+#include "AccessTunnel.h"
 #include "AgentSession.h"
 #include "ControlSession.h"
 #include "DeskView.h"
@@ -33,7 +34,11 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QButtonGroup>
+#include <QComboBox>
+#include <QListWidget>
 #include <QShowEvent>
+#include <QStackedWidget>
 #include <QThread>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -61,22 +66,27 @@ DeskWindow::DeskWindow(QWidget* parent)
     , m_view(0)
     , m_agentOn(false)
     , m_lanRule(false)
+    , m_quality(2)
     , m_timer(0)
     , m_connect(0)
     , m_peerId(0)
     , m_peerCode(0)
+    , m_accessKey(0)
     , m_localId(0)
     , m_code(0)
     , m_agentChip(0)
     , m_controlChip(0)
     , m_hint(0)
     , m_recentLay(0)
+    , m_deviceList(0)
+    , m_pages(0)
 {
     setWindowTitle(QString::fromUtf8("远程"));
     setObjectName("deskHome");
     setStyleSheet("#deskHome{background:#F5F7FA;}");
     resize(980, 640);
     setMinimumSize(880, 560);
+    loadDeskSettings();
 
     QVBoxLayout* root = new QVBoxLayout(this);
     root->setContentsMargins(28, 22, 28, 16);
@@ -195,11 +205,49 @@ DeskWindow::DeskWindow(QWidget* parent)
     remoteCol->addLayout(recentHead);
     remoteCol->addWidget(recentBox, 1);
 
-    QHBoxLayout* body = new QHBoxLayout();
+    QWidget* home = new QWidget(this);
+    QHBoxLayout* body = new QHBoxLayout(home);
+    body->setContentsMargins(0, 0, 0, 0);
     body->setSpacing(16);
     body->addWidget(localCard, 1);
     body->addWidget(remoteCard, 1);
-    root->addLayout(body, 1);
+
+    m_pages = new QStackedWidget(this);
+    m_pages->addWidget(home);
+    m_pages->addWidget(buildDevices());
+    m_pages->addWidget(buildSettings());
+
+    QWidget* nav = new QWidget(this);
+    nav->setFixedWidth(88);
+    nav->setStyleSheet("background:#FFFFFF;border-radius:8px;");
+    QVBoxLayout* navCol = new QVBoxLayout(nav);
+    navCol->setContentsMargins(8, 8, 8, 8);
+    navCol->setSpacing(6);
+    QButtonGroup* tabs = new QButtonGroup(this);
+    const QString tabStyle =
+        "QPushButton{border:none;border-radius:6px;padding:10px 4px;color:#595959;background:transparent;}"
+        "QPushButton:checked{background:#FFF4E8;color:#E25A12;font-weight:600;}";
+    const char* tabName[] = { "远程", "设备", "设置" };
+    for (int i = 0; i < 3; ++i) {
+        QPushButton* tab = new QPushButton(QString::fromUtf8(tabName[i]), nav);
+        tab->setCheckable(true);
+        tab->setStyleSheet(tabStyle);
+        tab->setChecked(i == 0);
+        tabs->addButton(tab, i);
+        navCol->addWidget(tab);
+    }
+    navCol->addStretch(1);
+    QObject::connect(tabs, &QButtonGroup::idClicked, [this](int id) {
+        if (m_pages) {
+            m_pages->setCurrentIndex(id);
+        }
+    });
+
+    QHBoxLayout* shell = new QHBoxLayout();
+    shell->setSpacing(12);
+    shell->addWidget(nav);
+    shell->addWidget(m_pages, 1);
+    root->addLayout(shell, 1);
 
     m_hint = new QLabel(this);
     m_hint->setStyleSheet("color:#8C8C8C;font-size:12px;background:transparent;");
@@ -321,7 +369,8 @@ void DeskWindow::startLocal()
         m_agent = new AgentSession();
     }
     m_agent->setPreferCodec(4);
-    m_agent->setAccess(true, "remote.subapi.fun", 443);
+    const std::string pair = m_accessKey ? m_accessKey->text().toStdString() : AccessTunnel::token();
+    m_agent->setAccess(true, "remote.subapi.fun", 443, pair);
     ensureTunnel();
     std::string err;
     if (!m_agent->start("", RemotePorts::direct(), std::wstring(), std::wstring(), true, 0, &err)) {
@@ -389,7 +438,11 @@ bool DeskWindow::openWan(const QString& deviceId, const QString& code, std::stri
     ensureTunnel();
     for (int attempt = 0; attempt < 5; ++attempt) {
         std::string once;
-        if (m_control->dialAccess("remote.subapi.fun", 443, deviceId.toStdString(), code.toStdString(), &once)) {
+        const std::string pair = m_accessKey && !m_accessKey->text().trimmed().isEmpty()
+            ? m_accessKey->text().toStdString()
+            : (m_agent ? m_agent->accessPairKey() : AccessTunnel::token());
+        if (m_control->dialAccess("remote.subapi.fun", 443, deviceId.toStdString(), code.toStdString(),
+                pair, &once)) {
             return true;
         }
         if (err) {
@@ -412,7 +465,7 @@ void DeskWindow::openView(const QString& deviceId, const QString& code)
         m_view->close();
         m_view = 0;
     }
-    m_view = new DeskView(m_control, deviceId, code);
+    m_view = new DeskView(m_control, deviceId, code, m_quality);
     m_view->setAttribute(Qt::WA_DeleteOnClose);
     QObject::connect(m_view, &QObject::destroyed, [this]() { m_view = 0; });
     m_view->show();
@@ -564,6 +617,161 @@ void DeskWindow::refreshRecent()
         m_recentLay->addWidget(row);
     }
     m_recentLay->addStretch(1);
+}
+
+void DeskWindow::loadDeskSettings()
+{
+    QFile file(RemoteFiles::exeFile("desk.json"));
+    if (!file.open(QIODevice::ReadOnly)) {
+        return;
+    }
+    const QJsonObject obj = QJsonDocument::fromJson(file.readAll()).object();
+    const int quality = obj.value("quality").toInt(2);
+    if (quality >= 0 && quality <= 3) {
+        m_quality = quality;
+    }
+}
+
+void DeskWindow::saveDeskSettings()
+{
+    QJsonObject obj;
+    obj.insert("quality", m_quality);
+    obj.insert("accessKey", m_accessKey ? m_accessKey->text() : QString());
+    QSaveFile out(RemoteFiles::exeFile("desk.json"));
+    if (!out.open(QIODevice::WriteOnly)) {
+        return;
+    }
+    out.write(QJsonDocument(obj).toJson());
+    out.commit();
+}
+
+QWidget* DeskWindow::buildDevices()
+{
+    QWidget* page = new QWidget(this);
+    QVBoxLayout* col = new QVBoxLayout(page);
+    col->setContentsMargins(8, 4, 8, 4);
+    QLabel* title = new QLabel(QString::fromUtf8("设备"), page);
+    title->setStyleSheet("font-size:16px;font-weight:600;color:#262626;background:transparent;");
+    QLabel* note = new QLabel(QString::fromUtf8("保存常用电脑。双击一行就去连接，验证码仍在远程页填写。"), page);
+    note->setStyleSheet("color:#8C8C8C;font-size:12px;background:transparent;");
+    note->setWordWrap(true);
+    m_deviceList = new QListWidget(page);
+    QFile file(RemoteFiles::exeFile("devices.json"));
+    if (file.open(QIODevice::ReadOnly)) {
+        const QJsonArray arr = QJsonDocument::fromJson(file.readAll()).array();
+        for (int i = 0; i < arr.size(); ++i) {
+            const QJsonObject one = arr.at(i).toObject();
+            const QString id = one.value("id").toString();
+            if (id.isEmpty()) {
+                continue;
+            }
+            const QString name = one.value("name").toString();
+            QListWidgetItem* item = new QListWidgetItem(name.isEmpty() ? id : name + QString::fromUtf8("    ") + id, m_deviceList);
+            item->setData(Qt::UserRole, id);
+            item->setData(Qt::UserRole + 1, name);
+        }
+    }
+    QLineEdit* nameEdit = new QLineEdit(page);
+    nameEdit->setPlaceholderText(QString::fromUtf8("备注名"));
+    QPushButton* add = new QPushButton(QString::fromUtf8("把右边填的设备代码加进来"), page);
+    QObject::connect(add, &QPushButton::clicked, [this, nameEdit]() {
+        QString id = m_peerId->text().trimmed();
+        id.remove(' ');
+        if (id.isEmpty() || !m_deviceList) {
+            return;
+        }
+        for (int i = 0; i < m_deviceList->count(); ++i) {
+            if (m_deviceList->item(i)->data(Qt::UserRole).toString() == id) {
+                return;
+            }
+        }
+        const QString name = nameEdit->text().trimmed();
+        QListWidgetItem* item = new QListWidgetItem(name.isEmpty() ? id : name + QString::fromUtf8("    ") + id, m_deviceList);
+        item->setData(Qt::UserRole, id);
+        item->setData(Qt::UserRole + 1, name);
+        QJsonArray arr;
+        for (int i = 0; i < m_deviceList->count(); ++i) {
+            QJsonObject one;
+            one.insert("id", m_deviceList->item(i)->data(Qt::UserRole).toString());
+            one.insert("name", m_deviceList->item(i)->data(Qt::UserRole + 1).toString());
+            arr.append(one);
+        }
+        QSaveFile out(RemoteFiles::exeFile("devices.json"));
+        if (out.open(QIODevice::WriteOnly)) {
+            out.write(QJsonDocument(arr).toJson());
+            out.commit();
+        }
+    });
+    QObject::connect(m_deviceList, &QListWidget::itemDoubleClicked, [this](QListWidgetItem* item) {
+        if (!item) {
+            return;
+        }
+        m_peerId->setText(item->data(Qt::UserRole).toString());
+        if (m_pages) {
+            m_pages->setCurrentIndex(0);
+        }
+        m_peerCode->setFocus();
+    });
+    col->addWidget(title);
+    col->addWidget(note);
+    col->addWidget(m_deviceList, 1);
+    col->addWidget(nameEdit);
+    col->addWidget(add);
+    return page;
+}
+
+QWidget* DeskWindow::buildSettings()
+{
+    QWidget* page = new QWidget(this);
+    QVBoxLayout* col = new QVBoxLayout(page);
+    col->setContentsMargins(8, 4, 8, 4);
+    col->setSpacing(12);
+    QLabel* title = new QLabel(QString::fromUtf8("设置"), page);
+    title->setStyleSheet("font-size:16px;font-weight:600;color:#262626;background:transparent;");
+    QLabel* qualityKey = new QLabel(QString::fromUtf8("默认画质"), page);
+    qualityKey->setStyleSheet("color:#8C8C8C;background:transparent;");
+    QComboBox* quality = new QComboBox(page);
+    quality->addItem(QString::fromUtf8("流畅 · 省流量"), 0);
+    quality->addItem(QString::fromUtf8("均衡"), 1);
+    quality->addItem(QString::fromUtf8("高清 · 差分"), 2);
+    quality->addItem(QString::fromUtf8("原画"), 3);
+    quality->setCurrentIndex(m_quality);
+    QObject::connect(quality, QOverload<int>::of(&QComboBox::currentIndexChanged), [this](int index) {
+        m_quality = index;
+        saveDeskSettings();
+    });
+    QLabel* explain = new QLabel(QString::fromUtf8(
+        "高清和原画优先只传画面里变化的部分。对方如果解不开差分，会话会自动改用 JPEG，保证先有画面。\n"
+        "同一局域网按设备代码直连。不在局域网时用验证码走识别码。本机打开后就能被连接。"), page);
+    explain->setWordWrap(true);
+    explain->setStyleSheet("color:#595959;background:transparent;");
+    QLabel* keyLabel = new QLabel(QString::fromUtf8("识别码口令"), page);
+    keyLabel->setStyleSheet("color:#8C8C8C;background:transparent;");
+    m_accessKey = new QLineEdit(page);
+    m_accessKey->setEchoMode(QLineEdit::Password);
+    m_accessKey->setPlaceholderText(QString::fromUtf8("与对方相同，留空则用本机生成的口令"));
+    QObject::connect(m_accessKey, &QLineEdit::editingFinished, [this]() {
+        saveDeskSettings();
+        if (m_agent) {
+            const std::string pair = m_accessKey->text().trimmed().isEmpty()
+                ? AccessTunnel::token()
+                : m_accessKey->text().toStdString();
+            m_agent->setAccess(true, "remote.subapi.fun", 443, pair);
+        }
+    });
+    col->addWidget(title);
+    col->addWidget(qualityKey);
+    col->addWidget(quality);
+    col->addWidget(keyLabel);
+    col->addWidget(m_accessKey);
+    col->addWidget(explain);
+    col->addStretch(1);
+    QFile keyFile(RemoteFiles::exeFile("desk.json"));
+    if (keyFile.open(QIODevice::ReadOnly)) {
+        const QJsonObject saved = QJsonDocument::fromJson(keyFile.readAll()).object();
+        m_accessKey->setText(saved.value("accessKey").toString());
+    }
+    return page;
 }
 
 } // namespace Vision

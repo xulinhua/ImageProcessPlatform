@@ -536,52 +536,29 @@ bool Desk::grabJpeg(int longEdge, int quality, CommBytes* jpeg, int* imageW, int
             outH = 2;
         }
     }
-    m_rgb.resize(static_cast<size_t>(outW) * static_cast<size_t>(outH) * 3);
+    m_bgra.resize(static_cast<size_t>(outW) * static_cast<size_t>(outH) * 4);
     const int rShift = maskShift(m_pixels->red_mask);
     const int gShift = maskShift(m_pixels->green_mask);
     const int bShift = maskShift(m_pixels->blue_mask);
     for (int y = 0; y < outH; ++y) {
         const int sy = y * m_srcH / outH;
         const unsigned char* row = reinterpret_cast<const unsigned char*>(m_pixels->data) + static_cast<size_t>(sy) * static_cast<size_t>(m_pixels->bytes_per_line);
-        unsigned char* dst = m_rgb.data() + static_cast<size_t>(y) * static_cast<size_t>(outW) * 3;
+        unsigned char* dst = m_bgra.data() + static_cast<size_t>(y) * static_cast<size_t>(outW) * 4;
         for (int x = 0; x < outW; ++x) {
             const int sx = x * m_srcW / outW;
             const uint32_t pix = *reinterpret_cast<const uint32_t*>(row + static_cast<size_t>(sx) * 4);
-            dst[0] = static_cast<unsigned char>((pix >> rShift) & 0xff);
+            dst[0] = static_cast<unsigned char>((pix >> bShift) & 0xff);
             dst[1] = static_cast<unsigned char>((pix >> gShift) & 0xff);
-            dst[2] = static_cast<unsigned char>((pix >> bShift) & 0xff);
-            dst += 3;
+            dst[2] = static_cast<unsigned char>((pix >> rShift) & 0xff);
+            dst[3] = 255;
+            dst += 4;
         }
     }
-
-    if (quality < 1) {
-        quality = 60;
+    (void)quality;
+    bool key = false;
+    if (!m_delta.encode(m_bgra.data(), outW, outH, 82, jpeg, &key) || !jpeg || jpeg->empty()) {
+        return false;
     }
-    if (quality > 100) {
-        quality = 100;
-    }
-    unsigned char* mem = 0;
-    unsigned long memSize = 0;
-    jpeg_compress_struct cinfo;
-    jpeg_error_mgr jerr;
-    cinfo.err = jpeg_std_error(&jerr);
-    jpeg_create_compress(&cinfo);
-    jpeg_mem_dest(&cinfo, &mem, &memSize);
-    cinfo.image_width = static_cast<JDIMENSION>(outW);
-    cinfo.image_height = static_cast<JDIMENSION>(outH);
-    cinfo.input_components = 3;
-    cinfo.in_color_space = JCS_RGB;
-    jpeg_set_defaults(&cinfo);
-    jpeg_set_quality(&cinfo, quality, TRUE);
-    jpeg_start_compress(&cinfo, TRUE);
-    while (cinfo.next_scanline < cinfo.image_height) {
-        JSAMPROW row = m_rgb.data() + static_cast<size_t>(cinfo.next_scanline) * static_cast<size_t>(outW) * 3;
-        jpeg_write_scanlines(&cinfo, &row, 1);
-    }
-    jpeg_finish_compress(&cinfo);
-    jpeg_destroy_compress(&cinfo);
-    jpeg->assign(mem, mem + memSize);
-    free(mem);
     *imageW = outW;
     *imageH = outH;
     return true;

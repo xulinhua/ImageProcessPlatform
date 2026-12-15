@@ -208,6 +208,7 @@ private:
     QCheckBox* m_accessOn;              ///< 识别码通道。没连上中控台时挂到固定域名
     QLineEdit* m_accessHost;            ///< 识别码域名
     QSpinBox* m_accessPort;             ///< 识别码端口
+    QLineEdit* m_accessKey;             ///< 识别码配对口令，须与中控台一致
     QCheckBox* m_production;            ///< 生产保护，操作必须现场确认
     QCheckBox* m_allowHighest;          ///< 允许中控台最高权限（满权限开放）
     QCheckBox* m_logDisk;               ///< 运行日志写盘，默认关

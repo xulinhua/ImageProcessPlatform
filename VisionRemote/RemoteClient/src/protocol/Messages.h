@@ -88,7 +88,7 @@ struct ConfigMsg {
     uint16_t maxFps;        ///< 帧率上限 5–500；0 表示沿用被控端当前值/默认
     uint8_t jpegQuality;    ///< JPEG 质量 1–100；0 表示沿用
     uint16_t longEdge;      ///< 画面长边像素上限；0 表示沿用；kNativeEdge 表示不缩小
-    uint8_t codec;          ///< 0 沿用；1 JPEG；2 H.264；3 原图 BGRA
+    uint8_t codec;          ///< 0 沿用；1 JPEG；2 H.264；3 原图 BGRA；4 差分
     uint16_t bitrateKbps;   ///< H.264 目标码率 kbps；0 表示按画质推算
     uint8_t edgeLock;       ///< 0 不改；1 允许降长边；2 锁定长边
     ConfigMsg() : share(1), monitor(0), maxFps(0), jpegQuality(0), longEdge(0), codec(0), bitrateKbps(0), edgeLock(0) {}

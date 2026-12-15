@@ -25,6 +25,7 @@
 #include <bcrypt.h>
 
 #include "RelayHub.h"
+#include "RemoteAuth.h"
 
 namespace {
 class Hub {
@@ -295,7 +296,10 @@ private:
         }
         if (std::strcmp(kind, "OPEN") == 0) {
             std::map<std::string, Waiter>::iterator it = m_wait.find(device);
-            if (it == m_wait.end() || it->second.token != token) {
+            const bool tokenOk = it != m_wait.end()
+                && !it->second.token.empty()
+                && Vision::RemoteAuth::equalSecret(it->second.token, token);
+            if (!tokenOk) {
                 writeAll(sock, "DENY\n");
                 closesocket(sock);
                 return;
