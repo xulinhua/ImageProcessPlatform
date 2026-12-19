@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclDepthToCloud.cpp
  * @brief 深度图转点云（PCL / 针孔模型）
  * @author Hoson
@@ -25,7 +25,9 @@ std::vector<VerNote> PclDepthToCloud::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 has_image_/shot_err_ 置初值，点云在深度反投影后写入
 PclDepthToCloud::PclDepthToCloud() : has_image_(false), shot_err_(0) {}
+// 析构体为空
 PclDepthToCloud::~PclDepthToCloud() {}
 
 int PclDepthToCloud::tool_reset()
@@ -109,9 +111,9 @@ int PclDepthToCloud::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -137,6 +139,7 @@ int PclDepthToCloud::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 深度转点云：优先 depth_to_cloud，否则有序云 organized_depth_to_cloud
 int PclDepthToCloud::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

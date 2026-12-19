@@ -1,6 +1,6 @@
 /**
  * @file MainWindow.h
- * @brief MainWindow头文件
+ * @brief MainWindow 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

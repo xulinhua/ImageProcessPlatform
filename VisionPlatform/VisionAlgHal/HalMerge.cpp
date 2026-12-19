@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalMerge.cpp
  * @brief 合并区域并统计数量和面积（Halcon）
  * @author Hoson
@@ -36,6 +36,7 @@ HalMerge::HalMerge()
 {
 }
 
+// 返回新建的 HalMerge 副本
 AlgToolBase* HalMerge::clone() const
 {
     return new HalMerge();
@@ -48,7 +49,7 @@ std::string HalMerge::tool_name() const
 
 AlgLibKind HalMerge::alg_lib() const
 {
-    return AlgLibHal;
+    return AlgLibKind::AlgLibHal;
 }
 
 std::string HalMerge::version() const
@@ -61,10 +62,12 @@ std::vector<VerNote> HalMerge::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 预留：按路径加载区域合并工具状态（当前为空实现）
 void HalMerge::init(const std::string&)
 {
 }
 
+// 预留：把区域合并工具状态写到路径（当前为空实现）
 void HalMerge::save(const std::string&)
 {
 }
@@ -113,7 +116,7 @@ bool HalMerge::union_regions(HalconCpp::HObject* out) const
         }
         const int n = obj.count();
         for (int ei = 0; ei < n; ++ei) {
-            if (obj.kindAt(ei) != HsCommData::ObjRegion) {
+            if (obj.kindAt(ei) != HsCommData::ObjectKind::ObjRegion) {
                 continue;
             }
             const HsCommData::HsRegion* reg = obj.regionAt(ei);
@@ -167,7 +170,7 @@ void HalMerge::measure_area()
     }
     for (size_t i = 0; i < merged_.size(); ++i) {
         const HsCommData::HsObject& obj = merged_[i];
-        if (obj.kind() == HsCommData::ObjRegion) {
+        if (obj.kind() == HsCommData::ObjectKind::ObjRegion) {
             if (!haveUni && obj.regionAt(0) != nullptr) {
                 area_ += static_cast<double>(obj.regionAt(0)->area());
             }
@@ -261,6 +264,7 @@ int HalMerge::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
     return shot_err_;
 }
 
+// 区域合并流水线：复位→输入处理→算法→公差判定→写回结果与耗时
 int HalMerge::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

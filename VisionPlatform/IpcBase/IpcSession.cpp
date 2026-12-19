@@ -10,6 +10,7 @@
 
 namespace Ipc {
 
+// 初始化空 DACL 安全描述符，并填好不继承句柄的安全属性
 IpcSession::IpcSession()
 {
     InitializeSecurityDescriptor(&m_sd, SECURITY_DESCRIPTOR_REVISION);

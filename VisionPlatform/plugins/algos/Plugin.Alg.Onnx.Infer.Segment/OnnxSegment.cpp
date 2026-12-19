@@ -21,6 +21,7 @@ std::vector<VerNote> OnnxSegment::versionNotes() const
     return verNotesFrom(kVerNotes, static_cast<int>(sizeof(kVerNotes) / sizeof(kVerNotes[0])));
 }
 
+// 校验图像与输入尺寸后跑 ONNX 分割（ORT 未接入时返回错误）
 int OnnxSegment::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

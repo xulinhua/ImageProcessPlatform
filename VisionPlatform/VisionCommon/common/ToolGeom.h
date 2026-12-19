@@ -1,6 +1,6 @@
 /**
  * @file ToolGeom.h
- * @brief ToolGeom头文件
+ * @brief ToolGeom 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -72,7 +72,7 @@ struct RoiShapeRule {
     HsCommData::ObjectKind kind; ///< 几何种类。新形状只在 ObjectKind 末尾追加
     int maxCount;                ///< 该种类最多几块。0 表示不单独限制
     /** @brief 空种类、不限块数 */
-    RoiShapeRule() : kind(HsCommData::ObjEmpty), maxCount(0) {}
+    RoiShapeRule() : kind(HsCommData::ObjectKind::ObjEmpty), maxCount(0) {}
     /** @brief 指定种类与最多块数 */
     RoiShapeRule(HsCommData::ObjectKind k, int n) : kind(k), maxCount(n) {}
 };
@@ -210,7 +210,7 @@ struct ToolParam {
     std::string algVersion;          ///< 保存时的算法版本，仅供参数适配页对比；可空
     /** @brief Halcon 算法库，参数版本 1.0.0.0 */
     ToolParam()
-        : algLib(AlgLibHal)
+        : algLib(AlgLibKind::AlgLibHal)
         , paraVersion("1.0.0.0")
     {}
 };

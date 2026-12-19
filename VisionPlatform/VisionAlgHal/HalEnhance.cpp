@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalEnhance.cpp
  * @brief 图像增强流水（Halcon）
  * @author Hoson
@@ -34,7 +34,8 @@ HalEnhance::EnhanceStep::EnhanceStep()
 }
 
 std::string HalEnhance::tool_name() const { return kName; }
-AlgLibKind HalEnhance::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalEnhance::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 返回新建的 HalEnhance 副本
 AlgToolBase* HalEnhance::clone() const { return new HalEnhance(); }
 std::string HalEnhance::version() const { return kVer; }
 std::vector<VerNote> HalEnhance::version_notes() const
@@ -42,6 +43,7 @@ std::vector<VerNote> HalEnhance::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 清零宽高与错误码，并生成空的图像/ROI/结果 Halcon 对象
 HalEnhance::HalEnhance()
     : img_w_(0)
     , img_h_(0)
@@ -52,14 +54,17 @@ HalEnhance::HalEnhance()
     HalconCpp::GenEmptyObj(&result_image_);
 }
 
+// 无额外资源释放（Halcon 对象成员自行析构）
 HalEnhance::~HalEnhance()
 {
 }
 
+// 预留：按路径加载增强工具状态（当前为空实现）
 void HalEnhance::init(const std::string&)
 {
 }
 
+// 预留：把增强工具状态写到路径（当前为空实现）
 void HalEnhance::save(const std::string&)
 {
 }
@@ -241,13 +246,14 @@ int HalEnhance::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
             *out = result;
             return HS_ERR_OPERATOR;
         }
-        result.image.native.algLib = AlgLibHal;
+        result.image.native.algLib = AlgLibKind::AlgLibHal;
         result.image.native.ptr = &result_image_;
     }
     *out = result;
     return shot_err_;
 }
 
+// 图像增强流水线：复位→输入处理→算法→公差判定→写回结果与耗时
 int HalEnhance::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

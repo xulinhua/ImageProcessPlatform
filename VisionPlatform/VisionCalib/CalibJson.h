@@ -1,6 +1,6 @@
 /**
  * @file CalibJson.h
- * @brief CalibJson头文件
+ * @brief 声明标定数据的 JSON 读写，包括标定参数、相机模型、平面映射和旋转中心
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

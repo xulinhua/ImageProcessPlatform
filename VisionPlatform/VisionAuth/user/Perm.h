@@ -1,6 +1,6 @@
 /**
  * @file Perm.h
- * @brief Perm头文件
+ * @brief 声明用户角色和权限位，以及权限树节点、默认权限和角色名称
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -17,7 +17,7 @@
 namespace Vision {
 
 /** @brief 用户角色。权限表可改，角色本身不可删 */
-enum UserRole {
+enum class UserRole {
     RoleOperator = 0, ///< 操作员
     RoleEngineer,     ///< 工程师
     RoleAdmin,        ///< 管理员
@@ -25,13 +25,13 @@ enum UserRole {
 };
 
 /** @brief 流程工具权限按种类统一，或按流程里的实例分开 */
-enum PermScope {
+enum class PermScope {
     PermScopeUnified = 0, ///< 同一种工具共用一套参数权限
     PermScopeInstance = 1 ///< 不同流程里的同一工具参数分开
 };
 
 /** @brief 细粒度权限位。与系统设置里的角色权限表对应 */
-enum Perm {
+enum class Perm {
     PermNone                 = 0,       ///< 无
     PermRuntimeView          = 1u << 0, ///< 查看运行界面
     PermRuntimeStartStop     = 1u << 1, ///< 开始/停止
@@ -47,6 +47,14 @@ enum Perm {
     PermManageLogs           = 1u << 11, ///< 删除日志文件
     PermEditComm             = 1u << 12  ///< 通信管理
 };
+inline constexpr Perm operator|(Perm a, Perm b) noexcept { return static_cast<Perm>(static_cast<unsigned>(a) | static_cast<unsigned>(b)); }
+inline constexpr Perm operator&(Perm a, Perm b) noexcept { return static_cast<Perm>(static_cast<unsigned>(a) & static_cast<unsigned>(b)); }
+inline constexpr Perm operator^(Perm a, Perm b) noexcept { return static_cast<Perm>(static_cast<unsigned>(a) ^ static_cast<unsigned>(b)); }
+inline constexpr Perm operator~(Perm a) noexcept { return static_cast<Perm>(~static_cast<unsigned>(a)); }
+inline Perm& operator|=(Perm& a, Perm b) noexcept { a = a | b; return a; }
+inline Perm& operator&=(Perm& a, Perm b) noexcept { a = a & b; return a; }
+inline Perm& operator^=(Perm& a, Perm b) noexcept { a = a ^ b; return a; }
+
 
 
 /**
@@ -125,10 +133,10 @@ VISION_AUTH_API std::string roleTitle(UserRole role);
 /** @brief 整数转角色；越界回退操作员 */
 inline UserRole roleFromInt(int v)
 {
-    if (v == RoleAdmin || v == RoleEngineer || v == RoleFactory) {
+    if (v == static_cast<int>(UserRole::RoleAdmin) || v == static_cast<int>(UserRole::RoleEngineer) || v == static_cast<int>(UserRole::RoleFactory)) {
         return static_cast<UserRole>(v);
     }
-    return RoleOperator;
+    return UserRole::RoleOperator;
 };
 
 }

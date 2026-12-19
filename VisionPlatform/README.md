@@ -33,7 +33,7 @@
 | **HsIpcDebug** | `HsIpcDebug.exe` | 本机进程通讯调试：共享内存、管道、消息队列、套接字 |
 | **Vision.PortDebug** | `Vision.PortDebug.exe` | 设备通讯调试：串口、TCP、UDP、HTTP、WebSocket、Modbus |
 
-静态库（不单独出 exe）：**VisionGrabFile**、**Plugin.VisionHalCom** / **Plugin.VisionCvCom** 等。远程协议库 **Vision.Remote**、**Vision.RemoteUi** 在同级解决方案 `../VisionRemote`。
+静态库（不单独出 exe）：**VisionCamVirtual**、**Plugin.VisionHalCom** / **Plugin.VisionCvCom** 等。远程协议库 **Vision.Remote**、**Vision.RemoteUi** 在同级解决方案 `../VisionRemote`。
 
 ---
 
@@ -48,7 +48,7 @@ VisionPlatform/
 ├── VisionAuth / VisionLog / VisionLang / VisionDb / VisionFile
 ├── VisionPort / VisionCalib / VisionObfus / VisionRun
 ├── VisionIpc / IpcBase                                  # 本机共享内存与节点配置
-├── VisionGrabFile                                       # 文件源采集（真相机 SDK 未接）
+├── VisionCamVirtual                                       # 虚拟相机（文件/文件夹源；真机见 VisionCam + Plugin.Cam.*）
 ├── HsImageCtrl / HsCommData                             # 图像控件与公共图形类型
 ├── plugins/tools / plugins/algos                        # Tool / Algo 插件工程
 ├── Plugin.VisionHalCom / Plugin.VisionCvCom             # Halcon / OpenCV 插件公共库
@@ -58,8 +58,6 @@ VisionPlatform/
 ├── bin/ obj/                                            # 输出与中间文件（vision.props）
 ├── *.props / CopyQt.bat / VisionPlatform.sln
 ```
-
-顶层还有 `VisionKernel/`、`VisionDomain/`、`VisionTools/`、`Vision.LicenseAdmin/` 等目录，**多数未进当前 `.sln`**，不要当现役工程依赖。
 
 解决方案筛选器大致为：Start、HMI、ClassLib、Tool / Alg 插件、CamSDK、Remote、HsImage。许可在同级的 `VisionLicense.sln`。插件 DLL 生成到：
 
@@ -133,7 +131,7 @@ VisionApp 生成后会跑 **`CopyQt.bat`**：拷贝 Qt 运行库与插件、`ico
 
 | 已具备 | 仍弱 / 未接 |
 |---|---|
-| 多工站 / 多 Job、串并行调度字段、结果规则矩阵 | 真相机 / 控制卡 SDK（文件源可用） |
+| 多工站 / 多 Job、串并行调度字段、结果规则矩阵 | 真相机经 VisionCam（华睿/海康/Basler）+ 虚拟相机；控制卡 SDK 仍为占位 |
 | 设备台账、串口 / TCP / MODBUS 等通信 | MODBUS 全功能码、Job 通信节点深化 |
 | 本机设置中心、登录权限、版本查询、HsImage + ROI | 关闭到托盘等预留项 |
 | 2D 工具链 + 大量 3D / ONNX 插件工程 | 部分 3D 工具仍为分期落地 |
@@ -247,3 +245,11 @@ Station / Link 与远程控台协议分离：节点用 CommFrame；远程用 **V
 ## 11. 相关文档（上级仓库）
 
 上级 `ImageProcessPlatform/docs/` 还有三维 / AI / 混淆 / 配置加密等方案文，与实现分期对照时查阅；**以本目录代码与本文为准**。
+
+## 相机模块
+
+- 基类 DLL：`VisionCam`（`ICamera` + 单例 `CameraLibMgr`）
+- 厂商插件：`Plugin.Cam.Huaray`、`Plugin.Cam.Hikvision`、`Plugin.Cam.Basler`（部署到 `plugins/cameras/`）
+- 虚拟相机：`VisionCamVirtual`（文件/文件夹源）
+- 设计说明：`docs/camera_encapsulation.md`
+

@@ -37,7 +37,7 @@ public:
     /** @brief 注册名 */
     std::string tool_name() const override { return "prepare3d.downsample"; }
     /** @brief 算法库 */
-    AlgLibKind alg_lib() const override { return AlgLibOpen3d; }
+    AlgLibKind alg_lib() const override { return AlgLibKind::AlgLibOpen3d; }
     /** @brief 工具版本 */
     std::string version() const override { return "1.0.0.0"; }
     /** @brief 版本变更，只追加 */

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclIcp.cpp
  * @brief 点到点 ICP 配准（PCL）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclIcp::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，对齐位姿在 ICP 收敛后写入
 PclIcp::PclIcp() : shot_err_(0) {}
+// 析构体为空
 PclIcp::~PclIcp() {}
 
 int PclIcp::tool_reset()
@@ -136,9 +138,9 @@ int PclIcp::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -171,6 +173,7 @@ int PclIcp::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// ICP 配准：IterativeClosestPoint 对齐源到目标，输出对齐云、位姿与 fitness
 int PclIcp::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

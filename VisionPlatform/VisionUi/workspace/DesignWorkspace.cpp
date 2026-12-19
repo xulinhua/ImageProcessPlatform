@@ -1,6 +1,6 @@
 /**
  * @file DesignWorkspace.cpp
- * @brief DesignWorkspace实现
+ * @brief DesignWorkspace 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -61,20 +61,20 @@
 
 namespace Vision {
 
-enum TreeRole {
+enum class TreeRole {
     RoleId = Qt::UserRole,
     RoleKind = Qt::UserRole + 1,
     RoleRunState = Qt::UserRole + 2,
     RoleDisabled = Qt::UserRole + 3 ///< disabled gray
 };
 
-enum TreeRunState {
+enum class TreeRunState {
     RunStateNone = 0,
     RunStateOk = 1,
     RunStateNg = 2
 };
 
-enum TreeKind {
+enum class TreeKind {
     KindSol = 0,
     KindStation,
     KindJob,
@@ -93,13 +93,13 @@ void paint(QPainter* painter, const QStyleOptionViewItem& option,
         QStyleOptionViewItem opt = option;
         initStyleOption(&opt, index);
 
-        const int kind = index.data(RoleKind).toInt();
-        const int runState = index.data(RoleRunState).toInt();
-        if (kind == KindTool && runState != RunStateNone) {
-            QColor bg = (runState == RunStateOk)
+        const int kind = index.data(static_cast<int>(TreeRole::RoleKind)).toInt();
+        const int runState = index.data(static_cast<int>(TreeRole::RoleRunState)).toInt();
+        if (kind == static_cast<int>(TreeKind::KindTool) && runState != static_cast<int>(TreeRunState::RunStateNone)) {
+            QColor bg = (runState == static_cast<int>(TreeRunState::RunStateOk))
                             ? QColor(0xc8, 0xe6, 0xc9)
                             : QColor(0xff, 0xcd, 0xd2);
-            QColor fg = (runState == RunStateOk)
+            QColor fg = (runState == static_cast<int>(TreeRunState::RunStateOk))
                             ? QColor(0x1b, 0x5e, 0x20)
                             : QColor(0xb7, 0x1c, 0x1c);
             const bool selected = (opt.state & QStyle::State_Selected) != 0;
@@ -130,9 +130,9 @@ static void clearTreeToolRunLook(QTreeWidgetItem* item)
     if (!item) {
         return;
     }
-    item->setData(0, RoleRunState, RunStateNone);
+    item->setData(0, static_cast<int>(TreeRole::RoleRunState), static_cast<int>(TreeRunState::RunStateNone));
     item->setBackground(0, QBrush());
-    if (item->data(0, RoleDisabled).toBool()) {
+    if (item->data(0, static_cast<int>(TreeRole::RoleDisabled)).toBool()) {
         item->setForeground(0, QBrush(QColor(0xA0, 0xA0, 0xA0)));
     } else {
         item->setForeground(0, QBrush());
@@ -148,7 +148,7 @@ static void applyTreeToolRunLook(QTreeWidgetItem* item, bool ok)
     if (!item) {
         return;
     }
-    item->setData(0, RoleRunState, ok ? RunStateOk : RunStateNg);
+    item->setData(0, static_cast<int>(TreeRole::RoleRunState), ok ? static_cast<int>(TreeRunState::RunStateOk) : static_cast<int>(TreeRunState::RunStateNg));
     QFont f = item->font(0);
     f.setBold(true);
     item->setFont(0, f);
@@ -159,8 +159,8 @@ static QString treeToolJobId(QTreeWidgetItem* toolItem)
 {
     QTreeWidgetItem* p = toolItem ? toolItem->parent() : nullptr;
     while (p) {
-        if (p->data(0, RoleKind).toInt() == KindJob) {
-            return p->data(0, RoleId).toString();
+        if (p->data(0, static_cast<int>(TreeRole::RoleKind)).toInt() == static_cast<int>(TreeKind::KindJob)) {
+            return p->data(0, static_cast<int>(TreeRole::RoleId)).toString();
         }
         p = p->parent();
     }
@@ -212,10 +212,10 @@ DesignWorkspace::DesignWorkspace(Session* session, Solution* solution, Station* 
 
     m_shell = new HsCtrl::HsViewShell(this);
     m_view = m_shell->imageWindow();
-    m_view->setWindowMode(HsCtrl::WindowDesign);
+    m_view->setWindowMode(HsCtrl::WindowMode::WindowDesign);
     // 隐藏测量叠加工具条；ROI 绘制走 ImageDrawPad
     m_view->setOverlayToolbarVisible(false);
-    m_view->setDrawTool(HsCtrl::ToolBrowse);
+    m_view->setDrawTool(HsCtrl::DrawTool::ToolBrowse);
     connect(m_view, SIGNAL(cursorMoved(QPointF,double,bool)), this, SLOT(onCursor(QPointF,double,bool)));
     connect(m_view, SIGNAL(roiCommitted(HsCommData::Graphic)), this, SLOT(onRoi(HsCommData::Graphic)));
 
@@ -395,9 +395,9 @@ DesignWorkspace::currentStationId() const
     if (m_tree) {
         QTreeWidgetItem* cur = m_tree->currentItem();
         while (cur) {
-            const int kind = cur->data(0, RoleKind).toInt();
-            if (kind == KindStation) {
-                return cur->data(0, RoleId).toString();
+            const int kind = cur->data(0, static_cast<int>(TreeRole::RoleKind)).toInt();
+            if (kind == static_cast<int>(TreeKind::KindStation)) {
+                return cur->data(0, static_cast<int>(TreeRole::RoleId)).toString();
             }
             cur = cur->parent();
         }
@@ -528,55 +528,55 @@ void DesignWorkspace::reloadToolLib()
 
 void DesignWorkspace::reloadTree()
 {
-    int keepKind = KindSol;
+    int keepKind = static_cast<int>(TreeKind::KindSol);
     QString keepId;
     QTreeWidgetItem* cur = m_tree->currentItem();
     if (cur) {
-        keepKind = cur->data(0, RoleKind).toInt();
-        keepId = cur->data(0, RoleId).toString();
+        keepKind = cur->data(0, static_cast<int>(TreeRole::RoleKind)).toInt();
+        keepId = cur->data(0, static_cast<int>(TreeRole::RoleId)).toString();
     } else if (!m_jobId.isEmpty()) {
-        keepKind = KindJob;
+        keepKind = static_cast<int>(TreeKind::KindJob);
         keepId = m_jobId;
     }
     m_tree->clear();
     QTreeWidgetItem* root = new QTreeWidgetItem(m_tree);
     root->setText(0, T("方案 ") + qs(m_sol->name));
-    root->setData(0, RoleKind, KindSol);
+    root->setData(0, static_cast<int>(TreeRole::RoleKind), static_cast<int>(TreeKind::KindSol));
 
-    QTreeWidgetItem* keepItem = (keepKind == KindSol) ? root : nullptr;
+    QTreeWidgetItem* keepItem = (keepKind == static_cast<int>(TreeKind::KindSol)) ? root : nullptr;
     // 遍历工站填树
     for (int i = 0; i < m_sol->stations.size(); ++i) {
         const StationCfg& st = m_sol->stations[i];
         QTreeWidgetItem* stItem = new QTreeWidgetItem(root);
         stItem->setText(0, T("工站 ") + qs(st.stationCode) + QLatin1String(" ") + qs(st.name));
-        stItem->setData(0, RoleId, qs(st.id));
-        stItem->setData(0, RoleKind, KindStation);
+        stItem->setData(0, static_cast<int>(TreeRole::RoleId), qs(st.id));
+        stItem->setData(0, static_cast<int>(TreeRole::RoleKind), static_cast<int>(TreeKind::KindStation));
         if (!st.enabled) {
             stItem->setText(0, stItem->text(0) + T("（未启用）"));
-            stItem->setData(0, RoleDisabled, true);
+            stItem->setData(0, static_cast<int>(TreeRole::RoleDisabled), true);
             stItem->setForeground(0, QBrush(QColor(0xA0, 0xA0, 0xA0)));
         }
-        if (keepKind == KindStation && qs(st.id) == keepId) {
+        if (keepKind == static_cast<int>(TreeKind::KindStation) && qs(st.id) == keepId) {
             keepItem = stItem;
         }
         for (int j = 0; j < st.jobs.size(); ++j) {
             const JobCfg& job = st.jobs[j];
             QTreeWidgetItem* jItem = new QTreeWidgetItem(stItem);
             jItem->setText(0, T("流程 ") + qs(job.name));
-            jItem->setData(0, RoleId, qs(job.id));
-            jItem->setData(0, RoleKind, KindJob);
+            jItem->setData(0, static_cast<int>(TreeRole::RoleId), qs(job.id));
+            jItem->setData(0, static_cast<int>(TreeRole::RoleKind), static_cast<int>(TreeKind::KindJob));
             if (!job.enabled || !st.enabled) {
                 if (!job.enabled) {
                     jItem->setText(0, jItem->text(0) + T("（未启用）"));
                 }
-                jItem->setData(0, RoleDisabled, true);
+                jItem->setData(0, static_cast<int>(TreeRole::RoleDisabled), true);
                 jItem->setForeground(0, QBrush(QColor(0xA0, 0xA0, 0xA0)));
             }
-            if (keepKind == KindJob && qs(job.id) == keepId) {
+            if (keepKind == static_cast<int>(TreeKind::KindJob) && qs(job.id) == keepId) {
                 keepItem = jItem;
             }
             // UTF-8 字符串转 QString
-            if (keepKind == KindTool && qs(job.id) == m_jobId) {
+            if (keepKind == static_cast<int>(TreeKind::KindTool) && qs(job.id) == m_jobId) {
                 keepItem = jItem;
             }
         }
@@ -599,7 +599,7 @@ void DesignWorkspace::refreshTreeRunStatus(const JobCfg* scopeJob)
             QTreeWidgetItemIterator it(m_tree);
             while (*it) {
                 QTreeWidgetItem* node = *it;
-                if (node->data(0, RoleKind).toInt() == KindTool) {
+                if (node->data(0, static_cast<int>(TreeRole::RoleKind)).toInt() == static_cast<int>(TreeKind::KindTool)) {
                     clearTreeToolRunLook(node);
                 }
                 ++it;
@@ -615,11 +615,11 @@ void DesignWorkspace::refreshTreeRunStatus(const JobCfg* scopeJob)
     QTreeWidgetItemIterator it(m_tree);
     while (*it) {
         QTreeWidgetItem* node = *it;
-        if (node->data(0, RoleKind).toInt() != KindTool) {
+        if (node->data(0, static_cast<int>(TreeRole::RoleKind)).toInt() != static_cast<int>(TreeKind::KindTool)) {
             ++it;
             continue;
         }
-        const QString toolId = node->data(0, RoleId).toString();
+        const QString toolId = node->data(0, static_cast<int>(TreeRole::RoleId)).toString();
         if (treeToolJobId(node) != scopeId || !scopeJob->findTool(oid(toolId))) {
             clearTreeToolRunLook(node);
             ++it;
@@ -649,15 +649,15 @@ void DesignWorkspace::onTreeDouble(QTreeWidgetItem* item, int)
     if (!item) {
         return;
     }
-    const int kind = item->data(0, RoleKind).toInt();
-    const QString id = item->data(0, RoleId).toString();
-    if (kind == KindSol) {
+    const int kind = item->data(0, static_cast<int>(TreeRole::RoleKind)).toInt();
+    const QString id = item->data(0, static_cast<int>(TreeRole::RoleId)).toString();
+    if (kind == static_cast<int>(TreeKind::KindSol)) {
         emit stationsRequested();
-    } else if (kind == KindStation) {
+    } else if (kind == static_cast<int>(TreeKind::KindStation)) {
         emit stationActivated(id);
-    } else if (kind == KindJob) {
+    } else if (kind == static_cast<int>(TreeKind::KindJob)) {
         emit jobActivated(id);
-    } else if (kind == KindTool) {
+    } else if (kind == static_cast<int>(TreeKind::KindTool)) {
         selectTool(id);
         emit toolActivated(id);
         onOpenDebug();
@@ -670,9 +670,9 @@ void DesignWorkspace::onTreeClicked(QTreeWidgetItem* item, int)
     if (!item) {
         return;
     }
-    const int kind = item->data(0, RoleKind).toInt();
-    const QString id = item->data(0, RoleId).toString();
-    if (kind == KindJob) {
+    const int kind = item->data(0, static_cast<int>(TreeRole::RoleKind)).toInt();
+    const QString id = item->data(0, static_cast<int>(TreeRole::RoleId)).toString();
+    if (kind == static_cast<int>(TreeKind::KindJob)) {
         m_jobId = id;
         m_toolId.clear();
         if (m_flowCanvas) {
@@ -682,7 +682,7 @@ void DesignWorkspace::onTreeClicked(QTreeWidgetItem* item, int)
         refreshCanvas();
         refreshJobResultPreview();
         updateToolButtons();
-    } else if (kind == KindTool) {
+    } else if (kind == static_cast<int>(TreeKind::KindTool)) {
         selectTool(id);
         emit toolActivated(id);
     }
@@ -738,7 +738,7 @@ void DesignWorkspace::setDebugPerms(bool canDebug)
 void DesignWorkspace::onRoi(const HsCommData::Graphic& g)
 {
     ToolCfg* t = m_sol->findTool(oid(m_toolId));
-    if (!t || !m_session->has(PermEditSolution)) {
+    if (!t || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const int idx = roiIndexFromDrawingId(g.id);
@@ -790,7 +790,7 @@ void DesignWorkspace::applyDrawingsToView()
 {
     ToolCfg* t = m_sol->findTool(oid(m_toolId));
     m_view->setDrawings(t ? t->drawingsForDisplay(-1) : std::vector<HsCommData::Graphic>());
-    const bool showLabels = m_view && m_view->drawTool() != HsCtrl::ToolBrowse;
+    const bool showLabels = m_view && m_view->drawTool() != HsCtrl::DrawTool::ToolBrowse;
     overlayRoiDetails(m_view, t, -1, showLabels);
 }
 
@@ -800,7 +800,7 @@ void DesignWorkspace::syncDrawingInteractionView()
     ToolCfg* t = m_sol->findTool(oid(m_toolId));
     const bool has = t && !t->effectiveRois().empty();
     const bool drawOn = m_chkDrawRoi && m_chkDrawRoi->isChecked();
-    const bool editable = drawOn || (m_view && m_view->drawTool() != HsCtrl::ToolBrowse);
+    const bool editable = drawOn || (m_view && m_view->drawTool() != HsCtrl::DrawTool::ToolBrowse);
     syncDrawingInteraction(m_view, editable, -1, has);
 }
 
@@ -808,7 +808,7 @@ void DesignWorkspace::syncDrawingInteractionView()
 void DesignWorkspace::updateDesignDrawUi()
 {
     ToolCfg* t = m_sol->findTool(oid(m_toolId));
-    const bool canRoi = t && t->usesRoi() && m_session && m_session->has(PermEditSolution);
+    const bool canRoi = t && t->usesRoi() && m_session && m_session->has(Perm::PermEditSolution);
     if (m_chkDrawRoi) {
         m_chkDrawRoi->setVisible(canRoi);
         if (!canRoi && m_chkDrawRoi->isChecked()) {
@@ -830,11 +830,11 @@ void DesignWorkspace::onDesignDrawModeChanged()
             placeDesignDrawPad();
             m_drawPad->show();
             m_drawPad->raise();
-            m_drawPad->startTool(HsCtrl::ToolRect1);
+            m_drawPad->startTool(HsCtrl::DrawTool::ToolRect1);
         } else {
             m_drawPad->hide();
             if (m_view) {
-                m_view->setDrawTool(HsCtrl::ToolBrowse);
+                m_view->setDrawTool(HsCtrl::DrawTool::ToolBrowse);
             }
         }
     }
@@ -1102,7 +1102,7 @@ void DesignWorkspace::showToolResult(const QString& toolId, const HsCommData::Hs
         drawings = qg(t->drawings());
     }
     m_view->setDrawings(toStd(drawings));
-    const bool showLabels = m_view && m_view->drawTool() != HsCtrl::ToolBrowse;
+    const bool showLabels = m_view && m_view->drawTool() != HsCtrl::DrawTool::ToolBrowse;
     overlayRoiDetails(m_view, t, -1, showLabels);
     if (m_shell && t) {
         if (metaMatches && runMeta) {
@@ -1130,7 +1130,7 @@ void DesignWorkspace::updateToolButtons()
         job = m_sol->findJobConfig(oid(m_jobId));
     }
     const int idx = job ? job->indexOf(oid(m_toolId)) : -1;
-    const bool ok = m_session->has(PermEditSolution) && idx >= 0;
+    const bool ok = m_session->has(Perm::PermEditSolution) && idx >= 0;
     m_canEditTool = ok;
     m_canUp = ok && idx > 0;
     m_canDown = ok && job && idx < job->tools.size() - 1;
@@ -1142,7 +1142,7 @@ void DesignWorkspace::onMoveUp()
     applyParamsFromUi();
     StationCfg* st = nullptr;
     JobCfg* job = m_sol->findJobCfgOfTool(oid(m_toolId), &st);
-    if (!job || !m_session->has(PermEditSolution)) {
+    if (!job || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     if (!job->moveTool(oid(m_toolId), -1)) {
@@ -1159,7 +1159,7 @@ void DesignWorkspace::onMoveDown()
     applyParamsFromUi();
     StationCfg* st = nullptr;
     JobCfg* job = m_sol->findJobCfgOfTool(oid(m_toolId), &st);
-    if (!job || !m_session->has(PermEditSolution)) {
+    if (!job || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     if (!job->moveTool(oid(m_toolId), 1)) {
@@ -1174,32 +1174,32 @@ void DesignWorkspace::onMoveDown()
 void DesignWorkspace::onRename()
 {
     QTreeWidgetItem* item = m_tree->currentItem();
-    if (!item || !m_session->has(PermEditSolution)) {
+    if (!item || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     applyParamsFromUi();
-    const int kind = item->data(0, RoleKind).toInt();
-    const QString id = item->data(0, RoleId).toString();
+    const int kind = item->data(0, static_cast<int>(TreeRole::RoleKind)).toInt();
+    const QString id = item->data(0, static_cast<int>(TreeRole::RoleId)).toString();
     QString cur;
     QString label;
-    if (kind == KindSol) {
+    if (kind == static_cast<int>(TreeKind::KindSol)) {
         cur = qs(m_sol->name);
         label = T("方案名称");
-    } else if (kind == KindStation) {
+    } else if (kind == static_cast<int>(TreeKind::KindStation)) {
         StationCfg* st = m_sol->findStationConfig(oid(id));
         if (!st) {
             return;
         }
         cur = qs(st->name);
         label = T("工站名称");
-    } else if (kind == KindJob) {
+    } else if (kind == static_cast<int>(TreeKind::KindJob)) {
         JobCfg* job = m_sol->findJobConfig(oid(id));
         if (!job) {
             return;
         }
         cur = qs(job->name);
         label = T("流程名称");
-    } else if (kind == KindTool) {
+    } else if (kind == static_cast<int>(TreeKind::KindTool)) {
         ToolCfg* t = m_sol->findTool(oid(id));
         if (!t) {
             return;
@@ -1216,18 +1216,18 @@ void DesignWorkspace::onRename()
         return;
     }
     // 方案节点的菜单
-    if (kind == KindSol) {
+    if (kind == static_cast<int>(TreeKind::KindSol)) {
         m_sol->name = ss(n);
-    } else if (kind == KindStation) {
+    } else if (kind == static_cast<int>(TreeKind::KindStation)) {
         m_sol->findStationConfig(oid(id))->name = ss(n);
-    } else if (kind == KindJob) {
+    } else if (kind == static_cast<int>(TreeKind::KindJob)) {
         m_sol->findJobConfig(oid(id))->name = ss(n);
     } else if (!m_sol->findJobCfgOfTool(oid(id), 0)->renameTool(oid(id), ss(n))) {
         return;
     }
     m_sol->dirty = true;
     reloadTree();
-    if (kind == KindTool) {
+    if (kind == static_cast<int>(TreeKind::KindTool)) {
         selectTool(id);
     }
     emit namesChanged();
@@ -1239,7 +1239,7 @@ void DesignWorkspace::onCopyTool()
     applyParamsFromUi();
     StationCfg* st = nullptr;
     JobCfg* job = m_sol->findJobCfgOfTool(oid(m_toolId), &st);
-    if (!job || !m_session->has(PermEditSolution)) {
+    if (!job || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const ObjectId nid = job->duplicateTool(oid(m_toolId));
@@ -1258,7 +1258,7 @@ void DesignWorkspace::onDeleteTool()
     applyParamsFromUi();
     StationCfg* st = nullptr;
     JobCfg* job = m_sol->findJobCfgOfTool(oid(m_toolId), &st);
-    if (!job || !m_session->has(PermEditSolution)) {
+    if (!job || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const ObjectId tid = oid(m_toolId);
@@ -1296,19 +1296,19 @@ void DesignWorkspace::onTreeMenu(const QPoint& pos)
         return;
     }
     m_tree->setCurrentItem(item);
-    const int kind = item->data(0, RoleKind).toInt();
-    const QString id = item->data(0, RoleId).toString();
-    if (kind == KindTool) {
+    const int kind = item->data(0, static_cast<int>(TreeRole::RoleKind)).toInt();
+    const QString id = item->data(0, static_cast<int>(TreeRole::RoleId)).toString();
+    if (kind == static_cast<int>(TreeKind::KindTool)) {
         selectTool(id);
-    } else if (kind == KindJob) {
+    } else if (kind == static_cast<int>(TreeKind::KindJob)) {
         m_jobId = id;
         refreshCanvas();
     }
     updateToolButtons();
     // 方案、工站、流程节点只有重命名；工具节点另有移动、复制、删除
-    const bool canEdit = m_session->has(PermEditSolution);
+    const bool canEdit = m_session->has(Perm::PermEditSolution);
     QMenu menu(this);
-    if (kind == KindSol || kind == KindStation || kind == KindJob) {
+    if (kind == static_cast<int>(TreeKind::KindSol) || kind == static_cast<int>(TreeKind::KindStation) || kind == static_cast<int>(TreeKind::KindJob)) {
         QAction* rename = menu.addAction(T("重命名"));
         rename->setEnabled(canEdit);
         QAction* chosen = menu.exec(m_tree->mapToGlobal(pos));
@@ -1317,7 +1317,7 @@ void DesignWorkspace::onTreeMenu(const QPoint& pos)
         }
         return;
     }
-    if (kind != KindTool) {
+    if (kind != static_cast<int>(TreeKind::KindTool)) {
         return;
     }
     QAction* up = menu.addAction(T("上移"));
@@ -1386,8 +1386,8 @@ void DesignWorkspace::onCanvasMenu(const QString& id, int kind, const QPoint& gl
         job = m_sol->findJobCfgOfTool(oid(m_toolId), 0);
     }
     // 连线：恢复自动路由或断开，需编辑权限
-    const bool canEdit = m_session->has(PermEditSolution);
-    if (kind == CanvasHitWire) {
+    const bool canEdit = m_session->has(Perm::PermEditSolution);
+    if (kind == static_cast<int>(CanvasHitKind::CanvasHitWire)) {
         if (!canEdit || !job) {
             return;
         }
@@ -1405,7 +1405,7 @@ void DesignWorkspace::onCanvasMenu(const QString& id, int kind, const QPoint& gl
         }
         return;
     }
-    if (kind == CanvasHitTool && !id.isEmpty()) {
+    if (kind == static_cast<int>(CanvasHitKind::CanvasHitTool) && !id.isEmpty()) {
         selectTool(id);
     }
     // 节点或空白处：添加工具子菜单列出全部注册工具，其余项可用性跟随工具按钮
@@ -1498,7 +1498,7 @@ void DesignWorkspace::onCanvasMenu(const QString& id, int kind, const QPoint& gl
 // 双击算法库
 void DesignWorkspace::onAlgLibDouble(QTreeWidgetItem* item, int)
 {
-    if (!item || !m_session || !m_session->has(PermEditSolution)) {
+    if (!item || !m_session || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const QString tn = item->data(0, Qt::UserRole).toString();

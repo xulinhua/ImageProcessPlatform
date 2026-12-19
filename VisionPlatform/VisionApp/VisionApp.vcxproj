@@ -73,11 +73,11 @@ HALCONARCH=$(HALCONARCH)</LocalDebuggerEnvironment>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(SolutionDir)HsImageCtrl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)VisionCam;$(ProjectDir);$(SolutionDir)HsImageCtrl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>VisionWidgets.lib;VisionUi.lib;VisionToolUi.lib;VisionLang.lib;VisionCommon.lib;VisionCore.lib;VisionToolBase.lib;VisionAlgToolBase.lib;VisionPort.lib;VisionAuth.lib;VisionLog.lib;VisionCfgMgr.lib;VisionGrabFile.lib;VisionDb.lib;VisionFile.lib;VisionPluginAPI.lib;VisionIpc.lib;VisionLicense.lib;HsImageCtrl.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>VisionCam.lib;VisionWidgets.lib;VisionUi.lib;VisionToolUi.lib;VisionLang.lib;VisionCommon.lib;VisionCore.lib;VisionToolBase.lib;VisionAlgToolBase.lib;VisionPort.lib;VisionAuth.lib;VisionLog.lib;VisionCfgMgr.lib;VisionCamVirtual.lib;VisionDb.lib;VisionFile.lib;VisionPluginAPI.lib;VisionIpc.lib;VisionLicense.lib;HsImageCtrl.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PreLinkEvent>
@@ -91,12 +91,12 @@ HALCONARCH=$(HALCONARCH)</LocalDebuggerEnvironment>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <Link>
-      <AdditionalDependencies>qtmaind.lib;Qt5SerialPortd.lib;Qt5Networkd.lib;Qt5Svgd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>VisionCam.lib;qtmaind.lib;Qt5SerialPortd.lib;Qt5Networkd.lib;Qt5Svgd.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
     <Link>
-      <AdditionalDependencies>qtmain.lib;Qt5SerialPort.lib;Qt5Network.lib;Qt5Svg.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>VisionCam.lib;qtmain.lib;Qt5SerialPort.lib;Qt5Network.lib;Qt5Svg.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -109,7 +109,8 @@ HALCONARCH=$(HALCONARCH)</LocalDebuggerEnvironment>
   <ItemGroup>
     <ResourceCompile Include="app\VisionApp.rc" />
   </ItemGroup>
-  <ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+    <ItemGroup>
     <ProjectReference Include="..\VisionWidgets\VisionWidgets.vcxproj">
       <Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E408}</Project>
     </ProjectReference>
@@ -143,7 +144,7 @@ HALCONARCH=$(HALCONARCH)</LocalDebuggerEnvironment>
     <ProjectReference Include="..\VisionLog\VisionLog.vcxproj">
       <Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E40B}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\VisionCfgMgr\\VisionCfgMgr.vcxproj">
+    <ProjectReference Include="..\VisionCfgMgr\VisionCfgMgr.vcxproj">
       <Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E407}</Project>
     </ProjectReference>
     <ProjectReference Include="..\VisionDb\VisionDb.vcxproj">
@@ -158,12 +159,15 @@ HALCONARCH=$(HALCONARCH)</LocalDebuggerEnvironment>
     <ProjectReference Include="..\VisionIpc\VisionIpc.vcxproj">
       <Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E4B0}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\VisionGrabFile\VisionGrabFile.vcxproj">
+    <ProjectReference Include="..\VisionCamVirtual\VisionCamVirtual.vcxproj">
       <Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E40A}</Project>
     </ProjectReference>
     <ProjectReference Include="..\HsImageCtrl\HsImageCtrl.vcxproj">
       <Project>{A7C4E91B-2D3F-4A18-9B6C-8E0F1A2B3C4D}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\VisionCam\VisionCam.vcxproj">
+      <Project>{C4E91A10-7C22-4F18-9A01-A0B1C2D3E501}</Project>
+    </ProjectReference>
   </ItemGroup>
-  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
+

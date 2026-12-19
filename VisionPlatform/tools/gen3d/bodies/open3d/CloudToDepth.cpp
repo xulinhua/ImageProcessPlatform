@@ -1,3 +1,11 @@
+/**
+ * @file CloudToDepth.cpp
+ * @brief CloudToDepth 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dCloudToDepth.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dCloudToDepth::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 在已启用 Open3D 时按 leaf 体素下采样点云并输出（未安装则失败）
 int Open3dCloudToDepth::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

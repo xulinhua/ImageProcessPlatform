@@ -108,3 +108,10 @@
 | region_grow | RegionGrowing | `Open3D 未实现` |
 
 深度图转换：输入无有效 `HsImage` 时明确失败（`没有深度图` / `没有有效深度点`）。
+
+
+## 实现状态说明（2026-12-17）
+
+- **PCL 路径**：`Plugin.Alg.Pcl.*` / 对应 Tool 为主要已实现路径。
+- **Open3D 路径**：源码在 `VisionAlgOpen3d`；编译开启 `VISION_HAS_OPEN3D` 时可用，否则返回「未安装 Open3d」，不再使用笼统的「未实现」表述。
+- **仍为占位**：三维相机采集（`Camera3DTool`）、深度图文件加载（`DepthFileTool`）、手眼标定求解（`HandEyeTool`）。

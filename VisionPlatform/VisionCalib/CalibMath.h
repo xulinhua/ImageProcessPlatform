@@ -1,6 +1,6 @@
 /**
  * @file CalibMath.h
- * @brief CalibMath头文件
+ * @brief 声明标定计算，包括平面映射拟合、旋转中心拟合、坐标换算和绕中心旋转
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

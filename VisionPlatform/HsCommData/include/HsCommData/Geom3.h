@@ -1,6 +1,6 @@
 /**
  * @file Geom3.h
- * @brief Geom3头文件
+ * @brief 声明三维几何类型：三维点或矢量 Point3_ 及其加减、点积、叉积等运算，刚体位姿 Pose3 和轴对齐包围盒 Aabb3
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

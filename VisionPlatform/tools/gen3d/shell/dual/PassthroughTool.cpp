@@ -1,3 +1,11 @@
+/**
+ * @file PassthroughTool.cpp
+ * @brief PassthroughTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "PassthroughTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -30,6 +38,7 @@ std::vector<PortDesc> PassthroughTool::ports() const
     
     return p;
 }
+// 执行
 ToolOut PassthroughTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
@@ -38,6 +47,7 @@ ToolOut PassthroughTool::execute(const ToolIn& in)
     if (out.errCode == HS_ERR_NO_ALG) { out.message = "p.push_back(PortDesc(PortDir::In, PortData::Cloud)); p.push_back(PortDesc(PortDir::Out, PortData::Cloud));"; }
     return out;
 }
+// 克隆
 ToolBase* PassthroughTool::clone() const
 {
     PassthroughTool* p = new PassthroughTool();

@@ -77,8 +77,9 @@ protected:
     void run() override;
 
 private:
-    enum JobKind { JobOpen, JobClose, JobWrite, JobHttp, JobWs, JobModbus, JobLines, JobUdp, JobKick };
+    enum class JobKind { JobOpen, JobClose, JobWrite, JobHttp, JobWs, JobModbus, JobLines, JobUdp, JobKick };
 
+    /** @brief 界面投递给工作线程的一次请求：打开、关闭、发送、HTTP、WebSocket、Modbus、串口线、UDP 或踢掉对端 */
     struct Job {
         JobKind kind;
         Vision::CommChannel channel;
@@ -102,7 +103,7 @@ private:
         bool rts;
         int udpPort;
         Job()
-            : kind(JobClose)
+            : kind(JobKind::JobClose)
             , stream(true)
             , webSocket(false)
             , text(true)

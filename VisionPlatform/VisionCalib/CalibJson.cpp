@@ -1,6 +1,6 @@
 /**
  * @file CalibJson.cpp
- * @brief CalibJson实现
+ * @brief CalibJson 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -126,7 +126,7 @@ bool paramFromJson(const JsonValue& j, std::string* name, int* imageWidth, int* 
     p->cols = j.integerOf("cols", 0);
     p->spacingMm = j.number("spacingMm", 1.0);
     p->thicknessMm = j.number("thicknessMm", 0.0);
-    p->planeFit = static_cast<CalibPlaneFit>(j.integerOf("planeFit", static_cast<int>(CalibFitAffine)));
+    p->planeFit = static_cast<CalibPlaneFit>(j.integerOf("planeFit", static_cast<int>(CalibPlaneFit::CalibFitAffine)));
     p->residualMaxPx = j.number("residualMaxPx", 0.5);
     p->residualMaxMm = j.number("residualMaxMm", 0.5);
     p->angleRefDeg = j.number("angleRefDeg", 0.0);
@@ -170,8 +170,8 @@ bool cameraFromJson(const JsonValue& j, CamModel* m)
     }
     *m = CamModel();
     m->present = true;
-    m->status = static_cast<CalibStatus>(j.integerOf("status", static_cast<int>(CalibValid)));
-    m->source = static_cast<CalibSource>(j.integerOf("source", static_cast<int>(CalibImport)));
+    m->status = static_cast<CalibStatus>(j.integerOf("status", static_cast<int>(CalibStatus::CalibValid)));
+    m->source = static_cast<CalibSource>(j.integerOf("source", static_cast<int>(CalibSource::CalibImport)));
     m->rms = j.number("rms", 0.0);
     m->maxResidual = j.number("maxResidual", 0.0);
     m->updatedAt = j.stringOf("updatedAt");
@@ -231,12 +231,12 @@ bool planeFromJson(const JsonValue& j, PlaneMap* m)
     }
     *m = PlaneMap();
     m->present = true;
-    m->status = static_cast<CalibStatus>(j.integerOf("status", static_cast<int>(CalibValid)));
-    m->source = static_cast<CalibSource>(j.integerOf("source", static_cast<int>(CalibImport)));
+    m->status = static_cast<CalibStatus>(j.integerOf("status", static_cast<int>(CalibStatus::CalibValid)));
+    m->source = static_cast<CalibSource>(j.integerOf("source", static_cast<int>(CalibSource::CalibImport)));
     m->rms = j.number("rms", 0.0);
     m->maxResidual = j.number("maxResidual", 0.0);
     m->updatedAt = j.stringOf("updatedAt");
-    m->fit = static_cast<CalibPlaneFit>(j.integerOf("fit", static_cast<int>(CalibFitAffine)));
+    m->fit = static_cast<CalibPlaneFit>(j.integerOf("fit", static_cast<int>(CalibPlaneFit::CalibFitAffine)));
     if (!read9(j, "imageToWorld", m->imageToWorld)) {
         return false;
     }
@@ -303,8 +303,8 @@ bool rotateFromJson(const JsonValue& j, RotateCenter* m)
     }
     *m = RotateCenter();
     m->present = true;
-    m->status = static_cast<CalibStatus>(j.integerOf("status", static_cast<int>(CalibValid)));
-    m->source = static_cast<CalibSource>(j.integerOf("source", static_cast<int>(CalibImport)));
+    m->status = static_cast<CalibStatus>(j.integerOf("status", static_cast<int>(CalibStatus::CalibValid)));
+    m->source = static_cast<CalibSource>(j.integerOf("source", static_cast<int>(CalibSource::CalibImport)));
     m->rms = j.number("rms", 0.0);
     m->maxResidual = j.number("maxResidual", 0.0);
     m->updatedAt = j.stringOf("updatedAt");

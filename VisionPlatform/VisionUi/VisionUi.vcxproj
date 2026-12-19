@@ -68,7 +68,7 @@
       <PreprocessorDefinitions>VISION_UI_EXPORTS;QT_SVG_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>VisionWidgets.lib;VisionToolUi.lib;VisionCore.lib;VisionToolBase.lib;VisionAlgToolBase.lib;VisionPort.lib;VisionCalib.lib;VisionAuth.lib;VisionLog.lib;VisionDb.lib;VisionCfgMgr.lib;VisionLang.lib;VisionCommon.lib;VisionGrabFile.lib;VisionPluginAPI.lib;VisionIpc.lib;VisionRun.lib;VisionLicense.lib;HsImageCtrl.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>VisionWidgets.lib;VisionToolUi.lib;VisionCore.lib;VisionToolBase.lib;VisionAlgToolBase.lib;VisionPort.lib;VisionCalib.lib;VisionAuth.lib;VisionLog.lib;VisionDb.lib;VisionCfgMgr.lib;VisionLang.lib;VisionCommon.lib;VisionCamVirtual.lib;VisionPluginAPI.lib;VisionIpc.lib;VisionRun.lib;VisionLicense.lib;HsImageCtrl.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PreBuildEvent>
@@ -209,7 +209,7 @@
     <ProjectReference Include="..\VisionRun\VisionRun.vcxproj">
       <Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E4B1}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\VisionGrabFile\VisionGrabFile.vcxproj">
+    <ProjectReference Include="..\VisionCamVirtual\VisionCamVirtual.vcxproj">
       <Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E40A}</Project>
     </ProjectReference>
     <ProjectReference Include="..\HsImageCtrl\HsImageCtrl.vcxproj">

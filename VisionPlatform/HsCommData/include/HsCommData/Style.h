@@ -14,13 +14,13 @@
 namespace HsCommData {
 
 /** @brief 只描边，或填充并可带描边 */
-enum DrawMode {
+enum class DrawMode {
     DrawMargin = 0, ///< 只描边
     DrawFill   = 1  ///< 填充，可同时描边
 };
 
 /** @brief 整条图元的线型。骨架逐边虚线仍用 Graphic::edgeDashed */
-enum LineStyle {
+enum class LineStyle {
     LineSolid = 0, ///< 实线
     LineDash,      ///< 虚线
     LineDot,       ///< 点线

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclCluster.cpp
  * @brief 欧氏聚类分割（PCL EuclideanClusterExtraction）
  * @author Hoson
@@ -31,7 +31,9 @@ std::vector<VerNote> PclCluster::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，最大簇在欧氏聚类后写入
 PclCluster::PclCluster() : shot_err_(0) {}
+// 析构体为空
 PclCluster::~PclCluster() {}
 
 int PclCluster::tool_reset()
@@ -136,9 +138,9 @@ int PclCluster::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -164,6 +166,7 @@ int PclCluster::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 欧氏聚类：EuclideanClusterExtraction，输出最大簇点云与簇数
 int PclCluster::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

@@ -1,6 +1,6 @@
 /**
  * @file UiIcons.cpp
- * @brief UiIcons实现
+ * @brief UiIcons 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -13,7 +13,7 @@ namespace Vision {
 
 namespace {
 
-const char* kUiFiles[UiIconCount] = {
+const char* kUiFiles[static_cast<int>(UiIconKey::UiIconCount)] = {
     "ui/new.svg",
     "ui/open.svg",
     "ui/save.svg",
@@ -31,16 +31,16 @@ const char* kUiFiles[UiIconCount] = {
     "ui/new-job.svg"
 };
 
-QIcon g_uiCache[UiIconCount];
-bool g_uiOk[UiIconCount] = { false };
+QIcon g_uiCache[static_cast<int>(UiIconKey::UiIconCount)];
+bool g_uiOk[static_cast<int>(UiIconKey::UiIconCount)] = { false };
 
 } // namespace
 
 // 加载并缓存主界面图标
 QIcon uiIcon(int key, int px)
 {
-    if (key < 0 || key >= UiIconCount) {
-        key = UiIconNew;
+    if (key < 0 || key >= static_cast<int>(UiIconKey::UiIconCount)) {
+        key = static_cast<int>(UiIconKey::UiIconNew);
     }
     if (g_uiOk[key] && !g_uiCache[key].isNull()) {
         return g_uiCache[key];
@@ -54,7 +54,7 @@ QIcon uiIcon(int key, int px)
 // 丢掉主界面图标缓存，下次从磁盘重载
 void clearUiIconCache()
 {
-    for (int i = 0; i < UiIconCount; ++i) {
+    for (int i = 0; i < static_cast<int>(UiIconKey::UiIconCount); ++i) {
         g_uiCache[i] = QIcon();
         g_uiOk[i] = false;
     }

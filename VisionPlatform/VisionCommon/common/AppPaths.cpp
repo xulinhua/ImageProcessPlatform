@@ -1,6 +1,6 @@
 /**
  * @file AppPaths.cpp
- * @brief AppPaths实现
+ * @brief AppPaths 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -16,7 +16,7 @@ namespace Vision {
 
 static std::string g_exeDir;
 
-// 确保根目录、日志、方案目录存在
+// 拼接两段路径：前段为空时直接返回后段，前段已以分隔符结尾时不再补反斜杠
 static std::string joinPath(const std::string& a, const std::string& b)
 {
     if (a.empty()) {
@@ -29,19 +29,19 @@ static std::string joinPath(const std::string& a, const std::string& b)
     return a + "\\" + b;
 }
 
-// 确保根目录、日志、方案目录存在
+// 创建单个目录，目录已存在或创建失败时不报错
 static void mkdirOne(const std::string& p)
 {
     CreateDirectoryW(utf8ToWide(p).c_str(), 0);
 }
 
-// 返回已设置的 exe 目录；未设置则从当前模块宽路径截取
+// 记下 exe 所在目录，之后 exeDir 直接返回它
 void AppPaths::setExeDir(const std::string& dir)
 {
     g_exeDir = dir;
 }
 
-// 返回已设置的 exe 目录；未设置则从当前模块宽路径截取
+// 返回已设置的 exe 目录；未设置则取当前模块路径并截出所在目录，取不到时返回 "."
 std::string AppPaths::exeDir()
 {
     if (!g_exeDir.empty()) {
@@ -60,7 +60,7 @@ std::string AppPaths::exeDir()
     return s.substr(0, slash);
 }
 
-// 数据根固定为 exe\data（内部相对 logs/solutions 不变）
+// 数据根固定为 exe\data（内部相对的 logs/solutions 等位置不变）
 std::string AppPaths::rootDir()
 {
     return joinPath(exeDir(), "data");
@@ -72,13 +72,13 @@ std::string AppPaths::dataDir()
     return rootDir();
 }
 
-// 确保根目录、日志、方案目录存在
+// 日志目录：数据根下的 logs
 std::string AppPaths::logsDir()
 {
     return joinPath(rootDir(), "logs");
 }
 
-// 确保根目录、日志、方案目录存在
+// 方案目录：数据根下的 solutions
 std::string AppPaths::solutionsDir()
 {
     return joinPath(rootDir(), "solutions");
@@ -101,31 +101,31 @@ std::string AppPaths::legacyDatabaseFile()
     return joinPath(rootDir(), "vision.db");
 }
 
-// 权限库
+// 权限库：data\auth.db
 std::string AppPaths::authFile()
 {
     return joinPath(rootDir(), "auth.db");
 }
 
-// 日志库
+// 日志库：data\log.db
 std::string AppPaths::logFile()
 {
     return joinPath(rootDir(), "log.db");
 }
 
-// 生产库
+// 生产库：data\prod.db
 std::string AppPaths::prodFile()
 {
     return joinPath(rootDir(), "prod.db");
 }
 
-// 验证复核库
+// 验证复核库：data\verify.db
 std::string AppPaths::verifyFile()
 {
     return joinPath(rootDir(), "verify.db");
 }
 
-// 标定记录库
+// 标定记录库：data\calib.db
 std::string AppPaths::calibFile()
 {
     return joinPath(rootDir(), "calib.db");
@@ -137,7 +137,7 @@ std::string AppPaths::calibDir()
     return joinPath(rootDir(), "calib");
 }
 
-// 插件根目录
+// 插件根目录：exe\plugins
 std::string AppPaths::pluginsDir()
 {
     return joinPath(exeDir(), "plugins");
@@ -155,7 +155,7 @@ std::string AppPaths::pluginsAlgosDir()
     return joinPath(pluginsDir(), "algos");
 }
 
-// 创建数据、日志、方案和插件目录
+// 创建数据根及其下的标定、日志、方案、组合目录，以及插件根和工具、算法插件目录
 void AppPaths::ensureDirs()
 {
     mkdirOne(rootDir());
@@ -168,4 +168,8 @@ void AppPaths::ensureDirs()
     mkdirOne(pluginsAlgosDir());
 }
 
+std::string AppPaths::pluginsCamerasDir()
+{
+    return joinPath(pluginsDir(), "cameras");
+}
 }

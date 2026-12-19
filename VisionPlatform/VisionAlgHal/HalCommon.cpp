@@ -1,12 +1,13 @@
 /**
  * @file HalCommon.cpp
- * @brief HalCommon实现
+ * @brief HalCommon 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
-#include "HalCommon.h"
+#include "HalCommon.h"
+
 #include "TextEncoding.h"
 #include "HalConvert.h"
 #include "HalGeom.h"

@@ -1,6 +1,6 @@
 /**
  * @file RoiConv.cpp
- * @brief RoiConv实现
+ * @brief RoiConv 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -27,10 +27,10 @@ void coerceLineRoiIfNeeded(const std::string& toolName, HsCommData::HsObject* r)
     if (!r || !r->isInitialized() || r->isEmpty()) {
         return;
     }
-    if (ToolCfg::capsFor(toolName).preferredRoiKind() != static_cast<int>(HsCommData::ObjLine)) {
+    if (ToolCfg::capsFor(toolName).preferredRoiKind() != static_cast<int>(HsCommData::ObjectKind::ObjLine)) {
         return;
     }
-    if (r->kind() != HsCommData::ObjContour) {
+    if (r->kind() != HsCommData::ObjectKind::ObjContour) {
         return;
     }
     const HsCommData::HsContour* c = r->contourAt(0);
@@ -113,8 +113,8 @@ void ToolCfg::applyDrawnRoi(const HsCommData::Graphic& g)
         return;
     }
     RoiItemKind kind = RoiItemKind::DrawRoi;
-    if (drawn.kind() == HsCommData::ObjRegion || drawn.kind() == HsCommData::ObjPoly
-        || drawn.kind() == HsCommData::ObjContour) {
+    if (drawn.kind() == HsCommData::ObjectKind::ObjRegion || drawn.kind() == HsCommData::ObjectKind::ObjPoly
+        || drawn.kind() == HsCommData::ObjectKind::ObjContour) {
         kind = RoiItemKind::DrawRegion;
     }
     const std::string slot = nextRoiSlotKey();
@@ -214,25 +214,25 @@ void ToolCfg::removeRoiAt(int index)
 // 几何种类中文名
 std::string roiKindTitle(int kind)
 {
-    if (kind == static_cast<int>(HsCommData::ObjCircle)) {
+    if (kind == static_cast<int>(HsCommData::ObjectKind::ObjCircle)) {
         return Translate::tr("圆");
     }
-    if (kind == static_cast<int>(HsCommData::ObjEllipse)) {
+    if (kind == static_cast<int>(HsCommData::ObjectKind::ObjEllipse)) {
         return Translate::tr("椭圆");
     }
-    if (kind == static_cast<int>(HsCommData::ObjRect1)) {
+    if (kind == static_cast<int>(HsCommData::ObjectKind::ObjRect1)) {
         return Translate::tr("矩形");
     }
-    if (kind == static_cast<int>(HsCommData::ObjRect2)) {
+    if (kind == static_cast<int>(HsCommData::ObjectKind::ObjRect2)) {
         return Translate::tr("旋转矩形");
     }
-    if (kind == static_cast<int>(HsCommData::ObjLine)) {
+    if (kind == static_cast<int>(HsCommData::ObjectKind::ObjLine)) {
         return Translate::tr("直线");
     }
-    if (kind == static_cast<int>(HsCommData::ObjContour) || kind == static_cast<int>(HsCommData::ObjPoly)) {
+    if (kind == static_cast<int>(HsCommData::ObjectKind::ObjContour) || kind == static_cast<int>(HsCommData::ObjectKind::ObjPoly)) {
         return Translate::tr("轮廓");
     }
-    if (kind == static_cast<int>(HsCommData::ObjRegion)) {
+    if (kind == static_cast<int>(HsCommData::ObjectKind::ObjRegion)) {
         return Translate::tr("区域");
     }
     return Translate::tr("ROI");
@@ -247,37 +247,37 @@ std::string formatRoiDetail(const HsCommData::HsObject& roi)
         return std::string(Translate::tr("ROI"));
     }
     const int kind = static_cast<int>(roi.kind());
-    if (roi.kind() == HsCommData::ObjCircle) {
+    if (roi.kind() == HsCommData::ObjectKind::ObjCircle) {
         const HsCommData::CircleP* c = roi.circleAt(0);
         sprintf_s(buf, "%s  X=%.1f  Y=%.1f  %s=%.1f",
                   roiKindTitle(kind).c_str(), c->c.x, c->c.y, Translate::tr("半径").c_str(), c->r);
-    } else if (roi.kind() == HsCommData::ObjEllipse) {
+    } else if (roi.kind() == HsCommData::ObjectKind::ObjEllipse) {
         const HsCommData::EllipseP* e = roi.ellipseAt(0);
         sprintf_s(buf, "%s  X=%.1f  Y=%.1f  a=%.1f  b=%.1f  %s=%.1f%s",
                   roiKindTitle(kind).c_str(), e->c.x, e->c.y, e->ra, e->rb,
                   Translate::tr("角度").c_str(), HsCommData::toDegree(e->phi), Translate::tr("度").c_str());
-    } else if (roi.kind() == HsCommData::ObjRect1) {
+    } else if (roi.kind() == HsCommData::ObjectKind::ObjRect1) {
         const HsCommData::Rect1P* rc = roi.rect1At(0);
         sprintf_s(buf, "%s  X=%.1f  Y=%.1f  %s=%.1f  %s=%.1f",
                   roiKindTitle(kind).c_str(), rc->r.x, rc->r.y, Translate::tr("宽").c_str(), rc->r.w, Translate::tr("高").c_str(), rc->r.h);
-    } else if (roi.kind() == HsCommData::ObjRect2) {
+    } else if (roi.kind() == HsCommData::ObjectKind::ObjRect2) {
         const HsCommData::Rect2P* rc = roi.rect2At(0);
         sprintf_s(buf, "%s  X=%.1f  Y=%.1f  %s=%.1f  %s=%.1f  %s=%.1f%s",
                   roiKindTitle(kind).c_str(), rc->c.x, rc->c.y, Translate::tr("半长").c_str(), rc->l1, Translate::tr("半宽").c_str(), rc->l2,
                   Translate::tr("角度").c_str(), HsCommData::toDegree(rc->phi), Translate::tr("度").c_str());
-    } else if (roi.kind() == HsCommData::ObjLine) {
+    } else if (roi.kind() == HsCommData::ObjectKind::ObjLine) {
         const HsCommData::LineP* ln = roi.lineAt(0);
         const double dx = ln->b.x - ln->a.x;
         const double dy = ln->b.y - ln->a.y;
         const double len = std::sqrt(dx * dx + dy * dy);
         sprintf_s(buf, "%s  (%.1f, %.1f)-(%.1f, %.1f)  %s=%.1f",
                   roiKindTitle(kind).c_str(), ln->a.x, ln->a.y, ln->b.x, ln->b.y, Translate::tr("长度").c_str(), len);
-    } else if (roi.kind() == HsCommData::ObjContour) {
+    } else if (roi.kind() == HsCommData::ObjectKind::ObjContour) {
         const HsCommData::HsContour* c = roi.contourAt(0);
         sprintf_s(buf, "%s  %s=%u",
                   roiKindTitle(kind).c_str(), Translate::tr("顶点").c_str(),
                   static_cast<unsigned>(c ? c->ptCount() : 0));
-    } else if (roi.kind() == HsCommData::ObjRegion) {
+    } else if (roi.kind() == HsCommData::ObjectKind::ObjRegion) {
         const HsCommData::HsRegion* reg = roi.regionAt(0);
         int64_t area = reg ? static_cast<int64_t>(reg->area()) : 0;
         sprintf_s(buf, "%s  %s=%lld",

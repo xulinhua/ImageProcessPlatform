@@ -1,3 +1,11 @@
+/**
+ * @file Ndt.cpp
+ * @brief Ndt 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dNdt.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dNdt::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// NDT 配准入口：当前实现为可选体素下采样后输出点云
 int Open3dNdt::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

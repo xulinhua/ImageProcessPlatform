@@ -1,6 +1,6 @@
 /**
  * @file AlgLibKind.cpp
- * @brief AlgLibKind实现
+ * @brief AlgLibKind 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -29,13 +29,13 @@ std::string toLowerAscii(const std::string& s)
 const char* algLibKindTitle(AlgLibKind k)
 {
     switch (k) {
-    case AlgLibHal:  return "Hal";
-    case AlgLibHik:  return "Hik";
-    case AlgLibHray: return "Hray";
-    case AlgLibCv:   return "CV";
-    case AlgLibPcl:  return "PCL";
-    case AlgLibOpen3d: return "Open3D";
-    case AlgLibOnnx: return "Onnx";
+    case AlgLibKind::AlgLibHal:  return "Hal";
+    case AlgLibKind::AlgLibHik:  return "Hik";
+    case AlgLibKind::AlgLibHray: return "Hray";
+    case AlgLibKind::AlgLibCv:   return "CV";
+    case AlgLibKind::AlgLibPcl:  return "PCL";
+    case AlgLibKind::AlgLibOpen3d: return "Open3D";
+    case AlgLibKind::AlgLibOnnx: return "Onnx";
     default:          return "";
     }
 }
@@ -44,13 +44,13 @@ const char* algLibKindTitle(AlgLibKind k)
 const char* algLibKindRegName(AlgLibKind k)
 {
     switch (k) {
-    case AlgLibHal:  return "halcon";
-    case AlgLibHik:  return "hik";
-    case AlgLibHray: return "hray";
-    case AlgLibCv:   return "opencv";
-    case AlgLibPcl:  return "pcl";
-    case AlgLibOpen3d: return "open3d";
-    case AlgLibOnnx: return "onnx";
+    case AlgLibKind::AlgLibHal:  return "halcon";
+    case AlgLibKind::AlgLibHik:  return "hik";
+    case AlgLibKind::AlgLibHray: return "hray";
+    case AlgLibKind::AlgLibCv:   return "opencv";
+    case AlgLibKind::AlgLibPcl:  return "pcl";
+    case AlgLibKind::AlgLibOpen3d: return "open3d";
+    case AlgLibKind::AlgLibOnnx: return "onnx";
     default:          return "";
     }
 }
@@ -63,31 +63,31 @@ bool algLibKindFromRegName(const std::string& regName, AlgLibKind* out)
     }
     const std::string s = toLowerAscii(regName);
     if (s == "halcon" || s == "hal") {
-        *out = AlgLibHal;
+        *out = AlgLibKind::AlgLibHal;
         return true;
     }
     if (s == "hik" || s == "hikvision") {
-        *out = AlgLibHik;
+        *out = AlgLibKind::AlgLibHik;
         return true;
     }
     if (s == "hray" || s == "huary") {
-        *out = AlgLibHray;
+        *out = AlgLibKind::AlgLibHray;
         return true;
     }
     if (s == "opencv" || s == "cv" || s == "open_cv") {
-        *out = AlgLibCv;
+        *out = AlgLibKind::AlgLibCv;
         return true;
     }
     if (s == "pcl") {
-        *out = AlgLibPcl;
+        *out = AlgLibKind::AlgLibPcl;
         return true;
     }
     if (s == "open3d" || s == "open3D") {
-        *out = AlgLibOpen3d;
+        *out = AlgLibKind::AlgLibOpen3d;
         return true;
     }
     if (s == "onnx" || s == "onnxruntime") {
-        *out = AlgLibOnnx;
+        *out = AlgLibKind::AlgLibOnnx;
         return true;
     }
     return false;
@@ -96,7 +96,7 @@ bool algLibKindFromRegName(const std::string& regName, AlgLibKind* out)
 // 合法种类
 bool algLibKindValid(int k)
 {
-    return k >= 0 && k < AlgLibKindMax;
+    return k >= 0 && k < static_cast<int>(AlgLibKind::AlgLibKindMax);
 }
 
 }

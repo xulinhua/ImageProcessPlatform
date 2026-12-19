@@ -1,6 +1,6 @@
 /**
  * @file Job.cpp
- * @brief Job实现
+ * @brief Job 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -136,7 +136,7 @@ void Job::rebuildTools()
             m_paramStamp.erase(id);
         }
         if (!inst) {
-            emitLog(RunLogError, Translate::format("tool is not registered: {0}", config.toolName), config.id, -1);
+            emitLog(RunLogLevel::RunLogError, Translate::format("tool is not registered: {0}", config.toolName), config.id, -1);
             continue;
         }
         applyToolConfig(inst, config);
@@ -200,7 +200,7 @@ void Job::setStationId(const ObjectId& stationId)
 // 写一行 Info 日志
 void Job::emitLog(const std::string& line)
 {
-    emitLog(RunLogInfo, line);
+    emitLog(RunLogLevel::RunLogInfo, line);
 }
 
 // 写结构化运行日志
@@ -218,7 +218,7 @@ void Job::emitLog(RunLogLevel level, const std::string& message,
 // 写一行 Info 日志
 void Job::log(const std::string& line)
 {
-    emitLog(RunLogInfo, line);
+    emitLog(RunLogLevel::RunLogInfo, line);
 }
 
 // 补全工站和流程 id 后交给监听器
@@ -461,7 +461,7 @@ std::vector<HsCommData::HsObject> Job::inputGraphics(const JobCfg& job, const Ob
         }
         const PortSlot& tp = job.links[static_cast<size_t>(i)].toPort;
         if (tp.dir != PortDir::In
-            || (tp.data != PortData::Region && tp.data != PortData::Contour && tp.data != PortData::Roi)) {
+            || (tp.data != PortData::Region&& tp.data != PortData::Contour&& tp.data != PortData::Roi)) {
             continue;
         }
         const ObjectId from = job.links[static_cast<size_t>(i)].fromId;
@@ -728,13 +728,20 @@ std::string cameraDeviceStatus(const HardwareDevice* dev)
     if (!dev) {
         return std::string("missing");
     }
-    if (dev->kind == DeviceFolder) {
+    if (dev->kind == DeviceKind::DeviceFolder) {
         return std::string("folder");
     }
-    if (dev->kind == DeviceImage) {
+    if (dev->kind == DeviceKind::DeviceImage) {
         return std::string("image");
     }
-    if (dev->kind == DeviceCamera) {
+    if (dev->kind == DeviceKind::DeviceCamera) {
+        if (dev->cameraBackend == CameraBackend::CameraBackendSdk) {
+            const std::string vendor = dev->defaultParams.value("vendor").toString();
+            if (vendor.empty()) {
+                return std::string("no_sdk");
+            }
+            return std::string("sdk");
+        }
         return std::string("no_sdk");
     }
     return std::string("not_acquire");
@@ -970,7 +977,7 @@ static bool fillResolvedRois(const ToolCfg& tool, const JobRuntime& rt, ToolIn* 
     int roiSeq = 0;
     for (size_t i = 0; i < resolved.size(); ++i) {
         const ResolvedRoi& row = resolved[i];
-        if (row.shape.kind() == HsCommData::ObjRegion) {
+        if (row.shape.kind() == HsCommData::ObjectKind::ObjRegion) {
             PortRegion n;
             n.port = row.slot;
             n.index = roiSeq++;
@@ -1067,7 +1074,7 @@ static ToolOut runCompositeNode(Solution* sol, const ToolCfg& node, const ToolIn
         edge.fromPort = PortSlot(PortDir::Out, port.data);
         edge.toId = port.innerToolId;
         edge.toPort = port.innerPort;
-        edge.origin = LinkOriginManual;
+        edge.origin = ToolLinkOrigin::LinkOriginManual;
         inner.links.push_back(edge);
     }
     inner.ensureTree();
@@ -1172,10 +1179,29 @@ ToolOut Job::runToolBody(Solution* sol, const ObjectId& toolId, const ToolCfg* r
     if (execTool.type == ToolType::Acquire) {
         const HardwareDevice* dev = sol ? sol->findDevice(execTool.deviceId) : nullptr;
         in.param.run.insert("deviceStatus", cameraDeviceStatus(dev));
-        if (dev && dev->kind == DeviceImage && in.param.run.value("sourceMode").toString() != "file") {
+        if (dev && dev->kind == DeviceKind::DeviceCamera && dev->cameraBackend == CameraBackend::CameraBackendSdk) {
+            in.param.run.insert("vendor", dev->defaultParams.value("vendor").toString());
+            in.param.run.insert("serialNumber", dev->defaultParams.value("serialNumber").toString());
+            in.param.run.insert("model", dev->defaultParams.value("model").toString());
+            if (dev->defaultParams.value("exposureUs").toDouble(0.0) > 0.0 && in.param.run.value("exposureUs").toDouble(0.0) <= 0.0) {
+                in.param.run.insert("exposureUs", dev->defaultParams.value("exposureUs"));
+            }
+            if (dev->defaultParams.contains("gain") && !in.param.run.contains("gain")) {
+                in.param.run.insert("gain", dev->defaultParams.value("gain"));
+            } else if (dev->defaultParams.contains("gainDb") && !in.param.run.contains("gain") && !in.param.run.contains("gainDb")) {
+                in.param.run.insert("gain", dev->defaultParams.value("gainDb"));
+            }
+            if (!dev->defaultParams.value("triggerMode").toString().empty() && in.param.run.value("triggerMode").toString().empty()) {
+                in.param.run.insert("triggerMode", dev->defaultParams.value("triggerMode").toString());
+            }
+            if (!dev->defaultParams.value("triggerSource").toString().empty() && in.param.run.value("triggerSource").toString().empty()) {
+                in.param.run.insert("triggerSource", dev->defaultParams.value("triggerSource").toString());
+            }
+        }
+        if (dev && dev->kind == DeviceKind::DeviceImage && in.param.run.value("sourceMode").toString() != "file") {
             in.param.run.insert("images", dev->defaultParams.value("images").toString());
         }
-        if (dev && dev->kind == DeviceFolder && in.param.run.value("path").toString().empty()
+        if (dev && dev->kind == DeviceKind::DeviceFolder && in.param.run.value("path").toString().empty()
             && in.param.run.value("sourceMode").toString() != "file") {
             in.param.run.insert("path", dev->defaultParams.value("folder").toString());
             in.param.run.insert("sourceMode", std::string("folder"));
@@ -1189,7 +1215,7 @@ ToolOut Job::runToolBody(Solution* sol, const ObjectId& toolId, const ToolCfg* r
     }
     if (execTool.type == ToolType::Comm) {
         const HardwareDevice* plc = sol ? sol->findDevice(execTool.deviceId) : nullptr;
-        if (plc && plc->kind == DevicePlc) {
+        if (plc && plc->kind == DeviceKind::DevicePlc) {
             const std::string chId = plc->defaultParams.value("commChannelId").toString();
             if (!chId.empty() && in.param.run.value("commChannelId").toString().empty()) {
                 in.param.run.insert("commChannelId", chId);
@@ -1266,7 +1292,7 @@ ToolOut Job::runToolBody(Solution* sol, const ObjectId& toolId, const ToolCfg* r
     }
 
     {
-        emitLog(out.error ? RunLogError : (out.ok ? RunLogInfo : RunLogWarn),
+        emitLog(out.error ? RunLogLevel::RunLogError : (out.ok ? RunLogLevel::RunLogInfo : RunLogLevel::RunLogWarn),
                 Translate::format("[{0}] {1}  {2}",
                                   out.ok ? std::string("OK") : std::string("NG"),
                                   formal->name,
@@ -1343,7 +1369,7 @@ ToolOut Job::runToolChain(Solution* sol, const ObjectId& toolId, const ToolCfg* 
             reached = true;
             break;
         }
-        if (!last.ok && job->failPolicy != FailContinue) {
+        if (!last.ok && job->failPolicy != FailPolicy::FailContinue) {
             m_recipeTool = savedRecipeTool;
             m_recipeJob = savedRecipeJob;
             return last;
@@ -1367,7 +1393,7 @@ ToolOut Job::runGroup(Solution* sol, JobCfg* job, const ToolGroup& g, bool fallb
         last.ok = false;
         return last;
     }
-    if (g.kind == GroupSubJob) {
+    if (g.kind == GroupKind::GroupSubJob) {
         if (depth >= 8) {
             last.ok = false;
             last.message = std::string(Translate::tr("sub-job nesting is too deep"));
@@ -1401,27 +1427,27 @@ ToolOut Job::runGroup(Solution* sol, JobCfg* job, const ToolGroup& g, bool fallb
         last.message = std::string(Translate::tr("branch is empty"));
         return last;
     }
-    if (g.kind == GroupKindUndefined) {
+    if (g.kind == GroupKind::GroupKindUndefined) {
         last.ok = false;
         last.message = std::string(Translate::tr("group kind is undefined"));
         return last;
     }
-    if (g.kind == GroupIf) {
+    if (g.kind == GroupKind::GroupIf) {
         const bool takeThen = evalIf(g, fallbackOk);
         const int idx = takeThen ? 0 : 1;
-        emitLog(RunLogDebug, Translate::format("condition {0} takes {1}", g.name, takeThen ? std::string("Then") : std::string("Else")));
+        emitLog(RunLogLevel::RunLogDebug, Translate::format("condition {0} takes {1}", g.name, takeThen ? std::string("Then") : std::string("Else")));
         if (idx < static_cast<int>(g.children.size())) {
             return runGroup(sol, job, g.children[static_cast<size_t>(idx)], fallbackOk, depth);
         }
         last.message = std::string(Translate::tr("condition branch is missing"));
         return last;
     }
-    if (g.kind == GroupLoop) {
+    if (g.kind == GroupKind::GroupLoop) {
         int n = g.loopCount;
         if (n < 1) {
             n = 1;
         }
-        emitLog(RunLogDebug, Translate::format("loop {0} x{1}", g.name, std::to_string(n)));
+        emitLog(RunLogLevel::RunLogDebug, Translate::format("loop {0} x{1}", g.name, std::to_string(n)));
         const int savedIdx = m_runtime.loopIndex;
         const int savedCnt = m_runtime.loopCount;
         m_runtime.loopCount = n;
@@ -1432,15 +1458,15 @@ ToolOut Job::runGroup(Solution* sol, JobCfg* job, const ToolGroup& g, bool fallb
             for (int i = 0; i < static_cast<int>(g.children.size()); ++i) {
                 last = runGroup(sol, job, g.children[static_cast<size_t>(i)], lastOk, depth);
                 lastOk = last.ok;
-                if (!last.ok && job->failPolicy != FailContinue) {
+                if (!last.ok && job->failPolicy != FailPolicy::FailContinue) {
                     const bool nextIf = (i + 1 < static_cast<int>(g.children.size())
-                                         && g.children[static_cast<size_t>(i + 1)].kind == GroupIf);
-                    if (g.children[static_cast<size_t>(i)].kind != GroupIf && !nextIf) {
+                                         && g.children[static_cast<size_t>(i + 1)].kind == GroupKind::GroupIf);
+                    if (g.children[static_cast<size_t>(i)].kind != GroupKind::GroupIf && !nextIf) {
                         break;
                     }
                 }
             }
-            if (!last.ok && job->failPolicy != FailContinue) {
+            if (!last.ok && job->failPolicy != FailPolicy::FailContinue) {
                 break;
             }
         }
@@ -1448,7 +1474,7 @@ ToolOut Job::runGroup(Solution* sol, JobCfg* job, const ToolGroup& g, bool fallb
         m_runtime.loopCount = savedCnt;
         return last;
     }
-    if (g.kind == GroupParallel) {
+    if (g.kind == GroupKind::GroupParallel) {
         last.ok = true;
         for (int i = 0; i < static_cast<int>(g.children.size()); ++i) {
             const ToolOut r = runGroup(sol, job, g.children[static_cast<size_t>(i)], fallbackOk, depth);
@@ -1468,11 +1494,11 @@ ToolOut Job::runGroup(Solution* sol, JobCfg* job, const ToolGroup& g, bool fallb
     for (int i = 0; i < static_cast<int>(g.children.size()); ++i) {
         last = runGroup(sol, job, g.children[static_cast<size_t>(i)], lastOk, depth);
         lastOk = last.ok;
-        if (!last.ok && job->failPolicy != FailContinue) {
+        if (!last.ok && job->failPolicy != FailPolicy::FailContinue) {
             // 失败后如果下一项是条件，继续跑，让条件能接到这次 NG
             const bool nextIf = (i + 1 < static_cast<int>(g.children.size())
-                                 && g.children[static_cast<size_t>(i + 1)].kind == GroupIf);
-            if (g.children[static_cast<size_t>(i)].kind != GroupIf && !nextIf) {
+                                 && g.children[static_cast<size_t>(i + 1)].kind == GroupKind::GroupIf);
+            if (g.children[static_cast<size_t>(i)].kind != GroupKind::GroupIf && !nextIf) {
                 break;
             }
         }
@@ -1487,7 +1513,7 @@ bool Job::evalIf(const ToolGroup& g, bool fallbackOk) const
     if (!g.condSourceId.isNull()) {
         ok = vpMapValue(m_runtime.ok, g.condSourceId, false);
     }
-    if (g.condWant == CondThenOnNg) {
+    if (g.condWant == static_cast<int>(CondWant::CondThenOnNg)) {
         return !ok;
     }
     return ok;
@@ -1510,11 +1536,11 @@ ToolOut Job::run(Solution* sol, const JobCfg* recipeJob, int depth)
             last.ok = false;
             last.error = true;
             last.message = std::string(Translate::tr("no job"));
-            emitLog(RunLogError, last.message);
+            emitLog(RunLogLevel::RunLogError, last.message);
         } else {
             last.ok = true;
             last.message = std::string(Translate::tr("job is disabled"));
-            emitLog(RunLogInfo, last.message);
+            emitLog(RunLogLevel::RunLogInfo, last.message);
         }
         return last;
     }

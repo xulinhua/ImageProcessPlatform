@@ -1,6 +1,6 @@
 /**
  * @file Sha256.h
- * @brief Sha256头文件
+ * @brief 声明 SHA-256 摘要函数，用于口令哈希，不依赖 Qt 或 CryptoAPI
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

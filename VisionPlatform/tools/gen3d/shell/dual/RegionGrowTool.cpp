@@ -1,3 +1,11 @@
+/**
+ * @file RegionGrowTool.cpp
+ * @brief RegionGrowTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "RegionGrowTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -26,10 +34,11 @@ std::vector<PortDesc> RegionGrowTool::ports() const
     
     return p;
 }
+// 执行
 ToolOut RegionGrowTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
-    if (shot.algLib != AlgLibPcl && shot.algLib != AlgLibOpen3d) { shot.algLib = AlgLibPcl; }
+    if (shot.algLib != AlgLibKind::AlgLibPcl && shot.algLib != AlgLibKind::AlgLibOpen3d) { shot.algLib = AlgLibKind::AlgLibPcl; }
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) { out.message = "鏈櫥璁版娴嬬畻娉?@
 f.push_back(paramDouble("smoothness", "骞虫粦搴?, 3.0, true, 0.1, false, 0.0));
@@ -37,6 +46,7 @@ f.push_back(paramInt("minSize", "鏈€灏忕偣鏁?, 50, true, 1, true, 1000000
 @"; }
     return out;
 }
+// 克隆
 ToolBase* RegionGrowTool::clone() const
 {
     RegionGrowTool* p = new RegionGrowTool();

@@ -1,3 +1,11 @@
+/**
+ * @file HandEyeTool.cpp
+ * @brief HandEyeTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "HandEyeTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -28,6 +36,7 @@ std::vector<PortDesc> HandEyeTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Tuple));
     return p;
 }
+// 校验位姿对数后返回：手眼矩阵求解尚未实现
 ToolOut HandEyeTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -43,6 +52,7 @@ ToolOut HandEyeTool::execute(const ToolIn& in)
     out.message = "手眼标定求解未实现";
     return out;
 }
+// 复制 pairs 等实例参数，返回新手眼标定工具
 ToolBase* HandEyeTool::clone() const
 {
     HandEyeTool* p = new HandEyeTool();

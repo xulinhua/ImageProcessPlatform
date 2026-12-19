@@ -1,3 +1,11 @@
+/**
+ * @file TemplateTool.cpp
+ * @brief TemplateTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "TemplateTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -31,14 +39,16 @@ PortDesc tmpl(PortDir::In, PortData::Cloud); tmpl.slot.name = "template"; p.push
 p.push_back(PortDesc(PortDir::Out, PortData::Pose3)); p.push_back(PortDesc(PortDir::Out, PortData::Tuple)); p.push_back(PortDesc(PortDir::Out, PortData::Logic));
     return p;
 }
+// 执行
 ToolOut TemplateTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
-    if (shot.algLib != AlgLibPcl && shot.algLib != AlgLibOpen3d) { shot.algLib = AlgLibPcl; }
+    if (shot.algLib != AlgLibKind::AlgLibPcl && shot.algLib != AlgLibKind::AlgLibOpen3d) { shot.algLib = AlgLibKind::AlgLibPcl; }
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) { out.message = "妯℃澘閰嶅噯"; }
     return out;
 }
+// 克隆
 ToolBase* TemplateTool::clone() const
 {
     TemplateTool* p = new TemplateTool();

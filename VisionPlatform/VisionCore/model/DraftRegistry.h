@@ -1,6 +1,6 @@
 /**
  * @file DraftRegistry.h
- * @brief DraftRegistry头文件
+ * @brief DraftRegistry 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

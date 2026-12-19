@@ -1,6 +1,6 @@
 /**
  * @file CalibMgr.cpp
- * @brief CalibMgr实现
+ * @brief CalibMgr 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -67,10 +67,10 @@ bool safeId(const std::string& id)
 
 std::string kindFile(CalibKind kind)
 {
-    if (kind == CalibKindPlate) {
+    if (kind == CalibKind::CalibKindPlate) {
         return "camera.json";
     }
-    if (kind == CalibKindRotate) {
+    if (kind == CalibKind::CalibKindRotate) {
         return "rotate.json";
     }
     return "plane.json";
@@ -172,10 +172,12 @@ CalibMgr& CalibMgr::instance()
     return inst;
 }
 
+// 创建标定管理的内部实现对象，方案目录和各相机标定槽初始为空
 CalibMgr::CalibMgr()
     : m_impl(new Impl())
 {}
 
+// 释放内部实现对象，随之释放方案目录和各相机标定槽，再将指针置空
 CalibMgr::~CalibMgr()
 {
     if (m_impl) {
@@ -203,6 +205,7 @@ void CalibMgr::setSolutionDir(const std::string& solutionDir)
     m_impl->dir = solutionDir;
 }
 
+// 清空已有标定槽，再按方案目录下各相机子目录加载参数、结果和草稿
 bool CalibMgr::load(const std::string& solutionDir, std::string* err)
 {
     if (!m_impl) {
@@ -290,6 +293,7 @@ bool CalibMgr::load(const std::string& solutionDir, std::string* err)
     return true;
 }
 
+// 把各相机的标定参数、生效结果和草稿写入方案标定目录
 bool CalibMgr::save(std::string* err)
 {
     if (!m_impl) {
@@ -478,14 +482,14 @@ bool CalibMgr::setImageSize(const ObjectId& cameraId, int width, int height, std
     s.imageWidth = width;
     s.imageHeight = height;
     if (changed) {
-        if (s.camera.present && s.camera.status == CalibValid) {
-            s.camera.status = CalibExpired;
+        if (s.camera.present && s.camera.status == CalibStatus::CalibValid) {
+            s.camera.status = CalibStatus::CalibExpired;
         }
-        if (s.plane.present && s.plane.status == CalibValid) {
-            s.plane.status = CalibExpired;
+        if (s.plane.present && s.plane.status == CalibStatus::CalibValid) {
+            s.plane.status = CalibStatus::CalibExpired;
         }
-        if (s.rotate.present && s.rotate.status == CalibValid) {
-            s.rotate.status = CalibExpired;
+        if (s.rotate.present && s.rotate.status == CalibStatus::CalibValid) {
+            s.rotate.status = CalibStatus::CalibExpired;
         }
     }
     if (err) {
@@ -608,13 +612,13 @@ std::vector<CalibHistItem> CalibMgr::history(const ObjectId& cameraId, CalibKind
         CalibHistItem item;
         item.kind = kind;
         item.fileName = fileName;
-        item.status = CalibExpired;
+        item.status = CalibStatus::CalibExpired;
         std::string text;
         if (calibReadText(pathJoin(folder, fileName), &text)) {
             std::string perr;
             JsonValue j = JsonValue::parse(text, &perr);
             item.updatedAt = j.stringOf("updatedAt");
-            item.status = (CalibStatus)j.integerOf("status", (int)CalibExpired);
+            item.status = (CalibStatus)j.integerOf("status", (int)CalibStatus::CalibExpired);
         }
         items.push_back(item);
     } while (FindNextFileW(h, &fd));
@@ -653,23 +657,23 @@ bool CalibMgr::Impl::archive(const std::string& id, CalibKind kind, bool wasVali
     if (!j.isObject()) {
         return true;
     }
-    j.set("status", JsonValue(static_cast<int>(CalibExpired)));
+    j.set("status", JsonValue(static_cast<int>(CalibStatus::CalibExpired)));
     return calibWriteText(dst, JsonValue::stringify(j));
 }
 
 // 平面映射只有 parentModelStamp 非空才依赖内参；旋转中心只有带毫米圆心时才依赖平面映射
 void CalibMgr::Impl::expireDependents(Slot* s)
 {
-    if (s->plane.present && s->plane.status == CalibValid && !s->plane.parentModelStamp.empty()) {
-        if (!s->camera.present || s->camera.status != CalibValid
+    if (s->plane.present && s->plane.status == CalibStatus::CalibValid && !s->plane.parentModelStamp.empty()) {
+        if (!s->camera.present || s->camera.status != CalibStatus::CalibValid
             || s->plane.parentModelStamp != s->camera.updatedAt) {
-            s->plane.status = CalibExpired;
+            s->plane.status = CalibStatus::CalibExpired;
         }
     }
-    if (s->rotate.present && s->rotate.status == CalibValid && s->rotate.worldValid) {
-        if (!s->plane.present || s->plane.status != CalibValid
+    if (s->rotate.present && s->rotate.status == CalibStatus::CalibValid && s->rotate.worldValid) {
+        if (!s->plane.present || s->plane.status != CalibStatus::CalibValid
             || s->rotate.parentPlaneStamp != s->plane.updatedAt) {
-            s->rotate.status = CalibExpired;
+            s->rotate.status = CalibStatus::CalibExpired;
         }
     }
 }
@@ -693,7 +697,7 @@ bool CalibMgr::commitCamera(const ObjectId& cameraId, CamModel model, std::strin
     // 像素残差超限：入库后只存草稿，返回 false 并给出原因
     if (model.rms > s.param.residualMaxPx || model.maxResidual > s.param.residualMaxPx) {
         model.present = true;
-        model.status = CalibDraft;
+        model.status = CalibStatus::CalibDraft;
         int64_t rowId = 0;
         if (!CalibDb::instance().recordPlate(m_impl->dir, cameraId.toString(), s.name,
                 s.imageWidth, s.imageHeight, s.param, model, halconSrc, offlineDir, &rowId, err)) {
@@ -710,7 +714,7 @@ bool CalibMgr::commitCamera(const ObjectId& cameraId, CamModel model, std::strin
     }
     // 生效：入库、归档旧文件、替换内存结果、标记已应用，再让对不上的平面和旋转失效
     model.present = true;
-    model.status = CalibValid;
+    model.status = CalibStatus::CalibValid;
     int64_t rowId = 0;
     if (!CalibDb::instance().recordPlate(m_impl->dir, cameraId.toString(), s.name,
             s.imageWidth, s.imageHeight, s.param, model, halconSrc, offlineDir, &rowId, err)) {
@@ -719,8 +723,8 @@ bool CalibMgr::commitCamera(const ObjectId& cameraId, CamModel model, std::strin
         }
         return false;
     }
-    const bool was = s.camera.present && s.camera.status == CalibValid;
-    if (!m_impl->archive(cameraId.toString(), CalibKindPlate, was)) {
+    const bool was = s.camera.present && s.camera.status == CalibStatus::CalibValid;
+    if (!m_impl->archive(cameraId.toString(), CalibKind::CalibKindPlate, was)) {
         if (err) {
             *err = U(L"\u65E0\u6CD5\u5F52\u6863\u65E7\u7684\u76F8\u673A\u6A21\u578B");
         }
@@ -752,7 +756,7 @@ bool CalibMgr::commitPlane(const ObjectId& cameraId, PlaneMap model, std::string
     // 毫米残差超限：入库后只存草稿，返回 false
     if (model.rms > s.param.residualMaxMm || model.maxResidual > s.param.residualMaxMm) {
         model.present = true;
-        model.status = CalibDraft;
+        model.status = CalibStatus::CalibDraft;
         int64_t rowId = 0;
         if (!CalibDb::instance().recordPlane(m_impl->dir, cameraId.toString(), s.name, s.param, model, &rowId, err)) {
             if (err && err->empty()) {
@@ -767,10 +771,10 @@ bool CalibMgr::commitPlane(const ObjectId& cameraId, PlaneMap model, std::string
         return false;
     }
     // 生效：有生效内参时记下其时间戳表示依赖它，否则留空表示不依赖内参；流程同 commitCamera
-    model.parentModelStamp = (s.camera.present && s.camera.status == CalibValid)
+    model.parentModelStamp = (s.camera.present && s.camera.status == CalibStatus::CalibValid)
         ? s.camera.updatedAt : std::string();
     model.present = true;
-    model.status = CalibValid;
+    model.status = CalibStatus::CalibValid;
     int64_t rowId = 0;
     if (!CalibDb::instance().recordPlane(m_impl->dir, cameraId.toString(), s.name, s.param, model, &rowId, err)) {
         if (err && err->empty()) {
@@ -778,8 +782,8 @@ bool CalibMgr::commitPlane(const ObjectId& cameraId, PlaneMap model, std::string
         }
         return false;
     }
-    const bool was = s.plane.present && s.plane.status == CalibValid;
-    if (!m_impl->archive(cameraId.toString(), CalibKindPlane, was)) {
+    const bool was = s.plane.present && s.plane.status == CalibStatus::CalibValid;
+    if (!m_impl->archive(cameraId.toString(), CalibKind::CalibKindPlane, was)) {
         if (err) {
             *err = U(L"\u65E0\u6CD5\u5F52\u6863\u65E7\u7684\u5E73\u9762\u6620\u5C04");
         }
@@ -815,7 +819,7 @@ bool CalibMgr::commitRotate(const ObjectId& cameraId, RotateCenter model, std::s
         reject = U(L"\u65CB\u8F6C\u534A\u5F84\u8FC7\u5C0F\uFF0C\u672A\u5199\u6210\u751F\u6548");
     } else if (model.rms > s.param.residualMaxPx || model.maxResidual > s.param.residualMaxPx) {
         reject = U(L"\u65CB\u8F6C\u6B8B\u5DEE\u8D85\u8FC7\u9608\u503C\uFF0C\u672A\u5199\u6210\u751F\u6548");
-    } else if (s.plane.present && s.plane.status == CalibValid) {
+    } else if (s.plane.present && s.plane.status == CalibStatus::CalibValid) {
         // 有生效平面映射时，把样本映射到毫米再拟合一次得到毫米圆心；拿不到就不生效，
         // 否则 mapPose 会因为没有毫米圆心而悄悄跳过旋转补偿
         std::vector<RotateSample> worldSamples;
@@ -851,7 +855,7 @@ bool CalibMgr::commitRotate(const ObjectId& cameraId, RotateCenter model, std::s
     // 半径不足 1 像素、像素残差超限或拿不到毫米圆心：入库后只存草稿，返回 false
     if (!reject.empty()) {
         model.present = true;
-        model.status = CalibDraft;
+        model.status = CalibStatus::CalibDraft;
         int64_t rowId = 0;
         if (!CalibDb::instance().recordRotate(m_impl->dir, cameraId.toString(), s.name, s.param, model, &rowId, err)) {
             if (err && err->empty()) {
@@ -867,7 +871,7 @@ bool CalibMgr::commitRotate(const ObjectId& cameraId, RotateCenter model, std::s
     }
     // 生效：入库、归档旧文件、替换内存结果、标记已应用
     model.present = true;
-    model.status = CalibValid;
+    model.status = CalibStatus::CalibValid;
     if (model.updatedAt.empty()) {
         model.updatedAt = nowStamp();
     }
@@ -878,8 +882,8 @@ bool CalibMgr::commitRotate(const ObjectId& cameraId, RotateCenter model, std::s
         }
         return false;
     }
-    const bool was = s.rotate.present && s.rotate.status == CalibValid;
-    if (!m_impl->archive(cameraId.toString(), CalibKindRotate, was)) {
+    const bool was = s.rotate.present && s.rotate.status == CalibStatus::CalibValid;
+    if (!m_impl->archive(cameraId.toString(), CalibKind::CalibKindRotate, was)) {
         if (err) {
             *err = U(L"\u65E0\u6CD5\u5F52\u6863\u65E7\u7684\u65CB\u8F6C\u4E2D\u5FC3");
         }
@@ -935,7 +939,7 @@ bool CalibMgr::importPointTable(const ObjectId& cameraId, const std::string& csv
     if (!fitPlaneMap(fitParam.planeFit, samples, &map, err)) {
         return false;
     }
-    map.source = CalibOfflineTable;
+    map.source = CalibSource::CalibOfflineTable;
     return commitPlane(cameraId, map, err);
 }
 
@@ -972,7 +976,7 @@ bool CalibMgr::importResult(const ObjectId& cameraId, const std::string& filePat
             }
             return false;
         }
-        model.source = CalibImport;
+        model.source = CalibSource::CalibImport;
         model.updatedAt.clear();
         return commitCamera(cameraId, model, err);
     }
@@ -984,7 +988,7 @@ bool CalibMgr::importResult(const ObjectId& cameraId, const std::string& filePat
             }
             return false;
         }
-        model.source = CalibImport;
+        model.source = CalibSource::CalibImport;
         model.updatedAt.clear();
         return commitPlane(cameraId, model, err);
     }
@@ -996,7 +1000,7 @@ bool CalibMgr::importResult(const ObjectId& cameraId, const std::string& filePat
             }
             return false;
         }
-        model.source = CalibImport;
+        model.source = CalibSource::CalibImport;
         model.updatedAt.clear();
         return commitRotate(cameraId, model, err);
     }
@@ -1067,7 +1071,7 @@ bool CalibMgr::mapPose(const ObjectId& cameraId, const CalibPose& in, CalibPose*
     }
     std::lock_guard<std::mutex> lock(m_impl->mu);
     const Slot* s = m_impl->find(cameraId.toString());
-    if (!s || !s->plane.present || s->plane.status != CalibValid) {
+    if (!s || !s->plane.present || s->plane.status != CalibStatus::CalibValid) {
         if (err) {
             *err = U(L"\u8FD9\u8DEF\u76F8\u673A\u6CA1\u6709\u751F\u6548\u7684\u5E73\u9762\u6620\u5C04");
         }
@@ -1082,7 +1086,7 @@ bool CalibMgr::mapPose(const ObjectId& cameraId, const CalibPose& in, CalibPose*
         return false;
     }
     double angle = in.angle;
-    if (s->rotate.present && s->rotate.status == CalibValid && s->rotate.worldValid) {
+    if (s->rotate.present && s->rotate.status == CalibStatus::CalibValid && s->rotate.worldValid) {
         const double delta = in.angle - s->param.angleRefDeg;
         rotatePoint(s->rotate.worldX, s->rotate.worldY, delta, x, y, &x, &y);
         angle = delta;

@@ -1,6 +1,6 @@
 /**
  * @file HttpClient.cpp
- * @brief HttpClient实现
+ * @brief HttpClient 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,6 +18,7 @@
 
 namespace Vision {
 
+// 将会话句柄与端口/超时/安全标志置初值，连接在 open 时建立
 HttpClient::HttpClient()
     : m_session(0)
     , m_port(0)
@@ -26,6 +27,7 @@ HttpClient::HttpClient()
 {
 }
 
+// 析构时调用 close 释放 WinHTTP 会话
 HttpClient::~HttpClient()
 {
     close();
@@ -33,9 +35,10 @@ HttpClient::~HttpClient()
 
 CommTransport HttpClient::transport() const
 {
-    return TransportHttp;
+    return CommTransport::TransportHttp;
 }
 
+// 解析 url 并创建 WinHTTP 会话，缓存主机/路径/超时/令牌
 bool HttpClient::open(const ParamMap& params, std::string* err)
 {
     close();
@@ -74,6 +77,7 @@ bool HttpClient::open(const ParamMap& params, std::string* err)
     return true;
 }
 
+// 关闭 WinHTTP 会话并清空已缓存的连接参数
 void HttpClient::close()
 {
     std::lock_guard<std::mutex> lock(m_mu);
@@ -105,12 +109,14 @@ std::vector<CommPeer> HttpClient::peers() const
     return out;
 }
 
+// ICommChannel 字节写接口：HTTP 不支持，固定失败
 bool HttpClient::write(const std::string&, const CommBytes&, int, std::string* err)
 {
     setCommErr(err, "HTTP 通道不按字节写");
     return false;
 }
 
+// ICommChannel 字节读接口：HTTP 不支持，返回空并报错
 CommBytes HttpClient::read(const std::string&, int, int, std::string* err)
 {
     setCommErr(err, "HTTP 通道不按字节读");

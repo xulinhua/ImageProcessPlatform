@@ -87,6 +87,7 @@ TrayApp::TrayApp(Vision::MainWindow* window, bool stationSvc, bool linkSvc, QObj
     refreshIcon();
 }
 
+// 释放托盘菜单对象
 TrayApp::~TrayApp()
 {
     delete m_menu;
@@ -162,11 +163,11 @@ void TrayApp::refreshIcon()
     const int stationAge = frames.stationBeatAgeMs();
     const int linkAge = frames.linkBeatAgeMs();
     QColor color = kOff;
-    if (frames.fault() == Vision::IpcFaultRejected || frames.fault() == Vision::IpcFaultClaim) {
+    if (frames.fault() == Vision::IpcFault::IpcFaultRejected || frames.fault() == Vision::IpcFault::IpcFaultClaim) {
         color = QColor(200, 40, 40);
     } else if (stationAge >= 0 && stationAge < 3000) {
         color = QColor(40, 170, 70);
-    } else if ((linkAge >= 0 && linkAge < 3000) || frames.fault() == Vision::IpcFaultLink) {
+    } else if ((linkAge >= 0 && linkAge < 3000) || frames.fault() == Vision::IpcFault::IpcFaultLink) {
         color = QColor(210, 170, 30);
     }
     m_tray->setIcon(makeTrayIcon(color));
@@ -211,7 +212,8 @@ void TrayApp::openMain()
     if (!m_window) {
         return;
     }
-    m_window->show();
+    // Default: maximize main window on open
+    m_window->showMaximized();
     m_window->raise();
     m_window->activateWindow();
 }
@@ -226,12 +228,12 @@ void TrayApp::openRuntime()
 
 void TrayApp::startOwned()
 {
-    Vision::SharedFrames::instance().writeCommand(Vision::IpcCmdStartOwned, 0);
+    Vision::SharedFrames::instance().writeCommand(Vision::IpcCommand::IpcCmdStartOwned, 0);
 }
 
 void TrayApp::stopOwned()
 {
-    Vision::SharedFrames::instance().writeCommand(Vision::IpcCmdStopOwned, 0);
+    Vision::SharedFrames::instance().writeCommand(Vision::IpcCommand::IpcCmdStopOwned, 0);
 }
 
 void TrayApp::toggleServices()
@@ -304,7 +306,7 @@ void TrayApp::stopServices()
 void TrayApp::quitApp()
 {
     if (m_stationSvc || m_linkSvc) {
-        Vision::SharedFrames::instance().writeCommand(Vision::IpcCmdStopOwned, 0);
+        Vision::SharedFrames::instance().writeCommand(Vision::IpcCommand::IpcCmdStopOwned, 0);
         stopServices();
     }
     if (m_console.visible()) {

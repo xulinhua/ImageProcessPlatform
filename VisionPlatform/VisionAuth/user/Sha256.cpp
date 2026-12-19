@@ -1,6 +1,6 @@
 /**
  * @file Sha256.cpp
- * @brief Sha256实现
+ * @brief Sha256 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

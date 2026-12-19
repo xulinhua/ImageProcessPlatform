@@ -1,6 +1,6 @@
 /**
  * @file CommMgrDlg.cpp
- * @brief CommMgrDlg实现
+ * @brief CommMgrDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -55,10 +55,10 @@ QString fromBytes(const CommBytes& b)
 /** @brief 列表和类型标签：Modbus 按 RTU / TCP 显示，不跟传输层名字混在一起 */
 QString channelKindText(CommChannelType type, bool modbus)
 {
-    if (modbus && type == CommSerial) {
+    if (modbus && type == CommChannelType::CommSerial) {
         return T("MODBUS RTU");
     }
-    if (modbus && (type == CommTcpClient || type == CommTcpServer)) {
+    if (modbus && (type == CommChannelType::CommTcpClient || type == CommChannelType::CommTcpServer)) {
         return T("MODBUS TCP");
     }
     return QString::fromUtf8(commChannelTypeTitle(type).c_str());
@@ -87,7 +87,7 @@ CommMgrDlg::CommMgrDlg(Session* session, Solution* solution, QWidget* parent)
     resize(1080, 680);
     enableDialogResize(this);
     // 无编辑通信权限时只能连接、收发调试，不能增删改通道
-    const bool can = session->has(PermEditComm);
+    const bool can = session->has(Perm::PermEditComm);
 
     m_list = new QListWidget(this);
     m_name = new QLineEdit(this);
@@ -139,10 +139,10 @@ CommMgrDlg::CommMgrDlg(Session* session, Solution* solution, QWidget* parent)
     m_udpRemote->setValue(9000);
 
     m_mbArea = new QComboBox(this);
-    m_mbArea->addItem(T("线圈"), ModbusCoil);
-    m_mbArea->addItem(T("离散输入"), ModbusDiscrete);
-    m_mbArea->addItem(T("保持寄存器"), ModbusHolding);
-    m_mbArea->addItem(T("输入寄存器"), ModbusInput);
+    m_mbArea->addItem(T("线圈"), static_cast<int>(ModbusTable::ModbusCoil));
+    m_mbArea->addItem(T("离散输入"), static_cast<int>(ModbusTable::ModbusDiscrete));
+    m_mbArea->addItem(T("保持寄存器"), static_cast<int>(ModbusTable::ModbusHolding));
+    m_mbArea->addItem(T("输入寄存器"), static_cast<int>(ModbusTable::ModbusInput));
     m_mbSlave = new QSpinBox(this);
     m_mbSlave->setRange(0, 255);
     m_mbSlave->setValue(1);
@@ -382,7 +382,7 @@ void CommMgrDlg::refreshList()
         const CommChannel& c = m_sol->commChannels[i];
         const bool open = CommMgr::instance().isOpen(c.id);
         QString state = T("未连接");
-        if (open && c.type == CommTcpServer) {
+        if (open && c.type == CommChannelType::CommTcpServer) {
             state = T("监听中");
         } else if (open) {
             state = T("已连接");
@@ -418,7 +418,7 @@ QString CommMgrDlg::currentId() const
 std::string CommMgrDlg::currentPeerId() const
 {
     CommChannel* ch = const_cast<CommMgrDlg*>(this)->currentChannel();
-    if (!ch || ch->type != CommTcpServer) {
+    if (!ch || ch->type != CommChannelType::CommTcpServer) {
         return std::string();
     }
     return ss(m_peers->currentData().toString());
@@ -433,11 +433,11 @@ CommChannel* CommMgrDlg::currentChannel()
 // 按通道类型切换右侧参数页
 void CommMgrDlg::syncTypePage(CommChannelType t)
 {
-    if (t == CommTcpClient) {
+    if (t == CommChannelType::CommTcpClient) {
         m_stack->setCurrentIndex(1);
-    } else if (t == CommTcpServer) {
+    } else if (t == CommChannelType::CommTcpServer) {
         m_stack->setCurrentIndex(2);
-    } else if (t == CommUdp) {
+    } else if (t == CommChannelType::CommUdp) {
         m_stack->setCurrentIndex(3);
     } else {
         m_stack->setCurrentIndex(0);
@@ -448,7 +448,7 @@ void CommMgrDlg::syncTypePage(CommChannelType t)
 void CommMgrDlg::syncActionPanel()
 {
     CommChannel* ch = currentChannel();
-    const bool udp = ch && ch->type == CommUdp;
+    const bool udp = ch && ch->type == CommChannelType::CommUdp;
     m_protocolLabel->setVisible(!udp);
     m_protocol->setVisible(!udp);
     const QString proto = m_protocol->currentData().toString();
@@ -464,7 +464,7 @@ void CommMgrDlg::onProtocolChanged()
     if (ch) {
         const QString proto = m_protocol->currentData().toString();
         const bool modbus = proto == QLatin1String("master") || proto == QLatin1String("slave");
-        m_type->setText(channelKindText(ch->type, modbus && ch->type != CommUdp));
+        m_type->setText(channelKindText(ch->type, modbus && ch->type != CommChannelType::CommUdp));
     }
     syncActionPanel();
 }
@@ -496,12 +496,12 @@ void CommMgrDlg::loadFields(const CommChannel& ch)
     m_udpRemote->setValue(ch.params.value("remotePort").toInt(9000));
     m_mbSlave->setValue(ch.params.value("slaveId").toInt(1));
     const bool open = CommMgr::instance().isOpen(ch.id);
-    if (open && ch.type == CommTcpServer) {
+    if (open && ch.type == CommChannelType::CommTcpServer) {
         paintConnStatus(m_status, T("监听中"), true);
     } else {
         paintConnStatus(m_status, open ? T("已连接") : T("未连接"), open);
     }
-    if (ch.type == CommTcpServer) {
+    if (ch.type == CommChannelType::CommTcpServer) {
         onRefreshPeers();
     }
     syncActionPanel();
@@ -514,7 +514,7 @@ void CommMgrDlg::saveFieldsTo(CommChannel* ch)
         return;
     }
     ch->name = ss(m_name->text().trimmed());
-    if (ch->type == CommUdp) {
+    if (ch->type == CommChannelType::CommUdp) {
         ch->params.insert("protocol", std::string("raw"));
         ch->params.insert("role", std::string("master"));
     } else {
@@ -528,16 +528,16 @@ void CommMgrDlg::saveFieldsTo(CommChannel* ch)
         }
     }
     ch->params.insert("slaveId", m_mbSlave->value());
-    if (ch->type == CommSerial) {
+    if (ch->type == CommChannelType::CommSerial) {
         ch->params.insert("port", ss(m_serialPort->currentText()));
         ch->params.insert("baud", m_baud->value());
         ch->params.insert("dataBits", m_dataBits->value());
         ch->params.insert("parity", ss(m_parity->currentData().toString()));
         ch->params.insert("stopBits", m_stopBits->value());
-    } else if (ch->type == CommTcpClient) {
+    } else if (ch->type == CommChannelType::CommTcpClient) {
         ch->params.insert("host", ss(m_host->text().trimmed()));
         ch->params.insert("port", m_tcpPort->value());
-    } else if (ch->type == CommTcpServer) {
+    } else if (ch->type == CommChannelType::CommTcpServer) {
         ch->params.insert("port", m_listenPort->value());
     } else {
         ch->params.insert("port", m_udpBind->value());
@@ -569,16 +569,16 @@ void CommMgrDlg::addChannel(CommChannelType type, const char* nameKey, bool modb
     c.params.insert("protocol", modbus ? std::string("modbus") : std::string("raw"));
     c.params.insert("role", std::string("master"));
     c.params.insert("slaveId", 1);
-    if (type == CommSerial) {
+    if (type == CommChannelType::CommSerial) {
         c.params.insert("port", std::string("COM1"));
         c.params.insert("baud", 9600);
         c.params.insert("dataBits", 8);
         c.params.insert("parity", modbus ? std::string("even") : std::string("none"));
         c.params.insert("stopBits", 1);
-    } else if (type == CommTcpClient) {
+    } else if (type == CommChannelType::CommTcpClient) {
         c.params.insert("host", std::string("127.0.0.1"));
         c.params.insert("port", modbus ? 502 : 9000);
-    } else if (type == CommTcpServer) {
+    } else if (type == CommChannelType::CommTcpServer) {
         c.params.insert("port", modbus ? 502 : 9000);
     } else {
         c.params.insert("port", 9000);
@@ -594,37 +594,37 @@ void CommMgrDlg::addChannel(CommChannelType type, const char* nameKey, bool modb
 // 新增原始串口通道
 void CommMgrDlg::onAddSerial()
 {
-    addChannel(CommSerial, "串口{0}", false);
+    addChannel(CommChannelType::CommSerial, "串口{0}", false);
 }
 
 // 新增 TCP 客户端通道
 void CommMgrDlg::onAddTcpClient()
 {
-    addChannel(CommTcpClient, "TCP客户端{0}", false);
+    addChannel(CommChannelType::CommTcpClient, "TCP客户端{0}", false);
 }
 
 // 新增 TCP 服务端通道
 void CommMgrDlg::onAddTcpServer()
 {
-    addChannel(CommTcpServer, "TCP服务端{0}", false);
+    addChannel(CommChannelType::CommTcpServer, "TCP服务端{0}", false);
 }
 
 // 新增 UDP 通道
 void CommMgrDlg::onAddUdp()
 {
-    addChannel(CommUdp, "UDP{0}", false);
+    addChannel(CommChannelType::CommUdp, "UDP{0}", false);
 }
 
 // 新增 Modbus RTU 通道
 void CommMgrDlg::onAddModbusRtu()
 {
-    addChannel(CommSerial, "MODBUS RTU{0}", true);
+    addChannel(CommChannelType::CommSerial, "MODBUS RTU{0}", true);
 }
 
 // 新增 Modbus TCP 客户端通道
 void CommMgrDlg::onAddModbusTcp()
 {
-    addChannel(CommTcpClient, "MODBUS TCP{0}", true);
+    addChannel(CommChannelType::CommTcpClient, "MODBUS TCP{0}", true);
 }
 
 // 确认后删除当前通道并断开
@@ -652,7 +652,7 @@ void CommMgrDlg::onRemove()
 void CommMgrDlg::onApplyFields()
 {
     CommChannel* ch = currentChannel();
-    if (!ch || !m_session->has(PermEditComm)) {
+    if (!ch || !m_session->has(Perm::PermEditComm)) {
         return;
     }
     saveFieldsTo(ch);
@@ -676,7 +676,7 @@ void CommMgrDlg::onConnect()
         return;
     }
     m_sol->dirty = true;
-    if (ch->type == CommTcpServer) {
+    if (ch->type == CommChannelType::CommTcpServer) {
         paintConnStatus(m_status, T("监听中"), true);
         onRefreshPeers();
     } else {
@@ -752,7 +752,7 @@ void CommMgrDlg::onModbusRead()
     const int area = m_mbArea->currentData().toInt();
     const std::string peer = currentPeerId();
     std::string err;
-    if (area == ModbusHolding || area == ModbusInput) {
+    if (area == static_cast<int>(ModbusTable::ModbusHolding) || area == static_cast<int>(ModbusTable::ModbusInput)) {
         std::vector<uint16_t> vals;
         if (!CommMgr::instance().modbusReadRegs(ch->id, peer, m_mbSlave->value(), static_cast<ModbusTable>(area),
                                                 m_mbAddr->value(), m_mbCount->value(), &vals, &err)) {
@@ -801,7 +801,7 @@ void CommMgrDlg::onModbusWrite()
     const std::string peer = currentPeerId();
     std::string err;
     const int count = m_mbCount->value();
-    if (area == ModbusHolding || area == ModbusInput) {
+    if (area == static_cast<int>(ModbusTable::ModbusHolding) || area == static_cast<int>(ModbusTable::ModbusInput)) {
         std::vector<uint16_t> regs(static_cast<size_t>(count), static_cast<uint16_t>(m_mbValue->value()));
         if (!CommMgr::instance().modbusWriteRegs(ch->id, peer, m_mbSlave->value(), static_cast<ModbusTable>(area),
                                                  m_mbAddr->value(), regs, &err)) {

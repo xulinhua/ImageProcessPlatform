@@ -18,6 +18,7 @@ const int kKill = 103;
 const int kKillAll = 104;
 }
 
+// 列表、状态栏和字体句柄初始化为空
 CleanWindow::CleanWindow()
     : m_list(0)
     , m_status(0)
@@ -25,6 +26,7 @@ CleanWindow::CleanWindow()
 {
 }
 
+// 注册窗口类并创建清理窗口，进入消息循环直到退出
 int CleanWindow::run(HINSTANCE instance)
 {
     INITCOMMONCONTROLSEX icc;

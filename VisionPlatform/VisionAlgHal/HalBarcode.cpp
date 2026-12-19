@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalBarcode.cpp
  * @brief 一维码识别（Halcon）
  * @author Hoson
@@ -26,7 +26,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string HalBarcode::tool_name() const { return kName; }
-AlgLibKind HalBarcode::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalBarcode::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 创建未打开条码模型的新一维码识别工具
 AlgToolBase* HalBarcode::clone() const { return new HalBarcode(); }
 std::string HalBarcode::version() const { return kVer; }
 std::vector<VerNote> HalBarcode::version_notes() const
@@ -47,6 +48,7 @@ HalBarcode::BarModel::~BarModel()
     }
 }
 
+// 清零宽高与错误码，生成空的图像/搜索区/符号区对象
 HalBarcode::HalBarcode()
     : img_w_(0)
     , img_h_(0)
@@ -57,6 +59,7 @@ HalBarcode::HalBarcode()
     HalconCpp::GenEmptyObj(&symbol_region_);
 }
 
+// 条码模型由 BarModel 成员析构时 ClearBarCodeModel
 HalBarcode::~HalBarcode()
 {
 }
@@ -296,6 +299,7 @@ int HalBarcode::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 条码识别流水线：输入处理→算法→公差判定→写回结果与耗时
 int HalBarcode::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {
@@ -329,10 +333,12 @@ int HalBarcode::execute(const AlgToolIn& in, AlgToolOut* out)
     }
 }
 
+// 预留从路径加载条码模型；当前模型在识别时 CreateBarCodeModel 创建
 void HalBarcode::init(const std::string&)
 {
 }
 
+// 预留把条码模型写到路径；当前不落盘，识别后随 BarModel 释放
 void HalBarcode::save(const std::string&)
 {
 }

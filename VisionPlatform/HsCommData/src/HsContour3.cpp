@@ -1,6 +1,6 @@
 /**
  * @file HsContour3.cpp
- * @brief HsContour3实现
+ * @brief HsContour3 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

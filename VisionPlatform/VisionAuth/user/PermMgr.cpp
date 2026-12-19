@@ -1,6 +1,6 @@
 /**
  * @file PermMgr.cpp
- * @brief PermMgr实现
+ * @brief PermMgr 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -40,11 +40,11 @@ void PermMgr::ensureBuiltins()
         return;
     }
     static const Perm bits[] = {
-        PermRuntimeView, PermRuntimeStartStop, PermRuntimeResetCount, PermRuntimeSwitchSolution,
-        PermEnterDesign, PermEditSolution, PermRunJobDebug,
-        PermEditDevice, PermEditComm,
-        PermManageUsers, PermEditAppSettings,
-        PermViewLogs, PermManageLogs
+        Perm::PermRuntimeView, Perm::PermRuntimeStartStop, Perm::PermRuntimeResetCount, Perm::PermRuntimeSwitchSolution,
+        Perm::PermEnterDesign, Perm::PermEditSolution, Perm::PermRunJobDebug,
+        Perm::PermEditDevice, Perm::PermEditComm,
+        Perm::PermManageUsers, Perm::PermEditAppSettings,
+        Perm::PermViewLogs, Perm::PermManageLogs
     };
     static const char* groups[] = {
         "runtime", "runtime", "runtime", "runtime",

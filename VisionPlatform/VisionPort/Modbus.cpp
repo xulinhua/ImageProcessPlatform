@@ -1,6 +1,6 @@
 /**
  * @file Modbus.cpp
- * @brief Modbus实现
+ * @brief Modbus 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -386,7 +386,7 @@ void ModbusSlave::stop()
 // 读本机线圈或离散输入映像
 bool ModbusSlave::readBits(ModbusTable table, int address, int count, std::vector<unsigned char>* bits, std::string* err)
 {
-    if (!bits || (table != ModbusCoil && table != ModbusDiscrete) || !rangeOk(address, count, 2000, err)) {
+    if (!bits || (table != ModbusTable::ModbusCoil && table != ModbusTable::ModbusDiscrete) || !rangeOk(address, count, 2000, err)) {
         setCommErr(err, "参数无效");
         return false;
     }
@@ -394,7 +394,7 @@ bool ModbusSlave::readBits(ModbusTable table, int address, int count, std::vecto
         setCommErr(err, "地址超出从站映像");
         return false;
     }
-    const std::vector<unsigned char>& src = (table == ModbusCoil) ? m_coils : m_discrete;
+    const std::vector<unsigned char>& src = (table == ModbusTable::ModbusCoil) ? m_coils : m_discrete;
     std::lock_guard<std::mutex> lock(m_mu);
     bits->assign(src.begin() + address, src.begin() + address + count);
     return true;
@@ -403,7 +403,7 @@ bool ModbusSlave::readBits(ModbusTable table, int address, int count, std::vecto
 // 读本机保持或输入寄存器映像
 bool ModbusSlave::readRegs(ModbusTable table, int address, int count, std::vector<uint16_t>* regs, std::string* err)
 {
-    if (!regs || (table != ModbusHolding && table != ModbusInput) || !rangeOk(address, count, 125, err)) {
+    if (!regs || (table != ModbusTable::ModbusHolding && table != ModbusTable::ModbusInput) || !rangeOk(address, count, 125, err)) {
         setCommErr(err, "参数无效");
         return false;
     }
@@ -411,7 +411,7 @@ bool ModbusSlave::readRegs(ModbusTable table, int address, int count, std::vecto
         setCommErr(err, "地址超出从站映像");
         return false;
     }
-    const std::vector<uint16_t>& src = (table == ModbusHolding) ? m_holding : m_input;
+    const std::vector<uint16_t>& src = (table == ModbusTable::ModbusHolding) ? m_holding : m_input;
     std::lock_guard<std::mutex> lock(m_mu);
     regs->assign(src.begin() + address, src.begin() + address + count);
     return true;
@@ -421,7 +421,7 @@ bool ModbusSlave::readRegs(ModbusTable table, int address, int count, std::vecto
 bool ModbusSlave::writeBits(ModbusTable table, int address, const std::vector<unsigned char>& bits, std::string* err)
 {
     const int count = static_cast<int>(bits.size());
-    if ((table != ModbusCoil && table != ModbusDiscrete) || !rangeOk(address, count, 2000, err)) {
+    if ((table != ModbusTable::ModbusCoil && table != ModbusTable::ModbusDiscrete) || !rangeOk(address, count, 2000, err)) {
         setCommErr(err, "参数无效");
         return false;
     }
@@ -429,7 +429,7 @@ bool ModbusSlave::writeBits(ModbusTable table, int address, const std::vector<un
         setCommErr(err, "地址超出从站映像");
         return false;
     }
-    std::vector<unsigned char>& dst = (table == ModbusCoil) ? m_coils : m_discrete;
+    std::vector<unsigned char>& dst = (table == ModbusTable::ModbusCoil) ? m_coils : m_discrete;
     std::lock_guard<std::mutex> lock(m_mu);
     for (int i = 0; i < count; ++i) {
         dst[static_cast<size_t>(address + i)] = bits[static_cast<size_t>(i)] ? 1 : 0;
@@ -441,7 +441,7 @@ bool ModbusSlave::writeBits(ModbusTable table, int address, const std::vector<un
 bool ModbusSlave::writeRegs(ModbusTable table, int address, const std::vector<uint16_t>& regs, std::string* err)
 {
     const int count = static_cast<int>(regs.size());
-    if ((table != ModbusHolding && table != ModbusInput) || !rangeOk(address, count, 123, err)) {
+    if ((table != ModbusTable::ModbusHolding && table != ModbusTable::ModbusInput) || !rangeOk(address, count, 123, err)) {
         setCommErr(err, "参数无效");
         return false;
     }
@@ -449,7 +449,7 @@ bool ModbusSlave::writeRegs(ModbusTable table, int address, const std::vector<ui
         setCommErr(err, "地址超出从站映像");
         return false;
     }
-    std::vector<uint16_t>& dst = (table == ModbusHolding) ? m_holding : m_input;
+    std::vector<uint16_t>& dst = (table == ModbusTable::ModbusHolding) ? m_holding : m_input;
     std::lock_guard<std::mutex> lock(m_mu);
     for (int i = 0; i < count; ++i) {
         dst[static_cast<size_t>(address + i)] = regs[static_cast<size_t>(i)];
@@ -721,16 +721,16 @@ void ModbusSlave::loop()
             Sleep(50);
             continue;
         }
-        if (m_ch->transport() == TransportTcpServer || m_ch->transport() == TransportTcpClient) {
+        if (m_ch->transport() == CommTransport::TransportTcpServer || m_ch->transport() == CommTransport::TransportTcpClient) {
             std::string peer;
-            if (m_ch->transport() == TransportTcpServer) {
+            if (m_ch->transport() == CommTransport::TransportTcpServer) {
                 peer = m_ch->waitIncoming(100);
                 if (peer.empty()) {
                     continue;
                 }
             }
             std::string err;
-            const CommBytes chunk = m_ch->read(peer, 512, m_ch->transport() == TransportTcpServer ? 0 : 100, &err);
+            const CommBytes chunk = m_ch->read(peer, 512, m_ch->transport() == CommTransport::TransportTcpServer ? 0 : 100, &err);
             if (chunk.empty()) {
                 continue;
             }

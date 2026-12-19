@@ -1,6 +1,6 @@
 /**
  * @file ToolParaRstMerge.hpp
- * @brief ToolParaRstMerge头文件
+ * @brief 工具中结果合并的参数类型，保存合并后面积之和的下限 minArea 和区域数上限 maxCount
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -14,6 +14,7 @@
 
 namespace Vision {
 
+/** @brief 结果合并工具中运行参数的键名：合并后各区域外接框面积之和的下限 minArea，合并后区域数上限 maxCount */
 struct RstMergeKey {
     static constexpr const char* minArea = "minArea";
     static constexpr const char* maxCount = "maxCount";

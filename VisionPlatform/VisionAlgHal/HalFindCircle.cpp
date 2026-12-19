@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalFindCircle.cpp
  * @brief 亚像素边缘拟合圆（Halcon）
  * @author Hoson
@@ -26,7 +26,8 @@ constexpr const char kPortRoi[] = "roi";
 }
 
 std::string HalFindCircle::tool_name() const { return kName; }
-AlgLibKind HalFindCircle::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalFindCircle::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 分配未带圆心结果的新找圆工具实例
 AlgToolBase* HalFindCircle::clone() const { return new HalFindCircle(); }
 std::string HalFindCircle::version() const { return kVer; }
 std::vector<VerNote> HalFindCircle::version_notes() const
@@ -47,6 +48,7 @@ HalFindCircle::HalFindCircle()
     HalconCpp::GenEmptyObj(&search_region_);
 }
 
+// 无需额外清理；图像与搜索区由成员析构释放
 HalFindCircle::~HalFindCircle()
 {
 }
@@ -259,6 +261,7 @@ int HalFindCircle::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 亚像素找圆：复位→取图与 ROI→边缘拟合圆心半径→公差判定并输出
 int HalFindCircle::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

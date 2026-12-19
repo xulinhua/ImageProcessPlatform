@@ -215,30 +215,32 @@ bool writeAtomic(const std::string& path, const std::string& data)
 
 }
 
+// 从路径读出配置字节（可解密）
 CfgBytes CfgStore::read(const std::string& path) const
 {
     CfgBytes got;
     std::string file;
     bool missing = false;
     if (!readAll(path, &file, &missing)) {
-        got.kind = missing ? CfgFileMissing : CfgFileUnreadable;
+        got.kind = missing ? CfgFileKind::CfgFileMissing : CfgFileKind::CfgFileUnreadable;
         return got;
     }
     if (isPlainJson(file)) {
-        got.kind = CfgFilePlain;
+        got.kind = CfgFileKind::CfgFilePlain;
         got.json = file;
         return got;
     }
     AesGcm aes;
     if (!aes.open(file, &got.json)) {
-        got.kind = CfgFileCorrupt;
+        got.kind = CfgFileKind::CfgFileCorrupt;
         got.json.clear();
         return got;
     }
-    got.kind = CfgFileSealed;
+    got.kind = CfgFileKind::CfgFileSealed;
     return got;
 }
 
+// 把 JSON 配置写入路径（可加密）
 bool CfgStore::write(const std::string& path, const std::string& json) const
 {
     std::string sealed;

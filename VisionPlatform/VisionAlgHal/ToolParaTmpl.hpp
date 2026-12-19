@@ -103,18 +103,18 @@ inline const char* tmplModelFile(TmplMethod method)
  * @brief 词、一个数，或下限和上限
  */
 struct NumOrString {
-    enum Form { Word, Number, Pair }; ///< 取值形式：词（如 auto）、一个数、下限和上限
+    enum class Form { Word, Number, Pair }; ///< 取值形式：词（如 auto）、一个数、下限和上限
     Form form;        ///< 当前形式
-    std::string word; ///< Word 时的词
-    double low;       ///< Number 时的数；Pair 时的下限
-    double high;      ///< Pair 时的上限
+    std::string word; ///< Form::Word 时的词
+    double low;       ///< Form::Number 时的数；Form::Pair 时的下限
+    double high;      ///< Form::Pair 时的上限
     /** @brief 缺省为空词 */
-    NumOrString() : form(Word), low(0), high(0) {}
+    NumOrString() : form(Form::Word), low(0), high(0) {}
     /** @brief 构造词形式，空指针按空串 */
     static NumOrString from_word(const char* text)
     {
         NumOrString one;
-        one.form = Word;
+        one.form = Form::Word;
         one.word = text != nullptr ? text : "";
         return one;
     }
@@ -122,7 +122,7 @@ struct NumOrString {
     static NumOrString from_number(double n)
     {
         NumOrString one;
-        one.form = Number;
+        one.form = Form::Number;
         one.low = n;
         return one;
     }
@@ -144,8 +144,8 @@ public:
         TmplMethod method;         ///< 建模方式
         double angleRange;         ///< 角度范围，度，搜 ±angleRange
         double angleRad;           ///< angleRange 换算的弧度，load 时算
-        NumOrString angleStep;     ///< 角度步长，度；Word 为 auto
-        NumOrString numLevels;     ///< 建模金字塔层数；Word 为 auto
+        NumOrString angleStep;     ///< 角度步长，度；Form::Word 为 auto
+        NumOrString numLevels;     ///< 建模金字塔层数；Form::Word 为 auto
         std::string metric;        ///< 极性，见 TmplKey::metric
         std::string optimization;  ///< 形状模板点压缩方式
         NumOrString contrast;      ///< 形状模板对比度
@@ -272,7 +272,7 @@ private:
                 const double b = std::strtod(text.c_str() + comma + 1, &endB);
                 if (endA != text.c_str() && endB != text.c_str() + comma + 1) {
                     NumOrString pair;
-                    pair.form = NumOrString::Pair;
+                    pair.form = NumOrString::Form::Pair;
                     pair.low = a;
                     pair.high = b;
                     *slot = pair;
@@ -280,7 +280,7 @@ private:
                 }
             }
         }
-        if (raw.kind() == ParamValue::KindInt || raw.kind() == ParamValue::KindDouble) {
+        if (raw.kind() == ParamValue::Kind::KindInt || raw.kind() == ParamValue::Kind::KindDouble) {
             const double n = raw.toDouble(0);
             if (n == 0.0) {
                 *slot = NumOrString::from_word("auto");

@@ -1,6 +1,6 @@
 /**
  * @file ImageItem.cpp
- * @brief ImageItem实现
+ * @brief ImageItem 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

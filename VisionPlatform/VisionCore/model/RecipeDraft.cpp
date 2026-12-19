@@ -1,6 +1,6 @@
 /**
  * @file RecipeDraft.cpp
- * @brief RecipeDraft实现
+ * @brief RecipeDraft 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -200,9 +200,9 @@ bool JobCfg::equals(const JobCfg& other) const
 // 缺省工站配方：使能、串行、超时 500 毫秒、失败停工站
 StationRecipe::StationRecipe()
     : enabled(true)
-    , jobSchedule(ScheduleSequence)
+    , jobSchedule(JobSchedule::ScheduleSequence)
     , timeoutMs(500)
-    , failPolicy(FailStopStation)
+    , failPolicy(FailPolicy::FailStopStation)
 {
 }
 

@@ -1,6 +1,6 @@
 /**
  * @file RuntimeViewDlg.h
- * @brief RuntimeViewDlg头文件
+ * @brief RuntimeViewDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

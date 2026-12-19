@@ -1,6 +1,6 @@
 /**
  * @file HsSystem.cpp
- * @brief HsSystem实现
+ * @brief HsSystem 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -17,23 +17,23 @@ namespace {
 bool enumOk(HsSystem::Param param, int value)
 {
     switch (param) {
-    case HsSystem::ParamAngleUnit:
-        return value == HsSystem::UnitRadian || value == HsSystem::UnitDegree;
-    case HsSystem::ParamAngleDir:
-        return value == HsSystem::DirCcw || value == HsSystem::DirCw;
-    case HsSystem::ParamAngleZero:
-        return value >= HsSystem::ZeroPosX && value <= HsSystem::ZeroNegY;
-    case HsSystem::ParamLengthUnit:
-        return value == HsSystem::UnitMm || value == HsSystem::UnitM;
-    case HsSystem::ParamHand:
-        return value == HsSystem::HandRight || value == HsSystem::HandLeft;
-    case HsSystem::ParamAxisFrame:
-        return value >= HsSystem::FrameYUp && value <= HsSystem::FrameCam;
-    case HsSystem::ParamEulerOrder:
-        return value >= HsSystem::EulerZyx && value <= HsSystem::EulerGba;
-    case HsSystem::ParamExceptionMode:
-        return value >= HsSystem::ExModeThrow && value <= HsSystem::ExModeIgnore;
-    case HsSystem::ParamTol:
+    case HsSystem::Param::ParamAngleUnit:
+        return value == static_cast<int>(HsSystem::AngleUnit::UnitRadian) || value == static_cast<int>(HsSystem::AngleUnit::UnitDegree);
+    case HsSystem::Param::ParamAngleDir:
+        return value == static_cast<int>(HsSystem::AngleDir::DirCcw) || value == static_cast<int>(HsSystem::AngleDir::DirCw);
+    case HsSystem::Param::ParamAngleZero:
+        return value >= static_cast<int>(HsSystem::AngleZero::ZeroPosX) && value <= static_cast<int>(HsSystem::AngleZero::ZeroNegY);
+    case HsSystem::Param::ParamLengthUnit:
+        return value == static_cast<int>(HsSystem::LengthUnit::UnitMm) || value == static_cast<int>(HsSystem::LengthUnit::UnitM);
+    case HsSystem::Param::ParamHand:
+        return value == static_cast<int>(HsSystem::Handedness::HandRight) || value == static_cast<int>(HsSystem::Handedness::HandLeft);
+    case HsSystem::Param::ParamAxisFrame:
+        return value >= static_cast<int>(HsSystem::AxisFrame::FrameYUp) && value <= static_cast<int>(HsSystem::AxisFrame::FrameCam);
+    case HsSystem::Param::ParamEulerOrder:
+        return value >= static_cast<int>(HsSystem::EulerOrder::EulerZyx) && value <= static_cast<int>(HsSystem::EulerOrder::EulerGba);
+    case HsSystem::Param::ParamExceptionMode:
+        return value >= static_cast<int>(HsSystem::ExceptionMode::ExModeThrow) && value <= static_cast<int>(HsSystem::ExceptionMode::ExModeIgnore);
+    case HsSystem::Param::ParamTol:
         return false;
     }
     return false;
@@ -72,36 +72,36 @@ HsSystem& HsSystem::instance()
 // 用整数改枚举项
 void set_system(HsSystem::Param param, int value)
 {
-    if (param == HsSystem::ParamTol || !enumOk(param, value)) {
+    if (param == HsSystem::Param::ParamTol || !enumOk(param, value)) {
         failSystem();
     }
     HsSystem& system = HsSystem::instance();
     switch (param) {
-    case HsSystem::ParamAngleUnit:
+    case HsSystem::Param::ParamAngleUnit:
         system.angleUnit = static_cast<HsSystem::AngleUnit>(value);
         break;
-    case HsSystem::ParamAngleDir:
+    case HsSystem::Param::ParamAngleDir:
         system.angleDir = static_cast<HsSystem::AngleDir>(value);
         break;
-    case HsSystem::ParamAngleZero:
+    case HsSystem::Param::ParamAngleZero:
         system.angleZero = static_cast<HsSystem::AngleZero>(value);
         break;
-    case HsSystem::ParamLengthUnit:
+    case HsSystem::Param::ParamLengthUnit:
         system.lengthUnit = static_cast<HsSystem::LengthUnit>(value);
         break;
-    case HsSystem::ParamHand:
+    case HsSystem::Param::ParamHand:
         system.hand = static_cast<HsSystem::Handedness>(value);
         break;
-    case HsSystem::ParamAxisFrame:
+    case HsSystem::Param::ParamAxisFrame:
         system.axisFrame = static_cast<HsSystem::AxisFrame>(value);
         break;
-    case HsSystem::ParamEulerOrder:
+    case HsSystem::Param::ParamEulerOrder:
         system.eulerOrder = static_cast<HsSystem::EulerOrder>(value);
         break;
-    case HsSystem::ParamExceptionMode:
+    case HsSystem::Param::ParamExceptionMode:
         system.exceptionMode = static_cast<HsSystem::ExceptionMode>(value);
         break;
-    case HsSystem::ParamTol:
+    case HsSystem::Param::ParamTol:
         break;
     }
 }
@@ -109,7 +109,7 @@ void set_system(HsSystem::Param param, int value)
 // 改比较容差
 void set_system(HsSystem::Param param, double value)
 {
-    if (param != HsSystem::ParamTol || value < 0.0) {
+    if (param != HsSystem::Param::ParamTol || value < 0.0) {
         failSystem();
     }
     HsSystem::instance().tol = value;
@@ -118,36 +118,36 @@ void set_system(HsSystem::Param param, double value)
 // 读出枚举项
 void get_system(HsSystem::Param param, int* value)
 {
-    if (!value || param == HsSystem::ParamTol) {
+    if (!value || param == HsSystem::Param::ParamTol) {
         throw HsException("get_system", "参数或取值不符", HS_ERR_TYPE);
     }
     const HsSystem& system = HsSystem::instance();
     switch (param) {
-    case HsSystem::ParamAngleUnit:
-        *value = system.angleUnit;
+    case HsSystem::Param::ParamAngleUnit:
+        *value = static_cast<int>(system.angleUnit);
         break;
-    case HsSystem::ParamAngleDir:
-        *value = system.angleDir;
+    case HsSystem::Param::ParamAngleDir:
+        *value = static_cast<int>(system.angleDir);
         break;
-    case HsSystem::ParamAngleZero:
-        *value = system.angleZero;
+    case HsSystem::Param::ParamAngleZero:
+        *value = static_cast<int>(system.angleZero);
         break;
-    case HsSystem::ParamLengthUnit:
-        *value = system.lengthUnit;
+    case HsSystem::Param::ParamLengthUnit:
+        *value = static_cast<int>(system.lengthUnit);
         break;
-    case HsSystem::ParamHand:
-        *value = system.hand;
+    case HsSystem::Param::ParamHand:
+        *value = static_cast<int>(system.hand);
         break;
-    case HsSystem::ParamAxisFrame:
-        *value = system.axisFrame;
+    case HsSystem::Param::ParamAxisFrame:
+        *value = static_cast<int>(system.axisFrame);
         break;
-    case HsSystem::ParamEulerOrder:
-        *value = system.eulerOrder;
+    case HsSystem::Param::ParamEulerOrder:
+        *value = static_cast<int>(system.eulerOrder);
         break;
-    case HsSystem::ParamExceptionMode:
-        *value = system.exceptionMode;
+    case HsSystem::Param::ParamExceptionMode:
+        *value = static_cast<int>(system.exceptionMode);
         break;
-    case HsSystem::ParamTol:
+    case HsSystem::Param::ParamTol:
         break;
     }
 }
@@ -155,7 +155,7 @@ void get_system(HsSystem::Param param, int* value)
 // 读出比较容差
 void get_system(HsSystem::Param param, double* value)
 {
-    if (!value || param != HsSystem::ParamTol) {
+    if (!value || param != HsSystem::Param::ParamTol) {
         throw HsException("get_system", "参数或取值不符", HS_ERR_TYPE);
     }
     *value = HsSystem::instance().tol;

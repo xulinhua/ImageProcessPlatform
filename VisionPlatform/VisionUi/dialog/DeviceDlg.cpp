@@ -1,6 +1,6 @@
 /**
  * @file DeviceDlg.cpp
- * @brief DeviceDlg实现
+ * @brief DeviceDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -26,6 +26,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QDoubleSpinBox>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -91,17 +92,17 @@ DeviceDlg::DeviceDlg(Session* session, Solution* solution, const QString& device
     resize(520, 460);
     enableDialogResize(this);
     // 控件：名称、种类，以及按种类显示的路径、图像列表、厂商地址、PLC 通道与从站号
-    const bool can = session->has(PermEditDevice);
+    const bool can = session->has(Perm::PermEditDevice);
     m_name = new QLineEdit(this);
     m_kind = new QComboBox(this);
-    m_kind->addItem(T("相机"), DeviceCamera);
-    m_kind->addItem(T("控制卡"), DeviceControlCard);
-    m_kind->addItem(T("PLC"), DevicePlc);
-    m_kind->addItem(T("文件夹"), DeviceFolder);
-    m_kind->addItem(T("图像"), DeviceImage);
+    m_kind->addItem(T("相机"), static_cast<int>(DeviceKind::DeviceCamera));
+    m_kind->addItem(T("控制卡"), static_cast<int>(DeviceKind::DeviceControlCard));
+    m_kind->addItem(T("PLC"), static_cast<int>(DeviceKind::DevicePlc));
+    m_kind->addItem(T("文件夹"), static_cast<int>(DeviceKind::DeviceFolder));
+    m_kind->addItem(T("图像"), static_cast<int>(DeviceKind::DeviceImage));
     m_backend = new QComboBox(this);
-    m_backend->addItem(T("文件源"), CameraBackendFile);
-    m_backend->addItem(T("真相机"), CameraBackendSdk);
+    m_backend->addItem(T("文件源"), static_cast<int>(CameraBackend::CameraBackendFile));
+    m_backend->addItem(T("真相机"), static_cast<int>(CameraBackend::CameraBackendSdk));
     m_path = new QLineEdit(this);
     QPushButton* browse = new QPushButton(T("浏览…"), this);
     connect(browse, SIGNAL(clicked()), this, SLOT(onBrowse()));
@@ -127,6 +128,21 @@ DeviceDlg::DeviceDlg(Session* session, Solution* solution, const QString& device
     imgLay->addWidget(m_images);
     imgLay->addLayout(imgBtns);
     m_vendor = new QLineEdit(this);
+    m_serial = new QLineEdit(this);
+    m_exposureUs = new QDoubleSpinBox(this);
+    m_exposureUs->setRange(1.0, 1e9);
+    m_exposureUs->setDecimals(1);
+    m_exposureUs->setValue(10000.0);
+    m_gain = new QDoubleSpinBox(this);
+    m_gain->setRange(-1000.0, 1000.0);
+    m_gain->setDecimals(3);
+    m_gain->setValue(0.0);
+    m_triggerMode = new QComboBox(this);
+    m_triggerMode->addItem(T("连续"), QString::fromLatin1("Continuous"));
+    m_triggerMode->addItem(T("软触发"), QString::fromLatin1("Software"));
+    m_triggerMode->addItem(T("硬触发"), QString::fromLatin1("Hardware"));
+    m_triggerSource = new QLineEdit(this);
+    m_triggerSource->setText(QString::fromLatin1("Line1"));
     m_address = new QLineEdit(this);
     m_comm = new QComboBox(this);
     m_slave = new QSpinBox(this);
@@ -144,6 +160,17 @@ DeviceDlg::DeviceDlg(Session* session, Solution* solution, const QString& device
     m_path->setText(qs(m_draft.defaultParams.value("folder").toString()));
     fillImageList(m_images, m_draft.defaultParams.value("images").toString());
     m_vendor->setText(qs(m_draft.defaultParams.value("vendor").toString()));
+    m_serial->setText(qs(m_draft.defaultParams.value("serialNumber").toString()));
+    {
+        const double exp = m_draft.defaultParams.value("exposureUs").toDouble(10000.0);
+        m_exposureUs->setValue(exp > 0.0 ? exp : 10000.0);
+        m_gain->setValue(m_draft.defaultParams.value("gain").toDouble(0.0));
+        const QString tm = qs(m_draft.defaultParams.value("triggerMode").toString());
+        int tmi = m_triggerMode->findData(tm.isEmpty() ? QString::fromLatin1("Continuous") : tm);
+        m_triggerMode->setCurrentIndex(tmi >= 0 ? tmi : 0);
+        const QString ts = qs(m_draft.defaultParams.value("triggerSource").toString());
+        m_triggerSource->setText(ts.isEmpty() ? QString::fromLatin1("Line1") : ts);
+    }
     m_address->setText(qs(m_draft.defaultParams.value("address").toString()));
     m_slave->setValue(m_draft.defaultParams.value("slaveId").toInt(1));
     reloadCommCombo();
@@ -153,6 +180,11 @@ DeviceDlg::DeviceDlg(Session* session, Solution* solution, const QString& device
     connect(m_backend, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
     connect(m_path, SIGNAL(textEdited(QString)), this, SLOT(onEdited()));
     connect(m_vendor, SIGNAL(textEdited(QString)), this, SLOT(onEdited()));
+    connect(m_serial, SIGNAL(textEdited(QString)), this, SLOT(onEdited()));
+    connect(m_exposureUs, SIGNAL(valueChanged(double)), this, SLOT(onEdited()));
+    connect(m_gain, SIGNAL(valueChanged(double)), this, SLOT(onEdited()));
+    connect(m_triggerMode, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
+    connect(m_triggerSource, SIGNAL(textEdited(QString)), this, SLOT(onEdited()));
     connect(m_address, SIGNAL(textEdited(QString)), this, SLOT(onEdited()));
     connect(m_comm, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
     connect(m_slave, SIGNAL(valueChanged(int)), this, SLOT(onEdited()));
@@ -166,6 +198,11 @@ DeviceDlg::DeviceDlg(Session* session, Solution* solution, const QString& device
     addImg->setEnabled(can);
     delImg->setEnabled(can);
     m_vendor->setReadOnly(!can);
+    m_serial->setReadOnly(!can);
+    m_exposureUs->setEnabled(can);
+    m_gain->setEnabled(can);
+    m_triggerMode->setEnabled(can);
+    m_triggerSource->setReadOnly(!can);
     m_address->setReadOnly(!can);
     m_comm->setEnabled(can);
     m_slave->setEnabled(can);
@@ -176,6 +213,11 @@ DeviceDlg::DeviceDlg(Session* session, Solution* solution, const QString& device
         form->addRow(T("默认文件夹"), m_pathRow);
     form->addRow(T("图像列表"), m_imageRow);
     form->addRow(T("厂商"), m_vendor);
+    form->addRow(T("序列号"), m_serial);
+    form->addRow(T("曝光us"), m_exposureUs);
+    form->addRow(T("增益"), m_gain);
+    form->addRow(T("触发模式"), m_triggerMode);
+    form->addRow(T("触发源"), m_triggerSource);
     form->addRow(T("地址"), m_address);
     form->addRow(T("通信通道"), m_comm);
     form->addRow(T("从站号"), m_slave);
@@ -212,15 +254,20 @@ void DeviceDlg::reloadCommCombo()
 void DeviceDlg::syncFieldVisibility()
 {
     const DeviceKind kind = static_cast<DeviceKind>(m_kind->currentData().toInt());
-    const bool cam = kind == DeviceCamera;
-    const bool card = kind == DeviceControlCard;
-    const bool plc = kind == DevicePlc;
-    const bool folder = kind == DeviceFolder;
-    const bool images = kind == DeviceImage;
+    const bool cam = kind == DeviceKind::DeviceCamera;
+    const bool card = kind == DeviceKind::DeviceControlCard;
+    const bool plc = kind == DeviceKind::DevicePlc;
+    const bool folder = kind == DeviceKind::DeviceFolder;
+    const bool images = kind == DeviceKind::DeviceImage;
     m_backend->setVisible(false);
     m_pathRow->setVisible(folder);
     m_imageRow->setVisible(images);
-    m_vendor->setVisible(card);
+    m_vendor->setVisible(cam || card);
+    m_serial->setVisible(cam);
+    m_exposureUs->setVisible(cam);
+    m_gain->setVisible(cam);
+    m_triggerMode->setVisible(cam);
+    m_triggerSource->setVisible(cam);
     m_address->setVisible(card);
     m_comm->setVisible(plc);
     m_slave->setVisible(plc);
@@ -246,19 +293,24 @@ void DeviceDlg::onBrowse()
 // 把界面字段写入设备草稿
 void DeviceDlg::flushUiToDraft()
 {
-    if (!m_session->has(PermEditDevice)) {
+    if (!m_session->has(Perm::PermEditDevice)) {
         return;
     }
     m_draft.name = ss(m_name->text().trimmed());
     m_draft.kind = static_cast<DeviceKind>(m_kind->currentData().toInt());
-    if (m_draft.kind == DeviceCamera) {
-        m_draft.cameraBackend = CameraBackendSdk;
-    } else if (m_draft.kind == DeviceFolder) {
-        m_draft.cameraBackend = CameraBackendFile;
+    if (m_draft.kind == DeviceKind::DeviceCamera) {
+        m_draft.cameraBackend = CameraBackend::CameraBackendSdk;
+    } else if (m_draft.kind == DeviceKind::DeviceFolder) {
+        m_draft.cameraBackend = CameraBackend::CameraBackendFile;
     }
     m_draft.defaultParams.insert("folder", ss(m_path->text()));
     m_draft.defaultParams.insert("images", joinImageLines(m_images));
     m_draft.defaultParams.insert("vendor", ss(m_vendor->text()));
+    m_draft.defaultParams.insert("serialNumber", ss(m_serial->text()));
+    m_draft.defaultParams.insert("exposureUs", m_exposureUs->value());
+    m_draft.defaultParams.insert("gain", m_gain->value());
+    m_draft.defaultParams.insert("triggerMode", ss(m_triggerMode->currentData().toString()));
+    m_draft.defaultParams.insert("triggerSource", ss(m_triggerSource->text().trimmed()));
     m_draft.defaultParams.insert("address", ss(m_address->text()));
     m_draft.defaultParams.insert("commChannelId", ss(m_comm->currentData().toString()));
     m_draft.defaultParams.insert("slaveId", m_slave->value());
@@ -294,7 +346,7 @@ int DeviceDlg::askCloseAction()
 // 提交草稿到方案，失败则弹窗
 bool DeviceDlg::trySave()
 {
-    if (!m_session->has(PermEditDevice)) {
+    if (!m_session->has(Perm::PermEditDevice)) {
         return true;
     }
     flushUiToDraft();
@@ -356,7 +408,7 @@ void DeviceDlg::onOk()
 // 选择要加载的图像并记住路径
 void DeviceDlg::onAddImages()
 {
-    if (!m_session->has(PermEditDevice) || !m_images) {
+    if (!m_session->has(Perm::PermEditDevice) || !m_images) {
         return;
     }
     const QStringList files = QFileDialog::getOpenFileNames(this, T("选择图像"), QString(),
@@ -381,7 +433,7 @@ void DeviceDlg::onAddImages()
 // 从列表移除选中的图像
 void DeviceDlg::onRemoveImage()
 {
-    if (!m_session->has(PermEditDevice) || !m_images) {
+    if (!m_session->has(Perm::PermEditDevice) || !m_images) {
         return;
     }
     const QList<QListWidgetItem*> picked = m_images->selectedItems();

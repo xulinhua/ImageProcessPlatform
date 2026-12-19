@@ -1,6 +1,6 @@
 /**
  * @file UserMgrDlg.h
- * @brief UserMgrDlg头文件
+ * @brief UserMgrDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

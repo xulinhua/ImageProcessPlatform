@@ -1,6 +1,6 @@
 /**
  * @file HalTupleConvert.h
- * @brief HalTupleConvert头文件
+ * @brief 声明 Halcon 插件中 HsTuple 与 HTuple 之间的互相转换函数，以及读取元组中字符串元素的函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

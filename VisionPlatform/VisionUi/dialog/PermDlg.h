@@ -1,6 +1,6 @@
 /**
  * @file PermDlg.h
- * @brief PermDlg头文件
+ * @brief PermDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

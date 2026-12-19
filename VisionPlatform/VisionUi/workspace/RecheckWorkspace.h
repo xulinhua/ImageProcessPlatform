@@ -1,6 +1,6 @@
 /**
  * @file RecheckWorkspace.h
- * @brief RecheckWorkspace头文件
+ * @brief RecheckWorkspace 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -103,7 +103,7 @@ private slots:
 
 private:
     /** @brief 行判定：OK / NG / 失败（读图或注入失败） */
-    enum Verdict {
+    enum class Verdict {
         VerdictOk = 0,   ///< 检测通过
         VerdictNg,       ///< 流程跑完但判定 NG
         VerdictFail      ///< 读图/注入/实例失败，未正常出结果
@@ -145,7 +145,7 @@ private:
         QVector<ToolRow> tools;                ///< 各工具结果
         /** @brief 未处理，判定默认为 VerdictFail */
         Item()
-            : verdict(VerdictFail)
+            : verdict(Verdict::VerdictFail)
             , ran(false)
             , elapsedMs(0)
         {}

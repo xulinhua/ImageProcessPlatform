@@ -1,6 +1,6 @@
 /**
  * @file ToolParaTexture.hpp
- * @brief ToolParaTexture头文件
+ * @brief Halcon 插件中纹理缺陷检测的参数类型，保存背景估计方法、滤波核尺寸、残差阈值、开运算半径和缺陷面积范围
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

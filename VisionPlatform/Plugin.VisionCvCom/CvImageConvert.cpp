@@ -1,6 +1,6 @@
 /**
  * @file CvImageConvert.cpp
- * @brief CvImageConvert实现
+ * @brief CvImageConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -15,10 +15,10 @@ namespace Vision {
 // 是否为可直接拆成 BGR 的交错编码
 static bool isInterleavedRgbFamily(HsCommData::PixelEncoding enc)
 {
-    return enc == HsCommData::EncodeRgb
-        || enc == HsCommData::EncodeBgr
-        || enc == HsCommData::EncodeRgba
-        || enc == HsCommData::EncodeBgra;
+    return enc == HsCommData::PixelEncoding::EncodeRgb
+        || enc == HsCommData::PixelEncoding::EncodeBgr
+        || enc == HsCommData::PixelEncoding::EncodeRgba
+        || enc == HsCommData::PixelEncoding::EncodeBgra;
 }
 
 // HsImage 转灰度 Mat（彩色按亮度折灰后拷贝）
@@ -66,7 +66,7 @@ bool hsImageToMat(const HsCommData::HsImage& img, cv::Mat*& out, std::string* er
         }
         return false;
     }
-    if (img.encoding == HsCommData::EncodeMono || !isInterleavedRgbFamily(img.encoding)) {
+    if (img.encoding == HsCommData::PixelEncoding::EncodeMono || !isInterleavedRgbFamily(img.encoding)) {
         return hsImageToMatGray(img, out, err);
     }
     cv::Mat bgr(img.height, img.width, CV_8UC3);
@@ -134,7 +134,7 @@ bool matToHsImage(const cv::Mat& img, int64_t frameId, HsCommData::HsImage*& out
     // BGR 逐像素换成 RGB 顺序；单通道按行整段拷贝
     if (work.type() == CV_8UC3) {
         HsCommData::HsImage fb = HsCommData::HsImage::make(work.cols, work.rows,
-                                                            HsCommData::PixelByte, HsCommData::EncodeRgb, frameId);
+                                                            HsCommData::PixelKind::PixelByte, HsCommData::PixelEncoding::EncodeRgb, frameId);
         for (int y = 0; y < work.rows; ++y) {
             const unsigned char* src = work.ptr<unsigned char>(y);
             unsigned char* dst = fb.scanLine(y);
@@ -148,7 +148,7 @@ bool matToHsImage(const cv::Mat& img, int64_t frameId, HsCommData::HsImage*& out
         return true;
     }
     HsCommData::HsImage fb = HsCommData::HsImage::make(work.cols, work.rows,
-                                                        HsCommData::PixelByte, HsCommData::EncodeMono, frameId);
+                                                        HsCommData::PixelKind::PixelByte, HsCommData::PixelEncoding::EncodeMono, frameId);
     for (int y = 0; y < work.rows; ++y) {
         memcpy(fb.scanLine(y), work.ptr(y), static_cast<size_t>(work.cols));
     }

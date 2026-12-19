@@ -1,6 +1,6 @@
 /**
  * @file CalibPlateTool.cpp
- * @brief CalibPlateTool实现
+ * @brief CalibPlateTool 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -185,7 +185,7 @@ Vision::CamModel modelFrom(const Vision::ParamMap& v)
     m.rms = v.value("rms").toDouble(0);
     m.maxResidual = v.value("maxResidual").toDouble(0);
     m.count = v.value("count").toInt(0);
-    m.source = Vision::CalibOfflineImage;
+    m.source = Vision::CalibSource::CalibOfflineImage;
     return m;
 }
 
@@ -289,8 +289,8 @@ int Vision::CalibPlateTool::shot_learn(const Vision::ToolIn& in, Vision::ToolOut
     fill_alg_in(in, &ain);
     const Vision::CalibParam board = Vision::CalibMgr::instance().param(cameraOf(in));
     Vision::AlgLibKind prefer = in.algLib;
-    if (board.plateKind == Vision::CalibPlateHalconCaltab) {
-        prefer = Vision::AlgLibHal;
+    if (board.plateKind == Vision::CalibPlateKind::CalibPlateHalconCaltab) {
+        prefer = Vision::AlgLibKind::AlgLibHal;
     }
     std::string err;
     const Vision::AlgToolOut aout = runNamed("calib.plate", prefer, ain, &err);

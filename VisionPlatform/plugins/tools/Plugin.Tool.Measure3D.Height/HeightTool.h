@@ -1,3 +1,11 @@
+/**
+ * @file HeightTool.h
+ * @brief 声明高度工具，在壳内计算点到平面的有符号高度，不调用算法库
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_HEIGHTTOOL_H
 #define VISION_HEIGHTTOOL_H
 #include "ToolBase.h"

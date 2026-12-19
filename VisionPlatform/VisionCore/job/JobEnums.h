@@ -1,6 +1,6 @@
 /**
  * @file JobEnums.h
- * @brief JobEnums头文件
+ * @brief JobEnums 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -14,7 +14,7 @@
 namespace Vision {
 
 /** @brief 流程实例（JobCfg）触发方式 */
-enum ExecWay {
+enum class ExecWay {
     ExecActive = 0, ///< 主动执行：工站每拍都跑
     ExecCalled,     ///< 被调用：仅在调用方要求时跑
     ExecStopped,    ///< 停止：工站运行时跳过
@@ -24,7 +24,7 @@ enum ExecWay {
 };
 
 /** @brief JobCfg 或工站失败策略 */
-enum FailPolicy {
+enum class FailPolicy {
     FailContinue = 0,    ///< NG 后继续执行后续工具/流程
     FailStopStation = 1, ///< NG 后停止本工站后续流程（缺省）
     FailStopAll = 2,     ///< NG 后置 haltAll，停止全部工站
@@ -32,7 +32,7 @@ enum FailPolicy {
 };
 
 /** @brief 流程内工具组执行语义 */
-enum GroupKind {
+enum class GroupKind {
     GroupKindUndefined = -1, ///< 未定义
     GroupSequence = 0,       ///< 顺序：子节点依次执行
     GroupIf = 1,             ///< 条件：按来源判定选 THEN/ELSE 支
@@ -43,20 +43,20 @@ enum GroupKind {
 };
 
 /** @brief 条件组 THEN 分支期望 */
-enum CondWant {
+enum class CondWant {
     CondThenOnOk = 0, ///< 来源 OK 时走 THEN
     CondThenOnNg      ///< 来源 NG 时走 THEN
 };
 
 /** @brief 输出结果规则项三态 */
-enum RstTermState {
+enum class RstTermState {
     RstTermIgnore = 0, ///< 不参与本行合成
     RstTermRequireOk,  ///< 要求来源 OK
     RstTermRequireNg   ///< 要求来源 NG（取反）
 };
 
 /** @brief 输出结果规则项来源 */
-enum RstTermKind {
+enum class RstTermKind {
     RstTermTool = 0, ///< 工具实例
     RstTermRule      ///< 上面行的逻辑判断
 };

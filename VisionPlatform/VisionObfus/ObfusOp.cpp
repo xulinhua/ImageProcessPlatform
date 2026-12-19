@@ -10,6 +10,7 @@
 
 namespace Vision {
 
+// 默认构造，操作码、目标寄存器和两个源操作数都置为 0
 ObfusOp::ObfusOp()
     : m_code(0)
     , m_dest(0)
@@ -18,6 +19,7 @@ ObfusOp::ObfusOp()
 {
 }
 
+// 用给定的操作码、目标寄存器和两个源操作数构造一条指令
 ObfusOp::ObfusOp(int code, int dest, int src0, int src1)
     : m_code(code)
     , m_dest(dest)

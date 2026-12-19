@@ -1,6 +1,6 @@
 /**
  * @file Translate.cpp
- * @brief Translate实现
+ * @brief Translate 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -23,7 +23,7 @@ struct LangRow {
     std::string file; ///< 词条文件名；没有则为 -
 };
 
-LangId g_lang = LangZhCN;
+LangId g_lang = LangId::LangZhCN;
 std::string g_langKey = "zh-CN";
 std::vector<LangRow> g_langs;
 std::map<std::string, std::string> g_table;
@@ -273,11 +273,11 @@ static void rebuildTable()
 {
     g_table.clear();
     if (isZhKey(g_langKey)) {
-        g_lang = LangZhCN;
+        g_lang = LangId::LangZhCN;
         return;
     }
-    g_lang = (g_langKey == "en" || g_langKey == "en-US") ? LangEnUS : LangZhCN;
-    if (g_lang == LangEnUS) {
+    g_lang = (g_langKey == "en" || g_langKey == "en-US") ? LangId::LangEnUS : LangId::LangZhCN;
+    if (g_lang == LangId::LangEnUS) {
         for (int i = 0; kEn[i].key != 0; ++i) {
             g_table[kEn[i].key] = kEn[i].en ? kEn[i].en : "";
         }
@@ -390,7 +390,7 @@ static std::string lookup(const char* key)
 // 切到中文或英文并重建词条表
 void Translate::setLanguage(LangId lang)
 {
-    setLanguageKey(lang == LangEnUS ? "en-US" : "zh-CN");
+    setLanguageKey(lang == LangId::LangEnUS ? "en-US" : "zh-CN");
 }
 
 // 按存盘键切换；不认识则回到中文
@@ -446,9 +446,9 @@ LangId Translate::languageAt(int i)
     std::lock_guard<std::recursive_mutex> lock(g_mu);
     loadLanguageList();
     if (i >= 0 && i < static_cast<int>(g_langs.size()) && g_langs[static_cast<size_t>(i)].key == "en-US") {
-        return LangEnUS;
+        return LangId::LangEnUS;
     }
-    return LangZhCN;
+    return LangId::LangZhCN;
 }
 
 // 按下标取存盘键；越界空串
@@ -465,7 +465,7 @@ std::string Translate::languageKeyAt(int i)
 // 枚举对应的存盘键
 std::string Translate::languageKeyOf(LangId lang)
 {
-    return (lang == LangEnUS) ? "en-US" : "zh-CN";
+    return (lang == LangId::LangEnUS) ? "en-US" : "zh-CN";
 }
 
 // 语言本名，不随界面语言变
@@ -473,13 +473,13 @@ std::string Translate::languageNativeName(LangId lang)
 {
     std::lock_guard<std::recursive_mutex> lock(g_mu);
     loadLanguageList();
-    const char* want = (lang == LangEnUS) ? "en-US" : "zh-CN";
+    const char* want = (lang == LangId::LangEnUS) ? "en-US" : "zh-CN";
     for (size_t i = 0; i < g_langs.size(); ++i) {
         if (g_langs[i].key == want) {
             return g_langs[i].native.c_str();
         }
     }
-    return (lang == LangEnUS) ? "English" : "简体中文";
+    return (lang == LangId::LangEnUS) ? "English" : "简体中文";
 }
 
 // 按下标取语言本名；越界空串

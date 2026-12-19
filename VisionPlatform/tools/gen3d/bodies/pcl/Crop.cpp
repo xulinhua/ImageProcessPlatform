@@ -1,3 +1,11 @@
+/**
+ * @file Crop.cpp
+ * @brief Crop 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "PclCrop.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -21,6 +29,7 @@ std::vector<VerNote> PclCrop::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 占位实现：leaf>0 时 VoxelGrid，否则原样输出点云
 int PclCrop::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

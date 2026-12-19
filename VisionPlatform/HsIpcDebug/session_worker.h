@@ -59,8 +59,9 @@ protected:
     void run() override;
 
 private:
-    enum JobKind { JobOpen, JobClose, JobSend };
+    enum class JobKind { JobOpen, JobClose, JobSend };
 
+    /** @brief 界面线程投递给工作线程的一次打开、关闭或发送请求 */
     struct Job {
         JobKind kind;
         int transport;
@@ -71,7 +72,7 @@ private:
         uint32_t imageSlotBytes;
         OwnedMsg msg;
         Job()
-            : kind(JobClose)
+            : kind(JobKind::JobClose)
             , transport(HS_IPC_SHARED_MEMORY)
             , port(0)
             , capacity(32)

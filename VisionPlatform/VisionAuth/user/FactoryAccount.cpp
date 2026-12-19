@@ -1,6 +1,6 @@
 /**
  * @file FactoryAccount.cpp
- * @brief FactoryAccount实现
+ * @brief FactoryAccount 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -51,8 +51,8 @@ UserAccount FactoryAccount::account()
     UserAccount u;
     u.id = "factory";
     u.loginName = kLogin;
-    u.displayName = roleTitle(RoleFactory);
-    u.role = RoleFactory;
+    u.displayName = roleTitle(UserRole::RoleFactory);
+    u.role = UserRole::RoleFactory;
     u.enabled = true;
     return u;
 }

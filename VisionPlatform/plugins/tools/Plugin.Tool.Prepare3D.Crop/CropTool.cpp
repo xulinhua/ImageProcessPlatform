@@ -120,7 +120,7 @@ int Vision::CropTool::shot(const Vision::ToolIn& in, Vision::ToolOut* out)
     if (!out) return HS_ERR_NULL;
     *out = Vision::ToolOut();
     Vision::ToolIn shotIn = in;
-    if (shotIn.algLib != Vision::AlgLibPcl && shotIn.algLib != Vision::AlgLibOpen3d) shotIn.algLib = Vision::AlgLibPcl;
+    if (shotIn.algLib != Vision::AlgLibKind::AlgLibPcl && shotIn.algLib != Vision::AlgLibKind::AlgLibOpen3d) shotIn.algLib = Vision::AlgLibKind::AlgLibPcl;
     attachAlg(shotIn.toolDataDir);
     param_.load(shotIn.param);
     if (param_.loadCode() != HS_OK) {

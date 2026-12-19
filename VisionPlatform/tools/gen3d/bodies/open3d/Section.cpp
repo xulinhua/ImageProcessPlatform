@@ -1,3 +1,11 @@
+/**
+ * @file Section.cpp
+ * @brief Section 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dSection.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dSection::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 占位实现：leaf>0 时 VoxelDownSample，否则原样输出点云
 int Open3dSection::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

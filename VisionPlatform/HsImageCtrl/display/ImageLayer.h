@@ -1,6 +1,6 @@
 /**
  * @file ImageLayer.h
- * @brief ImageLayer头文件
+ * @brief 声明底图图层 ImageLayer，保存当前帧并管理底图图元的显示、显隐、缩放和像素检验
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

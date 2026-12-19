@@ -170,7 +170,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommSerial;
+        channel->type = Vision::CommChannelType::CommSerial;
         channel->params.insert("protocol", "raw");
         m_fields->write(channel);
     }
@@ -210,7 +210,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommTcpClient;
+        channel->type = Vision::CommChannelType::CommTcpClient;
         channel->params.insert("protocol", "raw");
         channel->params.insert("host", m_host->text().trimmed().toUtf8().constData());
         channel->params.insert("port", m_port->value());
@@ -253,7 +253,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommTcpServer;
+        channel->type = Vision::CommChannelType::CommTcpServer;
         channel->params.insert("protocol", "raw");
         channel->params.insert("host", m_host->text().trimmed().toUtf8().constData());
         channel->params.insert("port", m_port->value());
@@ -307,7 +307,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommUdp;
+        channel->type = Vision::CommChannelType::CommUdp;
         channel->params.insert("protocol", "raw");
         channel->params.insert("port", m_port->value());
         channel->params.insert("host", udpHost().toUtf8().constData());
@@ -350,7 +350,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommHttp;
+        channel->type = Vision::CommChannelType::CommHttp;
         channel->params.insert("url", m_url->text().trimmed().toUtf8().constData());
         channel->params.insert("timeoutMs", m_timeout->value());
     }
@@ -381,7 +381,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommWebSocket;
+        channel->type = Vision::CommChannelType::CommWebSocket;
         channel->params.insert("url", m_url->text().trimmed().toUtf8().constData());
         channel->params.insert("timeoutMs", 5000);
     }
@@ -403,7 +403,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommSerial;
+        channel->type = Vision::CommChannelType::CommSerial;
         channel->params.insert("protocol", "modbus");
         channel->params.insert("role", "master");
         m_fields->write(channel);
@@ -438,7 +438,7 @@ public:
     }
     void fill(Vision::CommChannel* channel) const override
     {
-        channel->type = Vision::CommTcpClient;
+        channel->type = Vision::CommChannelType::CommTcpClient;
         channel->params.insert("protocol", "modbus");
         channel->params.insert("role", "master");
         channel->params.insert("host", m_host->text().trimmed().toUtf8().constData());

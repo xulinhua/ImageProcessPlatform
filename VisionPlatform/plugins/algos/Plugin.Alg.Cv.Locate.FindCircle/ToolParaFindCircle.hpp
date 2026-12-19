@@ -1,6 +1,6 @@
 /**
  * @file ToolParaFindCircle.hpp
- * @brief ToolParaFindCircle头文件
+ * @brief OpenCV 插件中找圆的参数类型，保存半径范围、边缘平滑 sigma 和 Canny 阈值
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

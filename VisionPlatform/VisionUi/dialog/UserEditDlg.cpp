@@ -1,6 +1,6 @@
 /**
  * @file UserEditDlg.cpp
- * @brief UserEditDlg实现
+ * @brief UserEditDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -38,9 +38,9 @@ UserEditDlg::UserEditDlg(Session* session, const QString& loginName, QWidget* pa
     m_login = new QLineEdit(this);
     m_display = new QLineEdit(this);
     m_role = new QComboBox(this);
-    m_role->addItem(T("操作员"), RoleOperator);
-    m_role->addItem(T("工程师"), RoleEngineer);
-    m_role->addItem(T("管理员"), RoleAdmin);
+    m_role->addItem(T("操作员"), static_cast<int>(UserRole::RoleOperator));
+    m_role->addItem(T("工程师"), static_cast<int>(UserRole::RoleEngineer));
+    m_role->addItem(T("管理员"), static_cast<int>(UserRole::RoleAdmin));
     m_pwd = new QLineEdit(this);
     m_pwd2 = new QLineEdit(this);
     m_pwd->setEchoMode(QLineEdit::Password);
@@ -138,8 +138,8 @@ void UserEditDlg::onOk()
         QMessageBox::warning(this, T("用户"), T("不能禁用当前登录账户。"));
         return;
     }
-    if (u->role == RoleAdmin && role != RoleAdmin
-        && m_session->users().countRole(RoleAdmin, true) <= 1 && u->enabled) {
+    if (u->role == UserRole::RoleAdmin && role != UserRole::RoleAdmin
+        && m_session->users().countRole(UserRole::RoleAdmin, true) <= 1 && u->enabled) {
         QMessageBox::warning(this, T("用户"), T("不能取消最后一个启用的管理员。"));
         return;
     }

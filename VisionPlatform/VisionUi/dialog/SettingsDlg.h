@@ -1,6 +1,6 @@
 /**
  * @file SettingsDlg.h
- * @brief SettingsDlg头文件
+ * @brief SettingsDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

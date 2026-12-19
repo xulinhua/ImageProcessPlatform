@@ -1,6 +1,6 @@
 /**
  * @file Theme.cpp
- * @brief Theme实现
+ * @brief Theme 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -119,6 +119,7 @@ public:
             return;
         }
         const QPointer<QDialog> p = dlg;
+// 对话框销毁时，从 hwnd 映射表中移除该对话框的登记
         QObject::connect(dlg, &QObject::destroyed, [this, p]() {
             unbindDialog(p);
         });

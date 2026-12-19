@@ -1,6 +1,6 @@
 /**
  * @file ToolParaJudge.hpp
- * @brief ToolParaJudge头文件
+ * @brief 工具中逻辑判定的参数类型，保存是否把上游 OK 做与运算，以及数值条件的条数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

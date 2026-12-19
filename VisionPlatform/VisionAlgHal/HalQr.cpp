@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalQr.cpp
  * @brief 二维码识别（Halcon）
  * @author Hoson
@@ -26,7 +26,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string HalQr::tool_name() const { return kName; }
-AlgLibKind HalQr::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalQr::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 创建未打开二维码模型的新识别工具实例
 AlgToolBase* HalQr::clone() const { return new HalQr(); }
 std::string HalQr::version() const { return kVer; }
 std::vector<VerNote> HalQr::version_notes() const
@@ -47,6 +48,7 @@ HalQr::QrModel::~QrModel()
     }
 }
 
+// 清零宽高与错误码，并准备空的图像、搜索区与符号区
 HalQr::HalQr()
     : img_w_(0)
     , img_h_(0)
@@ -57,6 +59,7 @@ HalQr::HalQr()
     HalconCpp::GenEmptyObj(&symbol_region_);
 }
 
+// 二维码模型由 QrModel 析构时 ClearDataCode2dModel
 HalQr::~HalQr()
 {
 }
@@ -294,6 +297,7 @@ int HalQr::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// QR 码识别流水线：输入处理→算法→公差判定→写回结果与耗时
 int HalQr::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {
@@ -327,10 +331,12 @@ int HalQr::execute(const AlgToolIn& in, AlgToolOut* out)
     }
 }
 
+// 预留从路径加载二维码模型；当前在识别时 CreateDataCode2dModel
 void HalQr::init(const std::string&)
 {
 }
 
+// 预留持久化二维码模型；当前识别结束后由 QrModel 清理
 void HalQr::save(const std::string&)
 {
 }

@@ -1,6 +1,6 @@
 /**
  * @file CommNet.cpp
- * @brief CommNet实现
+ * @brief CommNet 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

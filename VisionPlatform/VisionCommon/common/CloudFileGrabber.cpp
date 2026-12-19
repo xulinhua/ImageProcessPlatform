@@ -299,6 +299,7 @@ bool CloudFileGrabber::readPcd(FILE* fp, HsCommData::Cloud3* cloud, std::string*
     return true;
 }
 
+// 按文件头识别 PLY 或 PCD 并读入点云，空路径则清空输出
 bool CloudFileGrabber::load(const std::string& file, HsCommData::Cloud3* out, std::string* err)
 {
     if (!out) {
@@ -336,6 +337,7 @@ bool CloudFileGrabber::load(const std::string& file, HsCommData::Cloud3* out, st
     return ok;
 }
 
+// 采集
 bool CloudFileGrabber::grab(const std::string& path, const std::string& sourceMode,
                             ParamMap* runtime, HsCommData::Cloud3* out, std::string* err)
 {

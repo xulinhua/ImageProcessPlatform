@@ -146,7 +146,7 @@ Vision::ToolCaps Vision::CaliperTool::cfg_roi() const
     Vision::RoiSlotRule slot;
     slot.slot = kRoi;
     slot.maxCount = 50;
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjLine, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjLine, 0));
     slot.itemKinds.push_back(Vision::RoiItemKind::DrawRoi);
     c.slotRules.push_back(slot);
     return c;

@@ -27,7 +27,7 @@ const Vision::VerNoteRaw kNotes_CvFindCircle[] = {
 };
 }
 
-// 构造
+// 将尺寸/圆心半径/found_/错误码置初值，圆结果在轮廓筛选后写入
 CvFindCircle::CvFindCircle()
 	: img_w_(0)
 	, img_h_(0)
@@ -39,12 +39,12 @@ CvFindCircle::CvFindCircle()
 {
 }
 
-// 析构
+// 析构体为空
 CvFindCircle::~CvFindCircle()
 {
 }
 
-// 克隆
+// 返回新建的空 CvFindCircle 实例
 AlgToolBase* CvFindCircle::clone() const
 {
 	return new CvFindCircle();
@@ -57,7 +57,7 @@ std::string CvFindCircle::tool_name() const
 
 AlgLibKind CvFindCircle::alg_lib() const
 {
-	return AlgLibCv;
+	return AlgLibKind::AlgLibCv;
 }
 
 std::string CvFindCircle::version() const
@@ -216,6 +216,7 @@ int CvFindCircle::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
 	return HS_OK;
 }
 
+// 找圆流水线：输入处理→算法→公差判定→写回结果与耗时
 int CvFindCircle::execute(const AlgToolIn& in, AlgToolOut* out)
 {
 	if (out == nullptr) {

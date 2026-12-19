@@ -77,21 +77,21 @@ HsImage (底图)
   frameId ──────────────┐
                         │ 须一致才画 Stack
 FrameOverlay            │
-  frameId ?─────────────┘
-  items[] ──? Graphic
+  frameId ◀─────────────┘
+  items[] ──▶ Graphic
                 │
                 ├─ role: RoleStack | RoleDrawing
                 ├─ style: Style（描边/填充）
                 ├─ kind ──┬─ KindObject / Keypoints / Skeleton
-                │         │      └─? geom: HsObject
+                │         │      └─▶ geom: HsObject
                 │         │              ├─ CircleP / EllipseP / Rect1P / Rect2P / LineP
                 │         │              ├─ HsContour / HsRegion / HsPoly
                 │         │              └─ HsImage（少见，对象袋里也可装图）
-                │         ├─ KindCross   ──? cross[]
-                │         ├─ KindArrow   ──? arrow[]
-                │         ├─ KindText / TextBadge ──? text[]
-                │         ├─ KindPoint   ──? point[]
-                │         └─ KindMask    ──? mask (MaskP)
+                │         ├─ KindCross   ──▶ cross[]
+                │         ├─ KindArrow   ──▶ arrow[]
+                │         ├─ KindText / TextBadge ──▶ text[]
+                │         ├─ KindPoint   ──▶ point[]
+                │         └─ KindMask    ──▶ mask (MaskP)
                 └─ boundsImage（updateBounds 重算）
 
 HsTuple ── 独立：工具/算法控制参数（整数、浮点、字符串序列），不挂在 Graphic 上

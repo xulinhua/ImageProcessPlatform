@@ -1,16 +1,27 @@
-﻿#ifndef VISION_TOOLPARAFITCIRCLE_H
+/**
+ * @file ToolParaFitCircle.hpp
+ * @brief PCL 插件中圆拟合的参数类型，保存距离阈值 distance，默认 0.5
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#ifndef VISION_TOOLPARAFITCIRCLE_H
 #define VISION_TOOLPARAFITCIRCLE_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief PCL 圆拟合插件中运行参数的键名：距离阈值 distance */
 struct FitCircleKey {
     static constexpr const char* distance = "distance";
 };
+/** @brief PCL 圆拟合插件的参数对象，从 ToolParam 的 run 段读出距离阈值 */
 class ToolParaFitCircle : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaFitCircle"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief PCL 圆拟合的运行参数：距离阈值 distance，默认 0.5 */
     struct Run {
         double distance;
         Run() : distance(0.5) {}

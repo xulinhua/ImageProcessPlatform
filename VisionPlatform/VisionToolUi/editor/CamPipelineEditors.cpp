@@ -1,6 +1,6 @@
 /**
  * @file CamPipelineEditors.cpp
- * @brief CamPipelineEditors实现
+ * @brief 采集/相机相关工具参数页（含 CameraEditor）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -287,6 +287,14 @@ public:
         m_mode = combo(this, "文件夹循环", "folder", "单个图像", "file");
         m_exp = mkParamSpin(this, 1, 10000000);
         m_gain = dspin(this, 0, 48, 1, 0.5);
+        m_triggerMode = new QComboBox(this);
+        m_triggerMode->setObjectName(QLatin1String("toolDebugParamCombo"));
+        m_triggerMode->addItem(T("连续"), QLatin1String("Continuous"));
+        m_triggerMode->addItem(T("软触发"), QLatin1String("Software"));
+        m_triggerMode->addItem(T("硬触发"), QLatin1String("Hardware"));
+        m_triggerSource = new QLineEdit(this);
+        m_triggerSource->setObjectName(QLatin1String("toolDebugParamLine"));
+        m_triggerSource->setPlaceholderText(QString::fromUtf8("Line1"));
         QPushButton* browse = new QPushButton(T("浏览…"), this);
         browse->setFixedHeight(28);
         connect(browse, &QPushButton::clicked, this, &CameraEditor::onBrowse);
@@ -303,13 +311,20 @@ public:
             addParamStackItem(lay, mkParamCell(this, T("来源"), m_mode));
         }
         addParamStackItem(lay, mkParamCell(this, T("路径覆盖"), pathWrap));
-        addParamStackItem(lay, mkParamRow2(this, T("曝光 us"), m_exp, T("增益 dB"), m_gain));
+        addParamStackItem(lay, mkParamRow2(this, T("曝光 us"), m_exp, T("增益"), m_gain));
+        if (!fileMode) {
+            addParamStackItem(lay, mkParamRow2(this, T("触发模式"), m_triggerMode, T("触发源"), m_triggerSource));
+        }
         m_mode->setVisible(fileMode);
+        m_triggerMode->setVisible(!fileMode);
+        m_triggerSource->setVisible(!fileMode);
         connect(m_dev, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
         connect(m_path, SIGNAL(editingFinished()), this, SLOT(onEdited()));
         connect(m_mode, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
         connect(m_exp, SIGNAL(valueChanged(int)), this, SLOT(onEdited()));
         connect(m_gain, SIGNAL(valueChanged(double)), this, SLOT(onEdited()));
+        connect(m_triggerMode, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
+        connect(m_triggerSource, SIGNAL(editingFinished()), this, SLOT(onEdited()));
     }
 
 protected:
@@ -319,11 +334,11 @@ protected:
         if (m_sol) {
             for (int i = 0; i < static_cast<int>(m_sol->inventory.size()); ++i) {
                 const HardwareDevice& d = m_sol->inventory[static_cast<size_t>(i)];
-                if (d.kind != DeviceCamera) {
+                if (d.kind != DeviceKind::DeviceCamera) {
                     continue;
                 }
                 QString label = qs(d.name);
-                if (d.cameraBackend == CameraBackendFile) {
+                if (d.cameraBackend == CameraBackend::CameraBackendFile) {
                     label += T(" [文件源]");
                 }
                 m_dev->addItem(label, qs(d.id));
@@ -337,7 +352,20 @@ protected:
         m_path->setText(qs(m_tool->params.value("path").toString()));
         setCombo(m_mode, qs(m_tool->params.value("sourceMode").toString()));
         m_exp->setValue(m_tool->params.value("exposureUs").toInt(10000));
-        m_gain->setValue(m_tool->params.value("gainDb").toDouble());
+        // 统一键名 gain；兼容旧参数 gainDb
+        if (m_tool->params.contains("gain")) {
+            m_gain->setValue(m_tool->params.value("gain").toDouble());
+        } else {
+            m_gain->setValue(m_tool->params.value("gainDb").toDouble());
+        }
+        setCombo(m_triggerMode, qs(m_tool->params.value("triggerMode").toString()));
+        if (m_triggerMode->currentIndex() < 0) {
+            setCombo(m_triggerMode, QLatin1String("Continuous"));
+        }
+        {
+            const QString src = qs(m_tool->params.value("triggerSource").toString());
+            m_triggerSource->setText(src.isEmpty() ? QLatin1String("Line1") : src);
+        }
     }
     void saveToTool()
     {
@@ -360,7 +388,12 @@ protected:
             m_tool->params.insert("pathChanged", 1);
         }
         m_tool->params.insert("exposureUs", m_exp->value());
-        m_tool->params.insert("gainDb", m_gain->value());
+        m_tool->params.insert("gain", m_gain->value());
+        m_tool->params.raw().erase("gainDb");
+        if (!m_file) {
+            m_tool->params.insert("triggerMode", ss(comboVal(m_triggerMode)));
+            m_tool->params.insert("triggerSource", ss(m_triggerSource->text().trimmed()));
+        }
     }
 
 private:
@@ -385,6 +418,8 @@ private:
     QComboBox* m_mode;
     QSpinBox* m_exp;
     QDoubleSpinBox* m_gain;
+    QComboBox* m_triggerMode;
+    QLineEdit* m_triggerSource;
 };
 
 // 相机设备采集参数页
@@ -401,7 +436,7 @@ ToolEditorBase* createCameraFileEditor(QWidget* parent)
 // ---------- 增强/平滑管线 ----------
 namespace {
 
-enum StepVarRole {
+enum class StepVarRole {
     StepVarOp = 0,
     StepVarMaskW,
     StepVarMaskH,
@@ -424,12 +459,12 @@ EnhanceStep enhanceStepFromVariant(const QVariant& data)
     const QVariantList v = data.toList();
     EnhanceStep st;
     if (v.size() >= 6) {
-        st.op = enhanceOpFromInt(v[StepVarOp].toInt());
-        st.maskW = v[StepVarMaskW].toInt();
-        st.maskH = v[StepVarMaskH].toInt();
-        st.coeff = v[StepVarCoeff].toDouble();
-        st.coeff2 = v[StepVarCoeff2].toDouble();
-        st.scaleMax = v[StepVarFlag].toInt() != 0;
+        st.op = enhanceOpFromInt(v[static_cast<int>(StepVarRole::StepVarOp)].toInt());
+        st.maskW = v[static_cast<int>(StepVarRole::StepVarMaskW)].toInt();
+        st.maskH = v[static_cast<int>(StepVarRole::StepVarMaskH)].toInt();
+        st.coeff = v[static_cast<int>(StepVarRole::StepVarCoeff)].toDouble();
+        st.coeff2 = v[static_cast<int>(StepVarRole::StepVarCoeff2)].toDouble();
+        st.scaleMax = v[static_cast<int>(StepVarRole::StepVarFlag)].toInt() != 0;
     }
     return st;
 }
@@ -448,11 +483,11 @@ SmoothStep smoothStepFromVariant(const QVariant& data)
     const QVariantList v = data.toList();
     SmoothStep st;
     if (v.size() >= 5) {
-        st.op = smoothOpFromInt(v[StepVarOp].toInt());
-        st.maskW = v[StepVarMaskW].toInt();
-        st.maskH = v[StepVarMaskH].toInt();
-        st.sigmaRange = v[StepVarCoeff].toDouble();
-        st.sigmaSpace = v[StepVarCoeff2].toDouble();
+        st.op = smoothOpFromInt(v[static_cast<int>(StepVarRole::StepVarOp)].toInt());
+        st.maskW = v[static_cast<int>(StepVarRole::StepVarMaskW)].toInt();
+        st.maskH = v[static_cast<int>(StepVarRole::StepVarMaskH)].toInt();
+        st.sigmaRange = v[static_cast<int>(StepVarRole::StepVarCoeff)].toDouble();
+        st.sigmaSpace = v[static_cast<int>(StepVarRole::StepVarCoeff2)].toDouble();
     }
     return st;
 }

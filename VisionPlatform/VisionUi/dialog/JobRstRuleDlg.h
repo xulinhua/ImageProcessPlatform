@@ -1,6 +1,6 @@
 /**
  * @file JobRstRuleDlg.h
- * @brief JobRstRuleDlg头文件
+ * @brief JobRstRuleDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

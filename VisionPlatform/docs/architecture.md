@@ -9,12 +9,12 @@
 ```text
 VisionPlatform.sln
 ├── Start ........ VisionApp              exe（加载 plugins → Session → MainWindow）
-├── HMI .......... HsImageLib / VisionWidgets / VisionUi / VisionToolUi
-├── ClassLib ..... VisionCommon / VisionCore / VisionToolBase / VisionAlgorBase /
-│                  VisionPortunication / VisionAuth / VisionLog /
-│                  VisionLanguage / VisionConfigMgr
-├── ImgAlgorithm . plugins/tools / plugins/algos / VisionHalconCommon
-└── CamSDK ....... VisionGrabFile
+├── HMI .......... HsImageCtrl / VisionWidgets / VisionUi / VisionToolUi
+├── ClassLib ..... VisionCommon / VisionCore / VisionToolBase / VisionAlgToolBase /
+│                  VisionPort / VisionAuth / VisionLog /
+│                  VisionLang / VisionCfgMgr
+├── plugins . plugins/tools / plugins/algos / Plugin.VisionHalCom
+└── CamSDK ....... VisionCamVirtual
 ```
 
 | 分组 | 工程 | 职责 |
@@ -23,19 +23,19 @@ VisionPlatform.sln
 | HMI | **VisionUi** | 主窗、设计/运行/复检工作区、配置对话框、工站循环 |
 | HMI | **VisionToolUi** | `ToolDebugHost`、工具编辑器与编辑器注册 |
 | HMI | **VisionWidgets** | 主题等通用控件 |
-| HMI | **HsImageLib** | 本方案内图像控件与协议（不链 `HsImage.sln`） |
+| HMI | **HsImageCtrl** | 本方案内图像控件与协议（不链 `HsImage.sln`） |
 | ClassLib | **VisionCore** | `Solution` / `Station` / `Job` / `Tool`（动态库；工具与算法插件不链接它） |
 | ClassLib | **VisionToolBase** | 工具壳基类、`ToolRegistry`、参数说明 |
-| ClassLib | **VisionAlgorBase** | 算法基类、算法登记、`runAlgorToolBase` |
-| ClassLib | **VisionPortunication** | 串口 / TCP / MODBUS 通道运行时（`CommMgr`） |
+| ClassLib | **VisionAlgToolBase** | 算法基类、算法登记、`runAlgToolBase` |
+| ClassLib | **VisionPort** | 串口 / TCP / MODBUS 通道运行时（`CommMgr`） |
 | ClassLib | **VisionCommon** | 版本、路径、ObjectId、参数、线程池 |
-| ClassLib | **VisionConfigMgr** | `*.vpsol` / users / settings JSON |
+| ClassLib | **VisionCfgMgr** | `*.vpsol` / users / settings JSON |
 | ClassLib | **VisionAuth** | Session、用户、权限、审计 |
-| ClassLib | **VisionLog** / **VisionLanguage** | 日志、国际化 |
-| ImgAlgorithm | **plugins\\tools** | 每个工具一个 DLL（如 `Tool.Locate.FindCircle.dll`）。`toolName` 为小写点分名，外壳与算法必须相同 |
-| ImgAlgorithm | **plugins\\algos** | 每个 Halcon 算法一个 DLL（如 `Algo.Halcon.FindCircle.dll`）。判定、通信、相机、结果合并没有算法 DLL |
-| ImgAlgorithm | **VisionHalconCommon** | Halcon 辅助静态库，链进各算法 DLL，不是插件 |
-| CamSDK | **VisionGrabFile** | 文件采集静态库（`FileGrabber`），由相机工具插件链接 |
+| ClassLib | **VisionLog** / **VisionLang** | 日志、国际化 |
+| plugins | **plugins\\tools** | 每个工具一个 DLL（如 `Plugin.Tool.Locate.FindCircle.dll`）。`toolName` 为小写点分名，外壳与算法必须相同 |
+| plugins | **plugins\\algos** | 每个算法一个 DLL，按算法库区分（如 Halcon 的 `Plugin.Alg.Hal.Locate.FindCircle.dll`、OpenCV 的 `Plugin.Alg.Cv.Locate.FindCircle.dll`）。结果合并也有算法 DLL（如 `Plugin.Alg.Hal.Rst.Merge.dll`） |
+| plugins | **Plugin.VisionHalCom** | Halcon 辅助静态库，链进各算法 DLL，不是插件 |
+| CamSDK | **VisionCamVirtual** | 文件采集静态库（`VirtualCamFileSource`），由相机工具插件链接 |
 
 依赖方向（上层调用下层，禁止反向持有指针）：
 
@@ -51,17 +51,17 @@ flowchart LR
   end
   subgraph Infra["基础库"]
     Common[VisionCommon]
-    Cfg[VisionConfigMgr]
+    Cfg[VisionCfgMgr]
     Auth[VisionAuth]
   end
   subgraph Plugins["插件"]
     Tools[plugins/tools]
     Algos[plugins/algos]
-    Img[HsImageLib]
+    Img[HsImageCtrl]
   end
   subgraph Bases["工具与算法基类"]
     ToolBase[VisionToolBase]
-    AlgorBase[VisionAlgorBase]
+    AlgToolBase[VisionAlgToolBase]
   end
   App --> VUi
   App --> ToolUi
@@ -70,13 +70,13 @@ flowchart LR
   VUi --> Img
   VCore --> Common
   VCore --> ToolBase
-  VCore --> AlgorBase
+  VCore --> AlgToolBase
   VUi --> Cfg
   VUi --> Auth
   App --> Tools
   App --> Algos
   Tools --> ToolBase
-  Algos --> AlgorBase
+  Algos --> AlgToolBase
 ```
 
 ---
@@ -119,7 +119,7 @@ flowchart TB
 | **Solution** | 项目根：设备台账 + 通信台账 + 工站 + `platformVersion` |
 | **Station** | 一个物理/逻辑工位；`tick(sol)` 按 `jobSchedule` 串行或并行执行 Job |
 | **Job** | 一次触发要跑完的流程；解析连线、按执行树调度工具、评定结果规则 |
-| **Tool** | 最小执行单元，对外入口调用 `ToolBase::execute`（可选 `AlgorToolBase`） |
+| **Tool** | 最小执行单元，对外入口调用 `ToolBase::execute`（可选 `AlgToolBase`） |
 | **Device** | 台账登记，种类为相机 / 控制卡 / PLC；相机含 `CameraBackend`（文件源 / SDK）；工站用 `DeviceRef` 绑定 |
 | **CommChannel** | 方案级通信通道；工站 `commChannelId` 引用；`CommMgr` 负责本机枚举与通断读写 |
 
@@ -157,8 +157,8 @@ flowchart TB
 运行日志走独立通知通道（不构成反向依赖）：
 
 ```text
-Job / Station ──发出──? RunLogHub ──分发──? MainWindow（Queued → UI）
-                                   └──? VisionLogRunSink（写入日志文件）
+Job / Station ──发出──▶ RunLogHub ──分发──▶ MainWindow（Queued → UI）
+                                   └──▶ VisionLogRunSink（写入日志文件）
 ```
 
 线程概要：
@@ -252,7 +252,7 @@ flowchart LR
 ```text
 loadVisionPlugins（plugins\tools\*.dll 与 plugins\algos\*.dll，VisionPlugin_apiVersion = 1）
         ↓
-   ToolRegistry / AlgorRegistry（同一 toolName；优先 halcon，不登记 builtin / dummy）
+   ToolRegistry / AlgToolBaseRegistry（同一 toolName；优先 halcon，不登记 builtin / dummy）
         ↓
    registerToolEditors（通用参数页，不按工具名登记专用页）
         ↓

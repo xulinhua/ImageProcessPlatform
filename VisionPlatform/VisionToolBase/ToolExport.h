@@ -1,6 +1,6 @@
 /**
  * @file ToolExport.h
- * @brief ToolExport头文件
+ * @brief ToolExport 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

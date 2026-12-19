@@ -1,3 +1,11 @@
+/**
+ * @file PoseRefine.cpp
+ * @brief PoseRefine 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dPoseRefine.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dPoseRefine::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 位姿精修入口：当前实现为可选体素下采样后输出点云
 int Open3dPoseRefine::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

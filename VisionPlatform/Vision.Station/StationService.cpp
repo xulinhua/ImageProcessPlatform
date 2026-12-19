@@ -23,6 +23,7 @@
 
 namespace Vision {
 
+// 方案指针置空，停止标志置为 false，授权检查计数置为 0
 StationService::StationService()
     : m_sol(0)
     , m_stop(false)
@@ -30,6 +31,7 @@ StationService::StationService()
 {
 }
 
+// 停止运行主机，释放方案对象并将指针置空
 StationService::~StationService()
 {
     m_host.stop();
@@ -68,41 +70,42 @@ bool StationService::licenseAllowsRun()
 {
     License license;
     const LicenseReason reason = license.poll();
-    if (reason == LicenseOk) {
+    if (reason == LicenseReason::LicenseOk) {
         return true;
     }
     if (m_host.running()) {
         m_host.stop();
     }
-    SharedFrames::instance().setFault(IpcFaultRejected, license.reasonText(reason));
+    SharedFrames::instance().setFault(IpcFault::IpcFaultRejected, license.reasonText(reason));
     return false;
 }
 
 void StationService::handle(IpcCommand cmd)
 {
-    if (cmd == IpcCmdStartOwned) {
+    if (cmd == IpcCommand::IpcCmdStartOwned) {
         if (!licenseAllowsRun()) {
             return;
         }
         m_host.startOwned();
-    } else if (cmd == IpcCmdStopOwned) {
+    } else if (cmd == IpcCommand::IpcCmdStopOwned) {
         m_host.stop();
-    } else if (cmd == IpcCmdReload) {
+    } else if (cmd == IpcCommand::IpcCmdReload) {
         if (m_host.running()) {
-            SharedFrames::instance().setFault(IpcFaultRejected, "工站正在运行，无法重新加载方案");
+            SharedFrames::instance().setFault(IpcFault::IpcFaultRejected, "工站正在运行，无法重新加载方案");
             return;
         }
         std::string err;
         delete m_sol;
         m_sol = 0;
         if (!loadContext(&err)) {
-            SharedFrames::instance().setFault(IpcFaultRejected, err);
+            SharedFrames::instance().setFault(IpcFault::IpcFaultRejected, err);
             return;
         }
         m_host.bind(m_sol, &m_node, &m_deploy, &ThreadPool::shared());
     }
 }
 
+// 加载插件与工站上下文，映射共享帧后循环处理命令直到停止
 int StationService::run()
 {
     {
@@ -136,7 +139,7 @@ int StationService::run()
             licenseAllowsRun();
         }
         const IpcCommand cmd = frames.waitCommand(1000, 0, 0);
-        if (cmd != IpcCmdNone) {
+        if (cmd != IpcCommand::IpcCmdNone) {
             handle(cmd);
         }
     }

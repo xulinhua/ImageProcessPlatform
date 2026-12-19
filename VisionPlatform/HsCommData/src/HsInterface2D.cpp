@@ -1,6 +1,6 @@
 /**
  * @file HsInterface2D.cpp
- * @brief HsInterface2D实现
+ * @brief HsInterface2D 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -29,10 +29,10 @@ double toAngle(double external)
 {
     const HsSystem& system = HsSystem::instance();
     double a = external;
-    if (system.angleUnit == HsSystem::UnitDegree) {
+    if (system.angleUnit == HsSystem::AngleUnit::UnitDegree) {
         a = toRadian(a);
     }
-    if (system.angleDir == HsSystem::DirCcw) {
+    if (system.angleDir == HsSystem::AngleDir::DirCcw) {
         a = -a;
     }
     return a;
@@ -43,10 +43,10 @@ double fromAngle(double internalRad)
 {
     const HsSystem& system = HsSystem::instance();
     double a = internalRad;
-    if (system.angleDir == HsSystem::DirCcw) {
+    if (system.angleDir == HsSystem::AngleDir::DirCcw) {
         a = -a;
     }
-    if (system.angleUnit == HsSystem::UnitDegree) {
+    if (system.angleUnit == HsSystem::AngleUnit::UnitDegree) {
         a = toDegree(a);
     }
     return a;
@@ -56,7 +56,7 @@ double fromAngle(double internalRad)
 // 外部长度到毫米
 double toLength(double external)
 {
-    if (HsSystem::instance().lengthUnit == HsSystem::UnitM) {
+    if (HsSystem::instance().lengthUnit == HsSystem::LengthUnit::UnitM) {
         return external * 1000.0;
     }
     return external;
@@ -65,7 +65,7 @@ double toLength(double external)
 // 毫米到外部长度
 double fromLength(double mm)
 {
-    if (HsSystem::instance().lengthUnit == HsSystem::UnitM) {
+    if (HsSystem::instance().lengthUnit == HsSystem::LengthUnit::UnitM) {
         return mm * 0.001;
     }
     return mm;

@@ -1,6 +1,6 @@
 /**
  * @file ToolParaEnhance.hpp
- * @brief ToolParaEnhance头文件
+ * @brief Halcon 算法库中图像增强的参数类型，保存步骤数和第一步的算子、掩膜宽高、两个系数以及满量程拉伸标志
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

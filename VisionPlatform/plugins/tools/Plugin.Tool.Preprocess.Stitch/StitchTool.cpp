@@ -37,7 +37,7 @@ std::vector<Vision::ParamField> Vision::StitchTool::param_fields()
     return list;
 }
 
-// 骨架
+// 默认构造，构造体为空，没有需要初始化的成员
 Vision::StitchTool::StitchTool()
 {
 }

@@ -1,6 +1,6 @@
 /**
  * @file Graphic.h
- * @brief Graphic头文件
+ * @brief 声明绘制项 Graphic 及其绘制种类 GraphicKind 和用途 GraphicRole，保存几何、十字、箭头、文字、点或掩码等叠加和 ROI 数据
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -25,7 +25,7 @@
 namespace HsCommData {
 
 /** @brief 绘制种类。几何只占 KindObject，具体圆或轮廓看 geom */
-enum GraphicKind {
+enum class GraphicKind {
     KindUndefined = -1, ///< 未定义
     KindObject = 0, ///< 几何在 geom 里，种类可以不同
     KindPoint,      ///< 点
@@ -40,7 +40,7 @@ enum GraphicKind {
 };
 
 /** @brief Stack 是结果叠加，只读；Drawing 是可拖的 ROI */
-enum GraphicRole {
+enum class GraphicRole {
     RoleStack = 0, ///< 结果叠加
     RoleDrawing    ///< 交互 ROI
 };

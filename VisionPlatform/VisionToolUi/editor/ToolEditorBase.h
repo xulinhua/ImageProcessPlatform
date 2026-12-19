@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorBase.h
- * @brief ToolEditorBase头文件
+ * @brief ToolEditorBase 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file CalibRotateTool.cpp
- * @brief CalibRotateTool实现
+ * @brief CalibRotateTool 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -183,7 +183,7 @@ Vision::CamModel modelFrom(const Vision::ParamMap& v)
     m.rms = v.value("rms").toDouble(0);
     m.maxResidual = v.value("maxResidual").toDouble(0);
     m.count = v.value("count").toInt(0);
-    m.source = Vision::CalibOfflineImage;
+    m.source = Vision::CalibSource::CalibOfflineImage;
     return m;
 }
 
@@ -268,7 +268,7 @@ Vision::ToolOut Vision::CalibRotateTool::execute(const Vision::ToolIn& in)
         out.message = err;
         return out;
     }
-    center.source = Vision::CalibOfflineTable;
+    center.source = Vision::CalibSource::CalibOfflineTable;
     if (!Vision::CalibMgr::instance().commitRotate(cameraOf(in), center, &err)
         || !Vision::CalibMgr::instance().save(&err)) {
         out.ok = false;

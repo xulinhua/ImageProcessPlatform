@@ -1,6 +1,6 @@
 /**
  * @file CompositeDef.h
- * @brief CompositeDef头文件
+ * @brief CompositeDef 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -17,7 +17,7 @@
 namespace Vision {
 
 /** @brief 创建时选定。项目的跟方案走，独立的本机共用 */
-enum CompositeScope {
+enum class CompositeScope {
     CompositeSolution = 0, ///< 项目组合工具
     CompositeLibrary = 1   ///< 独立组合工具
 };
@@ -62,7 +62,7 @@ struct VISIONCORE_API CompositeDef {
     std::vector<CompositeRoiPub> rois;        ///< 公开的 ROI 分区
     std::vector<CompositeParaPub> paras;      ///< 公开的参数键
     /** @brief 默认独立组合、版本 1.0.0.0 */
-    CompositeDef() : scope(CompositeLibrary), version("1.0.0.0") {}
+    CompositeDef() : scope(CompositeScope::CompositeLibrary), version("1.0.0.0") {}
     /** @brief 抄入已公开字段，生成流程节点 */
     ToolCfg makeNode() const;
 };

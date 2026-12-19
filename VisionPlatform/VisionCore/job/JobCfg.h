@@ -1,6 +1,6 @@
 /**
  * @file JobCfg.h
- * @brief JobCfg头文件
+ * @brief JobCfg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -24,7 +24,7 @@ struct RstRuleTerm {
     ObjectId sourceId;  ///< 工具 id 或规则 id
     int state;          ///< RstTermState
     /** @brief 默认来源为工具、状态忽略 */
-    RstRuleTerm() : kind(RstTermTool), state(RstTermIgnore) {}
+    RstRuleTerm() : kind(static_cast<int>(RstTermKind::RstTermTool)), state(static_cast<int>(RstTermState::RstTermIgnore)) {}
 };
 
 /** @class RstRule @brief 一行逻辑判断：多来源 AND 合成 */
@@ -59,8 +59,8 @@ struct VISIONCORE_API ToolGroup {
     bool canvasPlaced;                ///< 是否已由用户拖到自定义位置
     /** @brief 未定义语义，循环 1 次，并行上限默认，未摆放 */
     ToolGroup()
-        : kind(GroupKindUndefined)
-        , condWant(CondThenOnOk)
+        : kind(GroupKind::GroupKindUndefined)
+        , condWant(static_cast<int>(CondWant::CondThenOnOk))
         , loopCount(1)
         , parallelLimit(0)
         , canvasX(0)
@@ -147,9 +147,9 @@ struct VISIONCORE_API JobCfg {
     int singleToolScope;                 ///< 0 上游加自己 / 1 只跑自己
     /** @brief 主动执行、超时 500ms、失败停工站，其余为界面缺省 */
     JobCfg()
-        : execMode(ExecActive)
+        : execMode(ExecWay::ExecActive)
         , timeoutMs(500)
-        , failPolicy(FailStopStation)
+        , failPolicy(FailPolicy::FailStopStation)
         , order(1)
         , enabled(true)
         , runOnUnloadOnce(false)

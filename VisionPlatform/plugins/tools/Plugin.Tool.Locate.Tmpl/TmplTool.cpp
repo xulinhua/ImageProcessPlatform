@@ -40,18 +40,18 @@ Vision::ParamMap defaultsFrom(const std::vector<Vision::ParamField>& fields)
 void fillSlot(Vision::RoiSlotRule* slot)
 {
     slot->maxCount = 1;
-    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjRect1, 0));
-    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjRect2, 0));
-    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjCircle, 0));
-    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjEllipse, 0));
-    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjPoly, 0));
-    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjRegion, 0));
+    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjRect1, 0));
+    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjRect2, 0));
+    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjCircle, 0));
+    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjEllipse, 0));
+    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjPoly, 0));
+    slot->shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjRegion, 0));
     slot->itemKinds.push_back(Vision::RoiItemKind::DrawRoi);
     slot->itemKinds.push_back(Vision::RoiItemKind::DrawRegion);
 }
 }
 
-// 骨架
+// 默认构造，构造体为空，示教原图和数据目录由成员默认初始化
 Vision::TmplTool::TmplTool()
 {
 }
@@ -333,7 +333,7 @@ int Vision::TmplTool::save()
 {
     if (image_org_ok_ && !data_dir_.empty()) {
         ensureDirectoryTree(data_dir_);
-        if (!image_org_.save(data_dir_ + "\\image_org", HsCommData::ImageFormatPng)) {
+        if (!image_org_.save(data_dir_ + "\\image_org", HsCommData::ImageFileFormat::ImageFormatPng)) {
             return HS_ERR_FILE_IO;
         }
     }
@@ -391,7 +391,7 @@ void Vision::TmplTool::disp_extra(const Vision::ToolIn&, Vision::ToolOut* out) c
     for (size_t i = 0; i < out->io.poses.size(); ++i) {
         const HsCommData::Pose2& pose = out->io.poses[i].pose;
         HsCommData::Graphic cross;
-        cross.kind = HsCommData::KindCross;
+        cross.kind = HsCommData::GraphicKind::KindCross;
         HsCommData::HsCross one;
         one.center = HsCommData::Point2d(pose.tx, pose.ty);
         one.size = 12.0;

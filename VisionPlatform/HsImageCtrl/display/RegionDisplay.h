@@ -1,6 +1,6 @@
 /**
  * @file RegionDisplay.h
- * @brief RegionDisplay头文件
+ * @brief 声明区域显示缓存 RegionDisplay，保存 HsRegion 行程及其填充路径、边缘路径和按缩放生成的掩膜贴图
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

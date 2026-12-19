@@ -1,6 +1,6 @@
 /**
  * @file ToolParaEnhance.hpp
- * @brief ToolParaEnhance头文件
+ * @brief OpenCV 插件中图像增强的参数类型，保存增强步骤数以及第 0 步的算子、掩膜尺寸和系数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

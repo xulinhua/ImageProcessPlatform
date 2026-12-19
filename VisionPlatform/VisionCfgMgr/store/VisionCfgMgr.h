@@ -1,6 +1,6 @@
 /**
  * @file VisionCfgMgr.h
- * @brief VisionCfgMgr头文件
+ * @brief 声明方案与本机设置的读写入口，并提供配方指纹和方案数据目录创建
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -17,7 +17,7 @@
 namespace Vision {
 
 /** @brief 读本机设置文件的结果（loadSettings 返回） */
-enum FileLoadStatus {
+enum class FileLoadStatus {
     FileLoadOk = 0,      ///< 读到有效内容
     FileLoadMissing,     ///< 文件不存在
     FileLoadCorrupt      ///< 存在但无法解析

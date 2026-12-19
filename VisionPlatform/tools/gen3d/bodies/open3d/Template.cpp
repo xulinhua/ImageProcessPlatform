@@ -1,3 +1,11 @@
+/**
+ * @file Template.cpp
+ * @brief Template 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dTemplate.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dTemplate::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 占位实现：leaf>0 时 VoxelDownSample，否则原样输出点云
 int Open3dTemplate::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

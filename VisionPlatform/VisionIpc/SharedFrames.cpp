@@ -89,6 +89,7 @@ SharedFrames& SharedFrames::instance()
     return frames;
 }
 
+// 映射视图、头部指针和传输对象指针置空，画面槽字节数置为 0，共享内存尚未映射
 SharedFrames::SharedFrames()
     : m_view(0)
     , m_head(0)
@@ -97,6 +98,7 @@ SharedFrames::SharedFrames()
 {
 }
 
+// 释放传输对象，随之解除共享内存映射并关闭命令和新帧事件，再将映射视图和头部指针置空
 SharedFrames::~SharedFrames()
 {
     if (m_transport) {
@@ -233,7 +235,7 @@ void SharedFrames::writeCommand(IpcCommand cmd, uint32_t arg)
     m_head->pod.command = static_cast<uint32_t>(cmd);
     m_head->pod.commandArg = arg;
     m_head->pod.commandSeq += 1;
-    if (cmd == IpcCmdSetSubscribe) {
+    if (cmd == IpcCommand::IpcCmdSetSubscribe) {
         m_head->pod.subscribe = arg ? 1u : 0u;
     }
     m_transport->command.signal();
@@ -242,7 +244,7 @@ void SharedFrames::writeCommand(IpcCommand cmd, uint32_t arg)
 IpcCommand SharedFrames::waitCommand(int timeoutMs, uint32_t* arg, uint32_t* seq)
 {
     if (!m_transport || m_transport->command.wait(timeoutMs) != HS_IPC_OK || !m_head) {
-        return IpcCmdNone;
+        return IpcCommand::IpcCmdNone;
     }
     if (arg) {
         *arg = m_head->pod.commandArg;
@@ -255,7 +257,7 @@ IpcCommand SharedFrames::waitCommand(int timeoutMs, uint32_t* arg, uint32_t* seq
 
 void SharedFrames::setSubscribe(bool on)
 {
-    writeCommand(IpcCmdSetSubscribe, on ? 1u : 0u);
+    writeCommand(IpcCommand::IpcCmdSetSubscribe, on ? 1u : 0u);
 }
 
 bool SharedFrames::subscribe() const
@@ -307,7 +309,7 @@ void SharedFrames::setFault(IpcFault fault, const std::string& reason)
 IpcFault SharedFrames::fault() const
 {
     if (!m_head) {
-        return IpcFaultDown;
+        return IpcFault::IpcFaultDown;
     }
     return static_cast<IpcFault>(m_head->pod.fault);
 }
@@ -330,7 +332,7 @@ void SharedFrames::setRole(NodeRole role)
 NodeRole SharedFrames::role() const
 {
     if (!m_head) {
-        return NodeRoleStandalone;
+        return NodeRole::NodeRoleStandalone;
     }
     return static_cast<NodeRole>(m_head->pod.role);
 }

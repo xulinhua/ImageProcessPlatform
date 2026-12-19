@@ -1,6 +1,6 @@
 /**
  * @file Pbkdf2.h
- * @brief Pbkdf2头文件
+ * @brief 声明 PBKDF2 与 HMAC-SHA256，用于由盐和口令派生密钥
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -16,11 +16,11 @@
 
 namespace Vision {
 
-enum {
-    HashKindSha256 = 0,      ///< 口令哈希：SHA-256
-    HashKindPbkdf2 = 1,      ///< 口令哈希：PBKDF2
-    Pbkdf2Iterations = 10000 ///< 默认迭代次数
+enum class PasswordHashKind {
+    HashKindSha256 = 0,
+    HashKindPbkdf2 = 1
 };
+constexpr int Pbkdf2Iterations = 10000;
 
 /** @brief HMAC-SHA256，输出 32 字节 */
 VISION_AUTH_API void hmacSha256(const unsigned char* key, size_t keyLen,

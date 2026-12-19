@@ -1,4 +1,12 @@
-﻿#include "Open3dPoseRefine.h"
+/**
+ * @file Open3dPoseRefine.cpp
+ * @brief Open3dPoseRefine 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#include "Open3dPoseRefine.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
 #include <HsCommData/HsTuple.h>
@@ -14,7 +22,9 @@ namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "locate3d.pose_refine pipeline" } };
 }
 std::vector<VerNote> Open3dPoseRefine::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 置错误码为 0，精修用源/目标云稍后由输入提供
 Open3dPoseRefine::Open3dPoseRefine() : shot_err_(0) {}
+// 无额外资源释放
 Open3dPoseRefine::~Open3dPoseRefine() {}
 int Open3dPoseRefine::tool_reset() { tol_.reset(); result_=AlgToolOut(); shot_err_=0; shot_msg_.clear(); cloud_=HsCommData::Cloud3(); cloud2_=HsCommData::Cloud3(); return HS_OK; }
 int Open3dPoseRefine::proc_input(const AlgToolIn& in) {
@@ -54,8 +64,8 @@ int Open3dPoseRefine::judge_tol(const AlgToolIn& in) {
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     if (result_.values.contains("fitness")) {
         const double fitness = result_.values.value("fitness").toDouble(0.0);
@@ -73,6 +83,7 @@ int Open3dPoseRefine::alg_rst_proc(const AlgToolIn&, AlgToolOut* out) {
     else { result_.runOk=true; if(!result_.ok && result_.errCode==HS_OK) result_.ok = tol_.ok; if(result_.ok) result_.ok = tol_.ok; tol_.apply(&result_); }
     *out = result_; return shot_err_;
 }
+// 位姿精修：双点云点对点 ICP，写出变换与 fitness 后做公差判定
 int Open3dPoseRefine::execute(const AlgToolIn& in, AlgToolOut* out) {
     if (!out) return HS_ERR_NULL;
     run_timer_.start(); tool_reset(); run_timer_.mark("tool_reset");

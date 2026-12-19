@@ -1,3 +1,11 @@
+/**
+ * @file FitLine.cpp
+ * @brief FitLine 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dFitLine.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dFitLine::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 拟合直线入口：当前实现为可选体素下采样后输出点云
 int Open3dFitLine::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

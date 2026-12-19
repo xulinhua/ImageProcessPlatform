@@ -1,6 +1,6 @@
 /**
  * @file StationMgrDlg.cpp
- * @brief StationMgrDlg实现
+ * @brief StationMgrDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -92,7 +92,7 @@ StationMgrDlg::StationMgrDlg(Session* session, Solution* solution, QWidget* pare
     QPushButton* delBtn = new QPushButton(T("删除"), this);
     connect(addBtn, SIGNAL(clicked()), this, SLOT(onAdd()));
     connect(delBtn, SIGNAL(clicked()), this, SLOT(onRemove()));
-    const bool canEdit = m_session->has(PermEditSolution);
+    const bool canEdit = m_session->has(Perm::PermEditSolution);
     addBtn->setEnabled(canEdit);
     delBtn->setEnabled(canEdit);
 
@@ -281,15 +281,15 @@ void StationMgrDlg::fillDetail()
         if (!d) {
             continue;
         }
-        if (d->kind == DeviceCamera) {
+        if (d->kind == DeviceKind::DeviceCamera) {
             ++cam;
-        } else if (d->kind == DeviceFolder) {
+        } else if (d->kind == DeviceKind::DeviceFolder) {
             ++folderN;
-        } else if (d->kind == DeviceImage) {
+        } else if (d->kind == DeviceKind::DeviceImage) {
             ++imageN;
-        } else if (d->kind == DeviceControlCard) {
+        } else if (d->kind == DeviceKind::DeviceControlCard) {
             ++card;
-        } else if (d->kind == DevicePlc) {
+        } else if (d->kind == DeviceKind::DevicePlc) {
             ++plc;
         }
     }
@@ -336,7 +336,7 @@ void StationMgrDlg::fillDetail()
 // 按方案通信台账重建通道按钮
 void StationMgrDlg::rebuildCommChoices()
 {
-    const bool canEdit = m_session->has(PermEditSolution);
+    const bool canEdit = m_session->has(Perm::PermEditSolution);
     const QString keep = currentCommId();
     // 立即删除；deleteLater 会与新按钮短暂叠在旧几何位置（见绑定设备芯片同款问题）
     QWidget* host = m_commLay->parentWidget();
@@ -405,7 +405,7 @@ void StationMgrDlg::selectComm(const QString& id)
 void StationMgrDlg::applyComm()
 {
     StationCfg* st = m_sol->findStationConfig(oid(currentId()));
-    if (!st || !m_session->has(PermEditSolution)) {
+    if (!st || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const std::string commId = ss(currentCommId());

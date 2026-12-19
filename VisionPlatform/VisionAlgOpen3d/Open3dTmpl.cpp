@@ -30,7 +30,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string Open3dTmpl::tool_name() const { return kName; }
-AlgLibKind Open3dTmpl::alg_lib() const { return AlgLibOpen3d; }
+AlgLibKind Open3dTmpl::alg_lib() const { return AlgLibKind::AlgLibOpen3d; }
+// 返回新建的空 Open3dTmpl 实例（未拷贝示教模型）
 AlgToolBase* Open3dTmpl::clone() const { return new Open3dTmpl(); }
 std::string Open3dTmpl::version() const { return kVer; }
 std::vector<VerNote> Open3dTmpl::version_notes() const
@@ -49,6 +50,7 @@ Open3dTmpl::Open3dTmpl()
 {
 }
 
+// 析构体为空
 Open3dTmpl::~Open3dTmpl() {}
 
 int Open3dTmpl::tool_reset()
@@ -368,6 +370,7 @@ int Open3dTmpl::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 模板定位管线：ensure_model 后 RegistrationICP 点对点配准场景与模型
 int Open3dTmpl::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {
@@ -438,6 +441,7 @@ int Open3dTmpl::action(const std::string& id, const AlgToolIn& in, AlgToolOut* o
     return AlgToolBase::action(id, in, out);
 }
 
+// 清空模型状态并尝试从 open3d/model.pcd 或根目录 model.pcd 加载
 void Open3dTmpl::init(const std::string& toolDataDir)
 {
     model_ = HsCommData::Cloud3();
@@ -458,6 +462,7 @@ void Open3dTmpl::init(const std::string& toolDataDir)
     }
 }
 
+// 将临时模型固化并写入 open3d/model.pcd，可选落盘 model_teach.pcd
 void Open3dTmpl::save(const std::string& toolDataDir)
 {
     if (toolDataDir.empty()) {
@@ -479,6 +484,7 @@ void Open3dTmpl::save(const std::string& toolDataDir)
     }
 }
 
+// 清空内存模型并删除 open3d 下 model.pcd / model_teach.pcd
 void Open3dTmpl::clear(const std::string& toolDataDir)
 {
     model_ = HsCommData::Cloud3();

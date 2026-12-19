@@ -1,6 +1,6 @@
 /**
  * @file HsObjectIo.cpp
- * @brief HsObjectIo实现
+ * @brief HsObjectIo 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -280,25 +280,25 @@ void writeOne(FILE* f, const HsObject& object, int index, const char* proc)
     putI32O(f, static_cast<int32_t>(kind), proc);
     // 图像、区域、轮廓、多边形有专用写法；解析几何直接写各字段
     switch (kind) {
-    case ObjImage:
+    case ObjectKind::ObjImage:
         writeImage(f, *object.imageAt(index), proc);
         break;
-    case ObjRegion:
+    case ObjectKind::ObjRegion:
         writeRegion(f, *object.regionAt(index), proc);
         break;
-    case ObjContour:
+    case ObjectKind::ObjContour:
         writeContour(f, *object.contourAt(index), proc);
         break;
-    case ObjPoly:
+    case ObjectKind::ObjPoly:
         writePoly(f, *object.polyAt(index), proc);
         break;
-    case ObjCircle: {
+    case ObjectKind::ObjCircle: {
         const CircleP* c = object.circleAt(index);
         writePoint2(f, c->c, proc);
         putF64O(f, c->r, proc);
         break;
     }
-    case ObjEllipse: {
+    case ObjectKind::ObjEllipse: {
         const EllipseP* e = object.ellipseAt(index);
         writePoint2(f, e->c, proc);
         putF64O(f, e->ra, proc);
@@ -306,12 +306,12 @@ void writeOne(FILE* f, const HsObject& object, int index, const char* proc)
         putF64O(f, e->phi, proc);
         break;
     }
-    case ObjRect1: {
+    case ObjectKind::ObjRect1: {
         const Rect1P* r = object.rect1At(index);
         writeBox2(f, r->r, proc);
         break;
     }
-    case ObjRect2: {
+    case ObjectKind::ObjRect2: {
         const Rect2P* r = object.rect2At(index);
         writePoint2(f, r->c, proc);
         putF64O(f, r->l1, proc);
@@ -319,7 +319,7 @@ void writeOne(FILE* f, const HsObject& object, int index, const char* proc)
         putF64O(f, r->phi, proc);
         break;
     }
-    case ObjLine: {
+    case ObjectKind::ObjLine: {
         const LineP* line = object.lineAt(index);
         writePoint2(f, line->a, proc);
         writePoint2(f, line->b, proc);
@@ -337,26 +337,26 @@ void readOne(FILE* f, HsObject* object, const char* proc)
     const ObjectKind kind = static_cast<ObjectKind>(getI32O(f, proc));
     // 按种类码读回字段并包成单格对象
     switch (kind) {
-    case ObjImage:
+    case ObjectKind::ObjImage:
         object->append(HsObject::fromImage(readImage(f, proc)));
         break;
-    case ObjRegion:
+    case ObjectKind::ObjRegion:
         object->append(HsObject::fromRegion(readRegion(f, proc)));
         break;
-    case ObjContour:
+    case ObjectKind::ObjContour:
         object->append(HsObject::fromContour(readContour(f, proc)));
         break;
-    case ObjPoly:
+    case ObjectKind::ObjPoly:
         object->append(HsObject::fromPoly(readPoly(f, proc)));
         break;
-    case ObjCircle: {
+    case ObjectKind::ObjCircle: {
         CircleP c;
         c.c = readPoint2(f, proc);
         c.r = getF64O(f, proc);
         object->append(HsObject::fromCircle(c));
         break;
     }
-    case ObjEllipse: {
+    case ObjectKind::ObjEllipse: {
         EllipseP e;
         e.c = readPoint2(f, proc);
         e.ra = getF64O(f, proc);
@@ -365,13 +365,13 @@ void readOne(FILE* f, HsObject* object, const char* proc)
         object->append(HsObject::fromEllipse(e));
         break;
     }
-    case ObjRect1: {
+    case ObjectKind::ObjRect1: {
         Rect1P r;
         r.r = readBox2(f, proc);
         object->append(HsObject::fromRect1(r));
         break;
     }
-    case ObjRect2: {
+    case ObjectKind::ObjRect2: {
         Rect2P r;
         r.c = readPoint2(f, proc);
         r.l1 = getF64O(f, proc);
@@ -380,7 +380,7 @@ void readOne(FILE* f, HsObject* object, const char* proc)
         object->append(HsObject::fromRect2(r));
         break;
     }
-    case ObjLine: {
+    case ObjectKind::ObjLine: {
         LineP line;
         line.a = readPoint2(f, proc);
         line.b = readPoint2(f, proc);

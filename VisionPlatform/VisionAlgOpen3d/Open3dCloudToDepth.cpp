@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Open3dCloudToDepth.cpp
  * @brief 点云投影成深度图（Open3D）
  * @author Hoson
@@ -20,7 +20,9 @@ const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "点云按内参投影成深度图
 }
 
 std::vector<VerNote> Open3dCloudToDepth::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 shot_err_ 置 0，深度图在投影后写入
 Open3dCloudToDepth::Open3dCloudToDepth() : shot_err_(0) {}
+// 析构体为空
 Open3dCloudToDepth::~Open3dCloudToDepth() {}
 
 int Open3dCloudToDepth::tool_reset()
@@ -79,8 +81,8 @@ int Open3dCloudToDepth::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -94,6 +96,7 @@ int Open3dCloudToDepth::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     *out = result_; return shot_err_;
 }
 
+// 点云投影深度：按 fx/fy/cx/cy 与宽高 cloud_to_depth，统计有效像素
 int Open3dCloudToDepth::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) return HS_ERR_NULL;

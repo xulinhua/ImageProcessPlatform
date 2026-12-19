@@ -34,6 +34,7 @@ uint32_t getU32(const unsigned char* p)
 
 }
 
+// 构造体为空，分帧缓冲在首次 takeFrame 时按 peer 建表
 CommFrame::CommFrame()
 {
 }

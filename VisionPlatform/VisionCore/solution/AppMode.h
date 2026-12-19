@@ -1,6 +1,6 @@
 /**
  * @file AppMode.h
- * @brief AppMode头文件
+ * @brief AppMode 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -12,7 +12,7 @@
 namespace Vision {
 
 /** @brief 应用模式：设计态 / 运行态 / 复检态 */
-enum AppMode {
+enum class AppMode {
     ModeDesign = 0, ///< 设计态
     ModeRuntime,    ///< 运行态
     ModeRecheck     ///< 复检态（离线批跑）

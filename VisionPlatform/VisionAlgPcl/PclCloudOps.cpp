@@ -193,7 +193,7 @@ HsCommData::HsImage PclCloudOps::cloud_to_depth(const HsCommData::Cloud3& cloud,
     if (width <= 0 || height <= 0 || fx <= 0.0 || fy <= 0.0) {
         return HsCommData::HsImage();
     }
-    HsCommData::HsImage depth = HsCommData::HsImage::make(width, height, HsCommData::PixelReal32, HsCommData::EncodeMono, 0);
+    HsCommData::HsImage depth = HsCommData::HsImage::make(width, height, HsCommData::PixelKind::PixelReal32, HsCommData::PixelEncoding::EncodeMono, 0);
     for (size_t i = 0; i < cloud.xyz.size(); ++i) {
         const double z = cloud.xyz[i].z;
         if (z <= 1.0e-9) {

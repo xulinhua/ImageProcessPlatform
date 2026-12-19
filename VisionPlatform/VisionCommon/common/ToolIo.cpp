@@ -1,6 +1,6 @@
 /**
  * @file ToolIo.cpp
- * @brief ToolIo实现
+ * @brief ToolIo 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -36,21 +36,21 @@ void keepOne(ToolIo* io, const HsCommData::HsObject& obj)
         return;
     }
     const HsCommData::ObjectKind k = obj.kind();
-    if (k == HsCommData::ObjRegion) {
+    if (k == HsCommData::ObjectKind::ObjRegion) {
         PortRegion n;
         n.object = obj;
         io->regions.push_back(n);
         return;
     }
-    if (k == HsCommData::ObjContour || k == HsCommData::ObjPoly) {
+    if (k == HsCommData::ObjectKind::ObjContour || k == HsCommData::ObjectKind::ObjPoly) {
         PortContour n;
         n.object = obj;
         io->contours.push_back(n);
         return;
     }
-    if (k == HsCommData::ObjCircle || k == HsCommData::ObjEllipse
-        || k == HsCommData::ObjRect1 || k == HsCommData::ObjRect2
-        || k == HsCommData::ObjLine) {
+    if (k == HsCommData::ObjectKind::ObjCircle || k == HsCommData::ObjectKind::ObjEllipse
+        || k == HsCommData::ObjectKind::ObjRect1 || k == HsCommData::ObjectKind::ObjRect2
+        || k == HsCommData::ObjectKind::ObjLine) {
         PortRoi n;
         n.roi = obj;
         io->rois.push_back(n);
@@ -68,7 +68,7 @@ std::vector<HsCommData::Graphic> ToolIo::toGraphics() const
             continue;
         }
         HsCommData::Graphic g = roiToDrawing(rois[static_cast<size_t>(i)].roi);
-        g.role = HsCommData::RoleStack;
+        g.role = HsCommData::GraphicRole::RoleStack;
         g.geomStyle = HsCommData::Style::stackStyle();
         gfx.push_back(g);
     }
@@ -84,8 +84,8 @@ std::vector<HsCommData::Graphic> ToolIo::toGraphics() const
     for (int i = 0; i < static_cast<int>(poses.size()); ++i) {
         const HsCommData::Pose2& p = poses[static_cast<size_t>(i)].pose;
         HsCommData::Graphic g;
-        g.kind = HsCommData::KindCross;
-        g.role = HsCommData::RoleStack;
+        g.kind = HsCommData::GraphicKind::KindCross;
+        g.role = HsCommData::GraphicRole::RoleStack;
         g.visible = true;
         HsCommData::HsCross cr;
         cr.center = HsCommData::Point2d(p.tx, p.ty);
@@ -97,8 +97,8 @@ std::vector<HsCommData::Graphic> ToolIo::toGraphics() const
         gfx.push_back(g);
 
         HsCommData::Graphic ga;
-        ga.kind = HsCommData::KindArrow;
-        ga.role = HsCommData::RoleStack;
+        ga.kind = HsCommData::GraphicKind::KindArrow;
+        ga.role = HsCommData::GraphicRole::RoleStack;
         ga.visible = true;
         HsCommData::HsArrow ar;
         ar.tail = HsCommData::Point2d(p.tx, p.ty);
@@ -120,7 +120,7 @@ void ToolIo::appendObjects(const std::vector<HsCommData::HsObject>& objs)
         if (!obj.isInitialized() || obj.isEmpty()) {
             continue;
         }
-        if (obj.kind() == HsCommData::ObjMixed) {
+        if (obj.kind() == HsCommData::ObjectKind::ObjMixed) {
             const int n = obj.count();
             for (int ei = 0; ei < n; ++ei) {
                 keepOne(this, obj.select(ei));

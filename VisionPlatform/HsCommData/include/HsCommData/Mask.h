@@ -1,6 +1,6 @@
 /**
  * @file Mask.h
- * @brief Mask头文件
+ * @brief 声明与底图同尺寸的 8bit 掩码 MaskP，保存宽、高和行优先的掩码像素，并提供判空
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

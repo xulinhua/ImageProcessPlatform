@@ -1,6 +1,6 @@
 /**
  * @file MainWindow.cpp
- * @brief MainWindow实现
+ * @brief MainWindow 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -24,6 +24,7 @@
 #include "PluginHost.h"
 #include "LogMgr.h"
 #include "SettingsDlg.h"
+#include "AppSettings.h"
 #include "AuditLog.h"
 #include "ChangePwdDlg.h"
 #include "DesignWorkspace.h"
@@ -78,7 +79,6 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <cstdio>
-
 namespace Vision {
 
 namespace {
@@ -124,7 +124,7 @@ struct CycleUiPayload {
 MainWindow::MainWindow(Session* session, QWidget* parent)
     : QMainWindow(parent)
     , m_session(session)
-    , m_mode(ModeDesign)
+    , m_mode(AppMode::ModeDesign)
     , m_station(nullptr)
     , m_boundStationId()
     , m_running(false)
@@ -156,9 +156,9 @@ MainWindow::MainWindow(Session* session, QWidget* parent)
     m_tabDesign->setObjectName(QLatin1String("modeTab"));
     m_tabRuntime->setObjectName(QLatin1String("modeTab"));
     m_tabRecheck->setObjectName(QLatin1String("modeTab"));
-    m_tabDesign->setIcon(uiIcon(UiIconDesign, 18));
-    m_tabRuntime->setIcon(uiIcon(UiIconRuntime, 18));
-    m_tabRecheck->setIcon(uiIcon(UiIconRecheck, 18));
+    m_tabDesign->setIcon(uiIcon(static_cast<int>(UiIconKey::UiIconDesign), 18));
+    m_tabRuntime->setIcon(uiIcon(static_cast<int>(UiIconKey::UiIconRuntime), 18));
+    m_tabRecheck->setIcon(uiIcon(static_cast<int>(UiIconKey::UiIconRecheck), 18));
     m_tabDesign->setIconSize(QSize(18, 18));
     m_tabRuntime->setIconSize(QSize(18, 18));
     m_tabRecheck->setIconSize(QSize(18, 18));
@@ -224,20 +224,20 @@ MainWindow::MainWindow(Session* session, QWidget* parent)
     m_mainTb->setMovable(false);
     m_mainTb->setIconSize(QSize(20, 20));
     m_mainTb->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_actNew = m_mainTb->addAction(uiIcon(UiIconNew), T("新建"), this, SLOT(newSolution()));
+    m_actNew = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconNew)), T("新建"), this, SLOT(newSolution()));
     m_tbNew = m_actNew;
-    m_tbOpen = m_mainTb->addAction(uiIcon(UiIconOpen), T("打开"), this, SLOT(openSolution()));
-    m_actSave = m_mainTb->addAction(uiIcon(UiIconSave), T("保存"), this, SLOT(saveSolutionFile()));
+    m_tbOpen = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconOpen)), T("打开"), this, SLOT(openSolution()));
+    m_actSave = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconSave)), T("保存"), this, SLOT(saveSolutionFile()));
     m_tbSave = m_actSave;
     m_tbSep1 = m_mainTb->addSeparator();
-    m_tbNewStation = m_mainTb->addAction(uiIcon(UiIconNewStation), T("新建工站"), this, SLOT(newStation()));
-    m_tbNewJob = m_mainTb->addAction(uiIcon(UiIconNewJob), T("新建流程"), this, SLOT(newJob()));
-    m_tbStart = m_mainTb->addAction(uiIcon(UiIconStart), T("开始"), this, SLOT(startStation()));
-    m_tbStop = m_mainTb->addAction(uiIcon(UiIconStop), T("停止"), this, SLOT(stopStation()));
-    m_tbReset = m_mainTb->addAction(uiIcon(UiIconReset), T("清零"), this, SLOT(resetCount()));
+    m_tbNewStation = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconNewStation)), T("新建工站"), this, SLOT(newStation()));
+    m_tbNewJob = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconNewJob)), T("新建流程"), this, SLOT(newJob()));
+    m_tbStart = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconStart)), T("开始"), this, SLOT(startStation()));
+    m_tbStop = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconStop)), T("停止"), this, SLOT(stopStation()));
+    m_tbReset = m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconReset)), T("清零"), this, SLOT(resetCount()));
     m_mainTb->addSeparator();
-    m_mainTb->addAction(uiIcon(UiIconComm), T("全局变量"), this, SLOT(openGlobalVars()));
-    m_mainTb->addAction(uiIcon(UiIconRuntime), T("UI设计器"), this, SLOT(openUiDesigner()));
+    m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconComm)), T("全局变量"), this, SLOT(openGlobalVars()));
+    m_mainTb->addAction(uiIcon(static_cast<int>(UiIconKey::UiIconRuntime)), T("UI设计器"), this, SLOT(openUiDesigner()));
 
     m_solLabel = new QLabel(this);
     m_stLabel = new QLabel(this);
@@ -254,25 +254,25 @@ MainWindow::MainWindow(Session* session, QWidget* parent)
     }
     // 按本机设置的启动默认模式进入（无设计权限则回落运行态）
     {
-        AppMode boot = ModeDesign;
-        if (m_session->settings().startupMode == StartupModeRuntime) {
-            boot = ModeRuntime;
+        AppMode boot = AppMode::ModeDesign;
+        if (m_session->settings().startupMode == StartupAppMode::StartupModeRuntime) {
+            boot = AppMode::ModeRuntime;
         }
-        if (boot == ModeDesign && !m_session->has(PermEnterDesign)) {
-            boot = ModeRuntime;
+        if (boot == AppMode::ModeDesign && !m_session->has(Perm::PermEnterDesign)) {
+            boot = AppMode::ModeRuntime;
         }
         applyMode(boot);
     }
-    m_binder.bindAction(m_tbStart, PermRuntimeStartStop);
-    m_binder.bindAction(m_tbStop, PermRuntimeStartStop);
-    m_binder.bindAction(m_tbReset, PermRuntimeResetCount);
-    m_binder.bindAction(m_tbNewStation, PermEditSolution);
-    m_binder.bindAction(m_tbNewJob, PermEditSolution);
-    m_binder.bindAction(m_actNew, PermEditSolution);
-    m_binder.bindAction(m_actSave, PermEditSolution);
-    m_binder.bindAction(m_actRuntimeView, PermEditSolution);
-    m_binder.bindAction(m_actGlobalVars, PermEditSolution);
-    m_binder.bindAction(m_actUiDesigner, PermEditSolution);
+    m_binder.bindAction(m_tbStart, Perm::PermRuntimeStartStop);
+    m_binder.bindAction(m_tbStop, Perm::PermRuntimeStartStop);
+    m_binder.bindAction(m_tbReset, Perm::PermRuntimeResetCount);
+    m_binder.bindAction(m_tbNewStation, Perm::PermEditSolution);
+    m_binder.bindAction(m_tbNewJob, Perm::PermEditSolution);
+    m_binder.bindAction(m_actNew, Perm::PermEditSolution);
+    m_binder.bindAction(m_actSave, Perm::PermEditSolution);
+    m_binder.bindAction(m_actRuntimeView, Perm::PermEditSolution);
+    m_binder.bindAction(m_actGlobalVars, Perm::PermEditSolution);
+    m_binder.bindAction(m_actUiDesigner, Perm::PermEditSolution);
     onUserChanged();
     m_design->appendLog(T("就绪。"));
     rebuildStation();
@@ -336,11 +336,11 @@ void MainWindow::onRunLog(const RunLogEvent& ev)
         level = QLatin1String("OK");
     } else if (ev.message.find("[NG]") != std::string::npos) {
         level = QLatin1String("NG");
-    } else if (ev.level == RunLogWarn) {
+    } else if (ev.level == RunLogLevel::RunLogWarn) {
         level = QLatin1String("NG");
-    } else if (ev.level == RunLogError) {
+    } else if (ev.level == RunLogLevel::RunLogError) {
         level = QLatin1String("ERR");
-    } else if (ev.level == RunLogInfo) {
+    } else if (ev.level == RunLogLevel::RunLogInfo) {
         level = QLatin1String("OK");
     }
     const QString message = qs(ev.formatMessage());
@@ -348,8 +348,7 @@ void MainWindow::onRunLog(const RunLogEvent& ev)
                               Q_ARG(QString, level), Q_ARG(QString, message));
 }
 
-// 用户变化后刷新动作；无设计权限则切到运行态
-// rebuild menus (ctor + locale hot-switch)
+// 清空并重建菜单栏，构造时和界面语言热切换时调用
 void MainWindow::buildMenus()
 {
     menuBar()->clear();
@@ -428,9 +427,9 @@ void MainWindow::retranslateUi()
     if (m_tbStop) { m_tbStop->setText(T("停止")); }
     if (m_tbReset) { m_tbReset->setText(T("清零")); }
     buildMenus();
-    m_binder.bindAction(m_actRuntimeView, PermEditSolution);
-    m_binder.bindAction(m_actGlobalVars, PermEditSolution);
-    m_binder.bindAction(m_actUiDesigner, PermEditSolution);
+    m_binder.bindAction(m_actRuntimeView, Perm::PermEditSolution);
+    m_binder.bindAction(m_actGlobalVars, Perm::PermEditSolution);
+    m_binder.bindAction(m_actUiDesigner, Perm::PermEditSolution);
     updateTitle();
     updateActions();
     if (m_design) { m_design->retranslateUi(); }
@@ -450,8 +449,8 @@ void MainWindow::onUserChanged()
     m_runLogFile.setIdentity(sessionUser(m_session), sessionRole(m_session));
     updateActions();
     updateTitle();
-    if (m_session->isLoggedIn() && !m_session->has(PermEnterDesign) && m_mode == ModeDesign) {
-        applyMode(ModeRuntime);
+    if (m_session->isLoggedIn() && !m_session->has(Perm::PermEnterDesign) && m_mode == AppMode::ModeDesign) {
+        applyMode(AppMode::ModeRuntime);
     }
 }
 
@@ -476,16 +475,16 @@ bool MainWindow::ensurePerm(Perm perm, const QString& deniedText)
 // 进入设计态所需权限
 bool MainWindow::ensureDesignAccess()
 {
-    return ensurePerm(PermEnterDesign, T("当前用户不能进入设计态。"));
+    return ensurePerm(Perm::PermEnterDesign, T("当前用户不能进入设计态。"));
 }
 
 // 切换中央页并按模式显隐工具条按钮
 void MainWindow::applyMode(AppMode mode)
 {
     m_mode = mode;
-    if (mode == ModeRuntime) {
+    if (mode == AppMode::ModeRuntime) {
         m_stack->setCurrentWidget(m_runtime);
-    } else if (mode == ModeRecheck) {
+    } else if (mode == AppMode::ModeRecheck) {
         m_stack->setCurrentWidget(m_recheck);
     } else {
         m_stack->setCurrentWidget(m_design);
@@ -493,13 +492,13 @@ void MainWindow::applyMode(AppMode mode)
     m_tabDesign->blockSignals(true);
     m_tabRuntime->blockSignals(true);
     m_tabRecheck->blockSignals(true);
-    m_tabDesign->setChecked(mode == ModeDesign);
-    m_tabRuntime->setChecked(mode == ModeRuntime);
-    m_tabRecheck->setChecked(mode == ModeRecheck);
+    m_tabDesign->setChecked(mode == AppMode::ModeDesign);
+    m_tabRuntime->setChecked(mode == AppMode::ModeRuntime);
+    m_tabRecheck->setChecked(mode == AppMode::ModeRecheck);
     m_tabDesign->blockSignals(false);
     m_tabRuntime->blockSignals(false);
     m_tabRecheck->blockSignals(false);
-    const bool design = (mode == ModeDesign);
+    const bool design = (mode == AppMode::ModeDesign);
     m_tbNew->setVisible(design);
     m_tbOpen->setVisible(design);
     m_tbSave->setVisible(design);
@@ -509,7 +508,7 @@ void MainWindow::applyMode(AppMode mode)
     m_tbStart->setVisible(!design);
     m_tbStop->setVisible(!design);
     m_tbReset->setVisible(!design);
-    if (mode == ModeRecheck && m_recheck) {
+    if (mode == AppMode::ModeRecheck && m_recheck) {
         m_recheck->reloadCombos();
     }
     updateTitle();
@@ -521,24 +520,24 @@ void MainWindow::switchDesign()
     if (!ensureDesignAccess()) {
         return;
     }
-    applyMode(ModeDesign);
+    applyMode(AppMode::ModeDesign);
 }
 
 // 切到运行态
 void MainWindow::switchRuntime()
 {
-    applyMode(ModeRuntime);
+    applyMode(AppMode::ModeRuntime);
 }
 
 // 切到复检态（需调试运行权限）
 void MainWindow::switchRecheck()
 {
-    if (!m_session->has(PermRunJobDebug)) {
+    if (!m_session->has(Perm::PermRunJobDebug)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能进入复检。"));
         applyMode(m_mode);
         return;
     }
-    applyMode(ModeRecheck);
+    applyMode(AppMode::ModeRecheck);
 }
 
 // 复检批跑前绑定工站实例
@@ -559,7 +558,7 @@ void MainWindow::onRecheckOpenDebug(const QString& jobId, const QString& toolId,
         applyMode(m_mode);
         return;
     }
-    applyMode(ModeDesign);
+    applyMode(AppMode::ModeDesign);
     if (m_design) {
         m_design->setStation(m_station);
         m_design->focusRecheckDebug(jobId, toolId, imagePath);
@@ -570,9 +569,9 @@ void MainWindow::onRecheckOpenDebug(const QString& jobId, const QString& toolId,
 void MainWindow::updateTitle()
 {
     QString mode = T("设计");
-    if (m_mode == ModeRuntime) {
+    if (m_mode == AppMode::ModeRuntime) {
         mode = T("运行");
-    } else if (m_mode == ModeRecheck) {
+    } else if (m_mode == AppMode::ModeRecheck) {
         mode = T("复检");
     }
     QString st = m_sol.stations.empty() ? QLatin1String("-") : qs(m_sol.stations[0].name);
@@ -593,7 +592,7 @@ void MainWindow::updateTitle()
 void MainWindow::updateActions()
 {
     m_tabDesign->setEnabled(true);
-    const bool debug = m_session->has(PermRunJobDebug);
+    const bool debug = m_session->has(Perm::PermRunJobDebug);
     m_tabRecheck->setEnabled(debug);
     m_binder.apply(*m_session);
     m_design->setDebugPerms(debug);
@@ -604,10 +603,10 @@ void MainWindow::updateActions()
     m_actPerms->setEnabled(true);
     m_actSettings->setEnabled(true);
     m_actLogs->setEnabled(true);
-    m_runtime->setControlPerms(m_session->has(PermRuntimeStartStop),
-                               m_session->has(PermRuntimeResetCount),
-                               m_session->has(PermRuntimeSwitchSolution));
-    m_runtime->setConfigureEnabled(m_session->has(PermEditSolution));
+    m_runtime->setControlPerms(m_session->has(Perm::PermRuntimeStartStop),
+                               m_session->has(Perm::PermRuntimeResetCount),
+                               m_session->has(Perm::PermRuntimeSwitchSolution));
+    m_runtime->setConfigureEnabled(m_session->has(Perm::PermEditSolution));
 }
 
 // 状态栏时钟
@@ -619,7 +618,7 @@ void MainWindow::onClock()
 // 确认保存后换成空方案
 void MainWindow::newSolution()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         QMessageBox::warning(this, T("权限"), T("没有改配方权限。"));
         return;
     }
@@ -861,7 +860,7 @@ void MainWindow::tryLastSolution()
 // 打开方案文件并刷新设计树
 void MainWindow::openSolution()
 {
-    if (!m_session->has(PermRuntimeSwitchSolution) && m_mode == ModeRuntime) {
+    if (!m_session->has(Perm::PermRuntimeSwitchSolution) && m_mode == AppMode::ModeRuntime) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能切换方案。"));
         return;
     }
@@ -909,7 +908,7 @@ void MainWindow::markSaved()
 // 保存到已有路径，无路径则另存
 void MainWindow::saveSolutionFile()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         QMessageBox::warning(this, T("权限"), T("没有保存配方权限。"));
         return;
     }
@@ -937,7 +936,7 @@ void MainWindow::saveSolutionFile()
 // 另选路径后保存，并尽量拷贝旧 vpdata
 void MainWindow::saveSolutionAs()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const QString p = QFileDialog::getSaveFileName(this, T("另存方案"), qs(AppPaths::solutionsDir()) + QLatin1String("/solution.vpsol"),
@@ -992,7 +991,7 @@ void MainWindow::openImage()
         QMessageBox::warning(this, T("图像"), T("无法打开。"));
         return;
     }
-    HsCtrl::HsImageWindow* w = (m_mode == ModeRuntime) ? m_runtime->imageWindow() : m_design->imageWindow();
+    HsCtrl::HsImageWindow* w = (m_mode == AppMode::ModeRuntime) ? m_runtime->imageWindow() : m_design->imageWindow();
     applyFrame(w, fromQImage(img, 1));
     w->fitToWindow();
     m_design->appendLog(T("打开图像 ") + p);
@@ -1004,7 +1003,7 @@ void MainWindow::newStation()
     if (!ensureDesignAccess()) {
         return;
     }
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能编辑方案。"));
         return;
     }
@@ -1032,7 +1031,7 @@ void MainWindow::newJob()
     if (!ensureDesignAccess()) {
         return;
     }
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能编辑方案。"));
         return;
     }
@@ -1055,8 +1054,8 @@ void MainWindow::newJob()
     sprintf_s(jobBuf, "JobCfg%d", j.order);
     j.name = std::string(jobBuf);
     j.root.id = ObjectId::create();
-    j.execMode = ExecActive;
-    j.root.kind = GroupSequence;
+    j.execMode = ExecWay::ExecActive;
+    j.root.kind = GroupKind::GroupSequence;
     st->jobs.push_back(j);
     m_sol.dirty = true;
     ensureStationRuntime(st);
@@ -1072,7 +1071,7 @@ void MainWindow::newJob()
 // 打开工站管理对话框
 void MainWindow::openStations()
 {
-    if (m_mode == ModeDesign && !ensureDesignAccess()) {
+    if (m_mode == AppMode::ModeDesign && !ensureDesignAccess()) {
         return;
     }
     StationMgrDlg dlg(m_session, &m_sol, this);
@@ -1107,7 +1106,7 @@ void MainWindow::openToolLib()
 }
 void MainWindow::openCalib()
 {
-    if (!ensurePerm(PermEditSolution, T("当前用户不能编辑标定。"))) {
+    if (!ensurePerm(Perm::PermEditSolution, T("当前用户不能编辑标定。"))) {
         return;
     }
     CalibMgr::instance().setSolutionDir(pathDirName(m_sol.filePath));
@@ -1116,7 +1115,7 @@ void MainWindow::openCalib()
 }
 void MainWindow::openDevices()
 {
-    if (m_mode == ModeDesign && !ensureDesignAccess()) {
+    if (m_mode == AppMode::ModeDesign && !ensureDesignAccess()) {
         return;
     }
     DeviceMgrDlg dlg(m_session, &m_sol, this);
@@ -1128,7 +1127,7 @@ void MainWindow::openDevices()
 // 打开通信管理对话框
 void MainWindow::openComm()
 {
-    if (m_mode == ModeDesign && !ensureDesignAccess()) {
+    if (m_mode == AppMode::ModeDesign && !ensureDesignAccess()) {
         return;
     }
     CommMgrDlg dlg(m_session, &m_sol, this);
@@ -1200,7 +1199,7 @@ void MainWindow::showJobDlg(const QString& jobId)
 // 用户管理（需管理用户权限）
 void MainWindow::openUsers()
 {
-    if (!ensurePerm(PermManageUsers, T("仅有用户管理权限的账户可打开。"))) {
+    if (!ensurePerm(Perm::PermManageUsers, T("仅有用户管理权限的账户可打开。"))) {
         return;
     }
     UserMgrDlg dlg(m_session, this);
@@ -1211,7 +1210,7 @@ void MainWindow::openUsers()
 // 控件权限（需系统设置权限）
 void MainWindow::openPerms()
 {
-    if (!ensurePerm(PermEditAppSettings, T("仅管理员可改控件权限。"))) {
+    if (!ensurePerm(Perm::PermEditAppSettings, T("仅管理员可改控件权限。"))) {
         return;
     }
     PermDlg dlg(m_session, &m_sol, this);
@@ -1224,12 +1223,18 @@ void MainWindow::openAppSettings()
 {
     SettingsDlg dlg(m_session, this);
     dlg.exec();
+    if (m_session) {
+        // 按本机设置刷新关闭行为：退出 / 最小化到托盘
+        const bool tray = m_session->settings().closeAction
+            == CloseMainWindowAction::CloseActionMinimizeTray;
+        setResidentTray(tray);
+    }
 }
 
 // 配置运行主界面：方案级多工站布局 + 各工站窗格
 void MainWindow::openRuntimeView()
 {
-    if (!ensurePerm(PermEditSolution, T("当前用户不能改运行画面。"))) {
+    if (!ensurePerm(Perm::PermEditSolution, T("当前用户不能改运行画面。"))) {
         return;
     }
     StationCfg* st = m_sol.primaryStation();
@@ -1265,7 +1270,7 @@ void MainWindow::openRuntimeView()
 // 全局变量表
 void MainWindow::openGlobalVars()
 {
-    if (!ensurePerm(PermEditSolution, T("当前用户不能编辑全局变量。"))) {
+    if (!ensurePerm(Perm::PermEditSolution, T("当前用户不能编辑全局变量。"))) {
         return;
     }
     GlobalVarDlg dlg(&m_sol, this);
@@ -1281,7 +1286,7 @@ void MainWindow::openGlobalVars()
 // 自定义 UI 设计器
 void MainWindow::openUiDesigner()
 {
-    if (!ensurePerm(PermEditSolution, T("当前用户不能编辑运行界面。"))) {
+    if (!ensurePerm(Perm::PermEditSolution, T("当前用户不能编辑运行界面。"))) {
         return;
     }
     UiDesignerDlg dlg(&m_sol, this);
@@ -1305,7 +1310,7 @@ void MainWindow::openUiDesigner()
 // 日志管控：查看需 ViewLogs，删除在对话框内再判 ManageLogs
 void MainWindow::openLogs()
 {
-    if (!ensurePerm(PermViewLogs, T("当前用户不能查看日志。"))) {
+    if (!ensurePerm(Perm::PermViewLogs, T("当前用户不能查看日志。"))) {
         return;
     }
     LogDlg dlg(m_session, this);
@@ -1327,7 +1332,7 @@ void MainWindow::logout()
 {
     m_session->logout();
     m_session->enterAdminForDev();
-    applyMode(m_session->has(PermEnterDesign) ? ModeDesign : ModeRuntime);
+    applyMode(m_session->has(Perm::PermEnterDesign) ? AppMode::ModeDesign : AppMode::ModeRuntime);
 }
 
 // 关于对话框
@@ -1378,7 +1383,7 @@ void MainWindow::applyToolOut(const QString& toolId, const ToolOut& out, bool to
 // 调试运行当前选中工具（线程池，不堵 UI）
 void MainWindow::runThisTool()
 {
-    if (!m_session->has(PermRunJobDebug)) {
+    if (!m_session->has(Perm::PermRunJobDebug)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能调试运行。"));
         return;
     }
@@ -1422,7 +1427,7 @@ void MainWindow::runThisTool()
 // 调试运行当前流程（只读 formal，阻止未保存 draft）
 void MainWindow::runThisJob()
 {
-    if (!m_session->has(PermRunJobDebug)) {
+    if (!m_session->has(Perm::PermRunJobDebug)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能调试运行。"));
         return;
     }
@@ -1613,7 +1618,7 @@ void MainWindow::stationCycleThunk(void* user, const StationRunRst& result)
 // 启动各工站循环并进入运行页
 void MainWindow::startStation()
 {
-    if (!m_session->has(PermRuntimeStartStop)) {
+    if (!m_session->has(Perm::PermRuntimeStartStop)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能开始/停止。"));
         return;
     }
@@ -1621,8 +1626,8 @@ void MainWindow::startStation()
         return;
     }
     if (m_serviceRun) {
-        SharedFrames::instance().writeCommand(IpcCmdStartOwned, 0);
-        applyMode(ModeRuntime);
+        SharedFrames::instance().writeCommand(IpcCommand::IpcCmdStartOwned, 0);
+        applyMode(AppMode::ModeRuntime);
         m_running = true;
         if (m_runtime) {
             m_runtime->setLive(true);
@@ -1640,7 +1645,7 @@ void MainWindow::startStation()
     }
     clearLiveStations();
     ThreadPool::shared().waitIdle();
-    applyMode(ModeRuntime);
+    applyMode(AppMode::ModeRuntime);
     // 不重建运行面板，避免停止后再开清空画面与产量
     m_runtime->ensureHost(&m_sol);
 
@@ -1672,12 +1677,12 @@ void MainWindow::startStation()
 // 停止全部工站循环（保留画面与产量，清零才复位）
 void MainWindow::stopStation()
 {
-    if (!m_session->has(PermRuntimeStartStop)) {
+    if (!m_session->has(Perm::PermRuntimeStartStop)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能开始/停止。"));
         return;
     }
     if (m_serviceRun) {
-        SharedFrames::instance().writeCommand(IpcCmdStopOwned, 0);
+        SharedFrames::instance().writeCommand(IpcCommand::IpcCmdStopOwned, 0);
         m_running = false;
         if (m_runtime) {
             m_runtime->setLive(false);
@@ -1851,7 +1856,7 @@ void MainWindow::onStationCycleFinished(void* resultPtr)
 // 清零产量与运行历史
 void MainWindow::resetCount()
 {
-    if (!m_session->has(PermRuntimeResetCount)) {
+    if (!m_session->has(Perm::PermRuntimeResetCount)) {
         QMessageBox::warning(this, T("权限"), T("当前用户不能清零。"));
         return;
     }
@@ -1889,7 +1894,7 @@ void MainWindow::setForceQuit(bool on)
 
 void MainWindow::showRuntimePage()
 {
-    applyMode(ModeRuntime);
+    applyMode(AppMode::ModeRuntime);
 }
 
 // 服务模式下从共享内存拉各工站最新画面刷到运行面板

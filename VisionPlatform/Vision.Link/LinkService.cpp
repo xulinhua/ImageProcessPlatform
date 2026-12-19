@@ -53,6 +53,7 @@ unsigned long long nowMs()
 
 }
 
+// 固定联机通道 id，初始为非服务端且尚未发送握手
 LinkService::LinkService()
     : m_channel(ObjectId::fromString("b4e91a10-7c22-4f18-9a01-a0b1c2d3e4c1"))
     , m_server(false)
@@ -60,6 +61,7 @@ LinkService::LinkService()
 {
 }
 
+// 通过通信管理器关闭联机通道
 LinkService::~LinkService()
 {
     CommMgr::instance().closeChannel(m_channel);
@@ -100,7 +102,7 @@ bool LinkService::acceptHello(const std::vector<unsigned char>& payload, Peer* p
         return false;
     }
     // 只有服务端接受 Hello；同一 nodeId 不能重复在线
-    if (m_node.role != NodeRoleServer) {
+    if (m_node.role != NodeRole::NodeRoleServer) {
         if (reason) {
             *reason = "对端不是服务端";
         }
@@ -140,20 +142,20 @@ void LinkService::onFrame(const CommFrame::Frame& frame)
 {
     SharedFrames& frames = SharedFrames::instance();
     // 服务端收到 Hello：校验后回 ok 或 reject:原因
-    if (frame.type == CommFrame::TypeHello) {
+    if (frame.type == CommFrame::Type::TypeHello) {
         Peer peer;
         std::string reason;
         std::vector<unsigned char> ack;
         if (!acceptHello(frame.payload, &peer, &reason)) {
             appendStr(&ack, std::string("reject:") + reason);
-            m_frames.writeFrame(m_channel, frame.peerId, CommFrame::TypeHelloAck, ack, 0);
-            frames.setFault(IpcFaultRejected, reason);
+            m_frames.writeFrame(m_channel, frame.peerId, CommFrame::Type::TypeHelloAck, ack, 0);
+            frames.setFault(IpcFault::IpcFaultRejected, reason);
             return;
         }
         m_peers[frame.peerId] = peer;
         appendStr(&ack, "ok");
-        m_frames.writeFrame(m_channel, frame.peerId, CommFrame::TypeHelloAck, ack, 0);
-        frames.setFault(IpcFaultNone, std::string());
+        m_frames.writeFrame(m_channel, frame.peerId, CommFrame::Type::TypeHelloAck, ack, 0);
+        frames.setFault(IpcFault::IpcFaultNone, std::string());
         return;
     }
     // 服务端只处理已报到客户端的后续帧
@@ -161,38 +163,38 @@ void LinkService::onFrame(const CommFrame::Frame& frame)
     if (it == m_peers.end() && m_server) {
         return;
     }
-    if (frame.type == CommFrame::TypeHeartbeat) {
+    if (frame.type == CommFrame::Type::TypeHeartbeat) {
         if (it != m_peers.end()) {
             it->second.lastBeatMs = nowMs();
         }
-        m_frames.writeFrame(m_channel, frame.peerId, CommFrame::TypeHeartbeatAck, frame.payload, 0);
+        m_frames.writeFrame(m_channel, frame.peerId, CommFrame::Type::TypeHeartbeatAck, frame.payload, 0);
         return;
     }
-    if (frame.type == CommFrame::TypeHeartbeatAck) {
+    if (frame.type == CommFrame::Type::TypeHeartbeatAck) {
         if (it != m_peers.end()) {
             it->second.lastBeatMs = nowMs();
         }
-        frames.setFault(IpcFaultNone, std::string());
+        frames.setFault(IpcFault::IpcFaultNone, std::string());
         return;
     }
-    if (frame.type == CommFrame::TypeHelloAck) {
+    if (frame.type == CommFrame::Type::TypeHelloAck) {
         std::string text;
         const unsigned char* p = frame.payload.data();
         const unsigned char* end = p + frame.payload.size();
         takeStr(p, end, &text);
         if (text.compare(0, 7, "reject:") == 0) {
-            frames.setFault(IpcFaultRejected, text.substr(7));
+            frames.setFault(IpcFault::IpcFaultRejected, text.substr(7));
         } else {
-            frames.setFault(IpcFaultNone, std::string());
+            frames.setFault(IpcFault::IpcFaultNone, std::string());
         }
         return;
     }
-    if (frame.type == CommFrame::TypeSubscribe && it != m_peers.end()) {
+    if (frame.type == CommFrame::Type::TypeSubscribe && it != m_peers.end()) {
         it->second.subscribed = !frame.payload.empty() && frame.payload[0] != 0;
         return;
     }
     // 远端画面：工站、节点、序号、OK、节拍与计数、摘要、JPEG，按本机订阅才写入共享内存
-    if (frame.type == CommFrame::TypeSnapshot && frames.subscribe()) {
+    if (frame.type == CommFrame::Type::TypeSnapshot && frames.subscribe()) {
         const unsigned char* p = frame.payload.data();
         const unsigned char* end = p + frame.payload.size();
         std::string stationId;
@@ -283,11 +285,11 @@ void LinkService::publishLatest()
                     }
                 }
                 if (!own) {
-                    m_frames.writeFrame(m_channel, it->first, CommFrame::TypeSnapshot, payload, 0);
+                    m_frames.writeFrame(m_channel, it->first, CommFrame::Type::TypeSnapshot, payload, 0);
                 }
             }
         } else {
-            m_frames.writeFrame(m_channel, std::string(), CommFrame::TypeSnapshot, payload, 0);
+            m_frames.writeFrame(m_channel, std::string(), CommFrame::Type::TypeSnapshot, payload, 0);
         }
     }
 }
@@ -303,7 +305,7 @@ void LinkService::ensureHello()
         return;
     }
     std::string err;
-    if (!m_frames.writeFrame(m_channel, std::string(), CommFrame::TypeHello, makeHello(), &err)) {
+    if (!m_frames.writeFrame(m_channel, std::string(), CommFrame::Type::TypeHello, makeHello(), &err)) {
         return;
     }
     m_peers[std::string()].lastBeatMs = nowMs();
@@ -323,7 +325,7 @@ void LinkService::dropStale()
                 frames.publishRemote(index, last.frameSeq, last.ok, last.cycleMs, last.total, last.pass, last.fail,
                                     true, last.summary, last.jpeg);
             }
-            frames.setFault(IpcFaultLink, (it->second.nodeId.empty() ? std::string("链路") : it->second.nodeId) + " 超过 3 秒没有心跳");
+            frames.setFault(IpcFault::IpcFaultLink, (it->second.nodeId.empty() ? std::string("链路") : it->second.nodeId) + " 超过 3 秒没有心跳");
             CommMgr::instance().closePeer(m_channel, it->first);
             m_frames.clearPeer(it->first);
             if (!m_server) {
@@ -336,6 +338,7 @@ void LinkService::dropStale()
     }
 }
 
+// 读取节点配置，映射共享帧并打开联机 TCP 通道后运行
 int LinkService::run()
 {
     // 以本进程所在目录作为程序目录；未启用联机或单机角色直接退出
@@ -350,7 +353,7 @@ int LinkService::run()
     }
     AppPaths::ensureDirs();
     std::string err;
-    if (!m_node.load(&err) || !m_node.linkEnabled || m_node.role == NodeRoleStandalone) {
+    if (!m_node.load(&err) || !m_node.linkEnabled || m_node.role == NodeRole::NodeRoleStandalone) {
         return 0;
     }
     const AppSettings settings = VisionCfgMgr::loadSettings();
@@ -367,19 +370,19 @@ int LinkService::run()
     channel.id = m_channel;
     channel.name = "node-link";
     channel.enabled = true;
-    m_server = m_node.role == NodeRoleServer;
+    m_server = m_node.role == NodeRole::NodeRoleServer;
     if (m_server) {
-        channel.type = CommTcpServer;
+        channel.type = CommChannelType::CommTcpServer;
         channel.params.insert("port", m_node.listenPort);
         channel.params.insert("maxClients", 32);
     } else {
-        channel.type = CommTcpClient;
+        channel.type = CommChannelType::CommTcpClient;
         channel.params.insert("host", m_node.serverHost);
         channel.params.insert("port", m_node.serverPort);
         channel.params.insert("autoReconnect", true);
     }
     if (!CommMgr::instance().openChannel(channel, &err)) {
-        frames.setFault(IpcFaultLink, err);
+        frames.setFault(IpcFault::IpcFaultLink, err);
         return 1;
     }
     if (!m_server) {
@@ -400,10 +403,10 @@ int LinkService::run()
             if (m_server) {
                 const std::vector<CommPeer> peers = CommMgr::instance().peers(m_channel);
                 for (size_t i = 0; i < peers.size(); ++i) {
-                    m_frames.writeFrame(m_channel, peers[i].id, CommFrame::TypeHeartbeat, beat, 0);
+                    m_frames.writeFrame(m_channel, peers[i].id, CommFrame::Type::TypeHeartbeat, beat, 0);
                 }
             } else if (m_helloSent) {
-                m_frames.writeFrame(m_channel, std::string(), CommFrame::TypeHeartbeat, beat, 0);
+                m_frames.writeFrame(m_channel, std::string(), CommFrame::Type::TypeHeartbeat, beat, 0);
             }
             nextBeat = now + static_cast<unsigned long long>(m_node.heartbeatMs > 0 ? m_node.heartbeatMs : 1000);
         }
@@ -427,7 +430,7 @@ int LinkService::run()
         if (frames.subscribe()) {
             std::vector<unsigned char> on(1, 1);
             if (!m_server) {
-                m_frames.writeFrame(m_channel, std::string(), CommFrame::TypeSubscribe, on, 0);
+                m_frames.writeFrame(m_channel, std::string(), CommFrame::Type::TypeSubscribe, on, 0);
             }
         }
         dropStale();

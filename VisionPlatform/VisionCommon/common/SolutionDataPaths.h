@@ -1,6 +1,6 @@
 /**
  * @file SolutionDataPaths.h
- * @brief SolutionDataPaths头文件
+ * @brief SolutionDataPaths 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file Shape3.h
- * @brief Shape3头文件
+ * @brief 声明三维形状类型：无限平面 Plane3、有向长方体 Box3、球 Sphere3、圆柱 Cylinder3、三维线段 Line3 和三维圆 Circle3，并提供各自的判空和包围盒等计算
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

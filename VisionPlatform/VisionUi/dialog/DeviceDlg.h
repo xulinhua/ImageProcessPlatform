@@ -1,6 +1,6 @@
 /**
  * @file DeviceDlg.h
- * @brief DeviceDlg头文件
+ * @brief DeviceDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -19,6 +19,7 @@ class QComboBox;
 class QCloseEvent;
 class QWidget;
 class QSpinBox;
+class QDoubleSpinBox;
 class QListWidget;
 
 namespace Vision {
@@ -83,7 +84,12 @@ private:
     QWidget* m_pathRow;            ///< 目录行容器
     QListWidget* m_images;         ///< 图像路径列表
     QWidget* m_imageRow;           ///< 图像列表行
-    QLineEdit* m_vendor;           ///< 控制卡厂商
+    QLineEdit* m_vendor;           ///< 相机/控制卡厂商
+    QLineEdit* m_serial;           ///< 相机序列号
+    QDoubleSpinBox* m_exposureUs;  ///< 曝光(微秒)
+    QDoubleSpinBox* m_gain;        ///< 增益
+    QComboBox* m_triggerMode;      ///< 触发模式
+    QLineEdit* m_triggerSource;    ///< 硬触发源符号
     QLineEdit* m_address;          ///< 控制卡地址
     QComboBox* m_comm;             ///< PLC 绑定通道
     QSpinBox* m_slave;             ///< PLC 从站

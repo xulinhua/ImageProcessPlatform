@@ -1,6 +1,6 @@
 /**
  * @file VisionCommonExport.h
- * @brief VisionCommonExport头文件
+ * @brief 声明公共模块导出宏 VISION_COMMON_API，按是否编译本库选择导出或导入
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file WebSocketClient.cpp
- * @brief WebSocketClient实现
+ * @brief WebSocketClient 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,6 +18,7 @@
 
 namespace Vision {
 
+// 将 WinHTTP 会话/连接/套接字句柄置 0，超时默认 10s
 WebSocketClient::WebSocketClient()
     : m_session(0)
     , m_connect(0)
@@ -26,6 +27,7 @@ WebSocketClient::WebSocketClient()
 {
 }
 
+// 析构时调用 close 关闭 WebSocket 与 WinHTTP 句柄
 WebSocketClient::~WebSocketClient()
 {
     close();
@@ -33,9 +35,10 @@ WebSocketClient::~WebSocketClient()
 
 CommTransport WebSocketClient::transport() const
 {
-    return TransportWebSocket;
+    return CommTransport::TransportWebSocket;
 }
 
+// 解析 ws/wss 后 WinHTTP 握手升级，缓存 session/connect/socket
 bool WebSocketClient::open(const ParamMap& params, std::string* err)
 {
     close();
@@ -119,6 +122,7 @@ void WebSocketClient::closePeer(const std::string&)
     close();
 }
 
+// 依次 Close WebSocket 与 connect/session 句柄并清空 url
 void WebSocketClient::close()
 {
     std::lock_guard<std::mutex> lock(m_mu);
@@ -156,12 +160,14 @@ std::vector<CommPeer> WebSocketClient::peers() const
     return out;
 }
 
+// ICommChannel 字节写接口：WebSocket 不支持，固定失败
 bool WebSocketClient::write(const std::string&, const CommBytes&, int, std::string* err)
 {
     setCommErr(err, "WebSocket 通道不按字节写");
     return false;
 }
 
+// ICommChannel 字节读接口：WebSocket 不支持，返回空并报错
 CommBytes WebSocketClient::read(const std::string&, int, int, std::string* err)
 {
     setCommErr(err, "WebSocket 通道不按字节读");
@@ -177,6 +183,7 @@ std::string WebSocketClient::waitIncoming(int)
     return std::string();
 }
 
+// 发送
 bool WebSocketClient::send(const CommBytes& data, bool text, std::string* err)
 {
     std::lock_guard<std::mutex> lock(m_mu);

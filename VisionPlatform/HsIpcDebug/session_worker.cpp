@@ -25,6 +25,7 @@ SessionWorker::SessionWorker()
 {
 }
 
+// 置停止标志并等待工作线程结束
 SessionWorker::~SessionWorker()
 {
     {
@@ -38,7 +39,7 @@ void SessionWorker::requestOpen(int transport, const QString& name, const QStrin
                                 int capacity, uint32_t imageSlotBytes)
 {
     Job job;
-    job.kind = JobOpen;
+    job.kind = JobKind::JobOpen;
     job.transport = transport;
     job.name = name.toUtf8().constData();
     job.host = host.toUtf8().constData();
@@ -53,7 +54,7 @@ void SessionWorker::requestOpen(int transport, const QString& name, const QStrin
 void SessionWorker::requestClose()
 {
     Job job;
-    job.kind = JobClose;
+    job.kind = JobKind::JobClose;
     QMutexLocker lock(&m_mu);
     m_jobs.push_back(job);
 }
@@ -61,7 +62,7 @@ void SessionWorker::requestClose()
 void SessionWorker::requestSend(const OwnedMsg& msg)
 {
     Job job;
-    job.kind = JobSend;
+    job.kind = JobKind::JobSend;
     job.msg = msg;
     QMutexLocker lock(&m_mu);
     m_jobs.push_back(job);
@@ -162,13 +163,13 @@ LogRow SessionWorker::rowFrom(const char* dir, const HsIpcMessage& msg, const st
 
 void SessionWorker::handle(Job* job, HsIpc::Session* session)
 {
-    if (job->kind == JobClose) {
+    if (job->kind == JobKind::JobClose) {
         *session = HsIpc::Session();
         QMutexLocker lock(&m_mu);
         m_opened = false;
         return;
     }
-    if (job->kind == JobOpen) {
+    if (job->kind == JobKind::JobOpen) {
         *session = HsIpc::Session();
         HsIpcConfig cfg;
         std::memset(&cfg, 0, sizeof(cfg));
@@ -229,6 +230,7 @@ void SessionWorker::handle(Job* job, HsIpc::Session* session)
     pushRow(row);
 }
 
+// 循环处理队列任务并轮询会话接收消息，直到请求停止
 void SessionWorker::run()
 {
     HsIpc::Session session;

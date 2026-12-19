@@ -1,6 +1,6 @@
 /**
  * @file ICommChannel.h
- * @brief ICommChannel头文件
+ * @brief ICommChannel 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@
 namespace Vision {
 
 /** @brief 传输种类 */
-enum CommTransport {
+enum class CommTransport {
     TransportSerial = 0,    ///< 串口
     TransportTcpClient = 1, ///< TCP 客户端
     TransportTcpServer = 2, ///< TCP 服务端

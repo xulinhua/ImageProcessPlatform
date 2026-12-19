@@ -1,6 +1,6 @@
 /**
  * @file UdpChannel.cpp
- * @brief UdpChannel实现
+ * @brief UdpChannel 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -218,7 +218,7 @@ std::string UdpChannel::waitIncoming(int)
 // 传输类型
 CommTransport UdpChannel::transport() const
 {
-    return TransportUdp;
+    return CommTransport::TransportUdp;
 }
 
 

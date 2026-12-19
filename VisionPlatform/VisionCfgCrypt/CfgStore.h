@@ -15,7 +15,7 @@
 namespace Vision {
 
 /** @brief 读到的配置是哪一种 */
-enum CfgFileKind {
+enum class CfgFileKind {
     CfgFileMissing = 0, ///< 文件不存在
     CfgFilePlain,       ///< 旧的明文 JSON
     CfgFileSealed,      ///< 本库写出的密文
@@ -31,7 +31,7 @@ struct VISION_CFGCRYPT_API CfgBytes {
     CfgFileKind kind;   ///< 读到的文件种类
     std::string json;   ///< UTF-8 JSON 字节；明文时原样返回（含 BOM），缺失、打不开或损坏时为空
     /** @brief 默认为文件不存在 */
-    CfgBytes() : kind(CfgFileMissing) {}
+    CfgBytes() : kind(CfgFileKind::CfgFileMissing) {}
 };
 
 /**

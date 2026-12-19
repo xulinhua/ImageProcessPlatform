@@ -11,11 +11,13 @@
 
 namespace Vision {
 
+// 默认构造，位模式置为 0
 ObfusValue::ObfusValue()
     : m_bits(0)
 {
 }
 
+// 用给定整数的位模式构造寄存器值
 ObfusValue::ObfusValue(std::int64_t v)
     : m_bits(static_cast<std::uint64_t>(v))
 {

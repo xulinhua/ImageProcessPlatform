@@ -18,6 +18,7 @@
 
 namespace HsIpc {
 
+/** @brief 共享内存、管道、队列、套接字四种传输的共同接口，按完整的一帧收发 */
 class Transport {
 public:
     virtual ~Transport() {}

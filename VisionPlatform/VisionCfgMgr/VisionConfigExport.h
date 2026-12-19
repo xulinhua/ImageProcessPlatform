@@ -1,6 +1,6 @@
 /**
  * @file VisionConfigExport.h
- * @brief VisionConfigExport头文件
+ * @brief 声明配置管理模块导出宏 VISION_CONFIG_API，按是否编译本库选择导出或导入
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

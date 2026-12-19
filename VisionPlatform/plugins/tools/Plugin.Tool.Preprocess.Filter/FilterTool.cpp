@@ -172,9 +172,9 @@ Vision::ToolCaps Vision::FilterTool::roi_caps()
     slot.title = "Filter ROI";
     slot.maxCount = 50; // 支持逐步按索引绑定 ROI
 
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjCircle, 0));
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjRect1, 0));
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjPoly, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjCircle, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjRect1, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjPoly, 0));
 
     slot.itemKinds.push_back(Vision::RoiItemKind::DrawRoi);
     slot.itemKinds.push_back(Vision::RoiItemKind::DrawRegion);
@@ -186,8 +186,7 @@ Vision::ToolCaps Vision::FilterTool::roi_caps()
 }
 
 
-// 注册名
-// 骨架
+// 默认构造，构造体为空，没有需要初始化的成员
 Vision::FilterTool::FilterTool()
 {
 }

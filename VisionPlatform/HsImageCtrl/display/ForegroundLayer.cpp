@@ -1,6 +1,6 @@
 /**
  * @file ForegroundLayer.cpp
- * @brief ForegroundLayer实现
+ * @brief ForegroundLayer 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -8,6 +8,7 @@
 
 #include "ForegroundLayer.h"
 namespace HsCtrl {
+// 构造前景层，默认启用 HUD 显示
 ForegroundLayer::ForegroundLayer()
     : m_hud(true)
 {
@@ -19,7 +20,7 @@ void ForegroundLayer::clearInfos()
 }
 void ForegroundLayer::clearInfos(DrawInfoSpace space)
 {
-    if (space == DrawInfoWindow) m_windowInfos.clear();
+    if (space == DrawInfoSpace::DrawInfoWindow) m_windowInfos.clear();
     else m_imageInfos.clear();
 }
 

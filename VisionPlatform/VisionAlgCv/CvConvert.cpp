@@ -1,6 +1,6 @@
 /**
  * @file CvConvert.cpp
- * @brief CvConvert实现
+ * @brief CvConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,3 +1,11 @@
+/**
+ * @file ExtrinsicTool.cpp
+ * @brief ExtrinsicTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "ExtrinsicTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -33,6 +41,7 @@ std::vector<PortDesc> ExtrinsicTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Pose3));
     return p;
 }
+// 从参数或输入组装外参 Pose3，归一化后写入输出
 ToolOut ExtrinsicTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -61,6 +70,7 @@ ToolOut ExtrinsicTool::execute(const ToolIn& in)
     out.message = "外参位姿";
     return out;
 }
+// 新建 ExtrinsicTool，copyInstanceDataFrom 本实例后返回
 ToolBase* ExtrinsicTool::clone() const
 {
     ExtrinsicTool* p = new ExtrinsicTool();

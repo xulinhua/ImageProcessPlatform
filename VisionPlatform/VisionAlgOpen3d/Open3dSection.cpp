@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Open3dSection.cpp
  * @brief 点云截面：相对最佳拟合平面带状切片（Open3D）
  * @author Hoson
@@ -24,7 +24,9 @@ const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "拟合平面带状截面" } };
 }
 
 std::vector<VerNote> Open3dSection::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 shot_err_ 置 0，截面点云在拟合平面后写入
 Open3dSection::Open3dSection() : shot_err_(0) {}
+// 析构体为空
 Open3dSection::~Open3dSection() {}
 
 int Open3dSection::tool_reset()
@@ -90,8 +92,8 @@ int Open3dSection::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -105,6 +107,7 @@ int Open3dSection::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     *out = result_; return shot_err_;
 }
 
+// 截面：SegmentPlane 得平面后按 band 半宽筛点并输出截面云与法向
 int Open3dSection::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) return HS_ERR_NULL;

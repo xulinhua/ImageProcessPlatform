@@ -1,6 +1,6 @@
 /**
  * @file Session.h
- * @brief Session头文件
+ * @brief 声明当前登录会话，管理登录、提权、权限判断和界面通知
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

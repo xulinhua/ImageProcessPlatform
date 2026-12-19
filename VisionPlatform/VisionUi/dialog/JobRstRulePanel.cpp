@@ -1,6 +1,6 @@
 /**
  * @file JobRstRulePanel.cpp
- * @brief JobRstRulePanel实现
+ * @brief JobRstRulePanel 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -24,7 +24,7 @@
 
 namespace Vision {
 
-enum {
+enum class JobRstRuleRole {
     ColName = 0,
     ColBindTool = 1,
     ColTermStart = 2
@@ -81,13 +81,13 @@ void JobRstRulePanel::applyTermVisual(QCheckBox* cb, int state)
     cb->setProperty("termState", state);
     cb->blockSignals(true);
     switch (state) {
-    case RstTermRequireOk:
+    case RstTermState::RstTermRequireOk:
         cb->setTristate(false);
         cb->setCheckState(Qt::Checked);
         cb->setText(QString());
         cb->setToolTip(T("要求 OK（单击切换）"));
         break;
-    case RstTermRequireNg:
+    case RstTermState::RstTermRequireNg:
         cb->setTristate(true);
         cb->setCheckState(Qt::PartiallyChecked);
         cb->setText(T("反"));
@@ -106,19 +106,19 @@ void JobRstRulePanel::applyTermVisual(QCheckBox* cb, int state)
 // 解析列对应的来源
 bool JobRstRulePanel::columnSource(int col, int ruleRow, int* kind, ObjectId* sourceId) const
 {
-    if (!m_editJob || col < ColTermStart || !kind || !sourceId) {
+    if (!m_editJob || col < static_cast<int>(JobRstRuleRole::ColTermStart) || !kind || !sourceId) {
         return false;
     }
     const std::vector<ObjectId> tools = m_editJob->okNgToolIds();
     const int toolCount = static_cast<int>(tools.size());
-    const int ruleCol = col - ColTermStart - toolCount;
-    if (col < ColTermStart + toolCount) {
-        *kind = RstTermTool;
-        *sourceId = tools[static_cast<size_t>(col - ColTermStart)];
+    const int ruleCol = col - static_cast<int>(JobRstRuleRole::ColTermStart) - toolCount;
+    if (col < static_cast<int>(JobRstRuleRole::ColTermStart) + toolCount) {
+        *kind = static_cast<int>(RstTermKind::RstTermTool);
+        *sourceId = tools[static_cast<size_t>(col - static_cast<int>(JobRstRuleRole::ColTermStart))];
         return true;
     }
     if (ruleCol >= 0 && ruleCol < ruleRow) {
-        *kind = RstTermRule;
+        *kind = static_cast<int>(RstTermKind::RstTermRule);
         *sourceId = m_editJob->resultRules[static_cast<size_t>(ruleCol)].id;
         return true;
     }
@@ -174,7 +174,7 @@ void JobRstRulePanel::flushToJob(JobCfg* job)
     // 整表重建规则：只收已启用且非忽略的格；禁用的格（含只读状态）不写入
     job->resultRules.clear();
     for (int row = 0; row < m_table->rowCount(); ++row) {
-        QTableWidgetItem* nameItem = m_table->item(row, ColName);
+        QTableWidgetItem* nameItem = m_table->item(row, static_cast<int>(JobRstRuleRole::ColName));
         if (!nameItem) {
             continue;
         }
@@ -184,25 +184,25 @@ void JobRstRulePanel::flushToJob(JobCfg* job)
         }
         RstRule rule;
         rule.id = oid(rid);
-        QLineEdit* nameEdit = qobject_cast<QLineEdit*>(m_table->cellWidget(row, ColName));
+        QLineEdit* nameEdit = qobject_cast<QLineEdit*>(m_table->cellWidget(row, static_cast<int>(JobRstRuleRole::ColName)));
         if (nameEdit) {
             rule.name = ss(nameEdit->text().trimmed());
         }
-        QComboBox* bind = qobject_cast<QComboBox*>(m_table->cellWidget(row, ColBindTool));
+        QComboBox* bind = qobject_cast<QComboBox*>(m_table->cellWidget(row, static_cast<int>(JobRstRuleRole::ColBindTool)));
         if (bind && bind->currentIndex() > 0) {
             rule.toolId = oid(bind->currentData().toString());
         }
         const int cols = m_table->columnCount();
-        for (int col = ColTermStart; col < cols; ++col) {
+        for (int col = static_cast<int>(JobRstRuleRole::ColTermStart); col < cols; ++col) {
             QCheckBox* cb = qobject_cast<QCheckBox*>(m_table->cellWidget(row, col));
             if (!cb || !cb->isEnabled()) {
                 continue;
             }
             const int state = cb->property("termState").toInt();
-            if (state == RstTermIgnore) {
+            if (state == static_cast<int>(RstTermState::RstTermIgnore)) {
                 continue;
             }
-            int kind = RstTermTool;
+            int kind = static_cast<int>(RstTermKind::RstTermTool);
             ObjectId sourceId;
             if (!columnSource(col, row, &kind, &sourceId)) {
                 continue;
@@ -245,7 +245,7 @@ void JobRstRulePanel::rebuildTable()
     const int toolCount = static_cast<int>(tools.size());
     const int ruleCount = static_cast<int>(m_editJob->resultRules.size());
     const int maxRuleCols = ruleCount > 0 ? ruleCount - 1 : 0;
-    const int colCount = ColTermStart + toolCount + maxRuleCols;
+    const int colCount = static_cast<int>(JobRstRuleRole::ColTermStart) + toolCount + maxRuleCols;
 
     QStringList headers;
     headers << T("名称") << T("绑定工具");
@@ -267,8 +267,8 @@ void JobRstRulePanel::rebuildTable()
         connect(nameEdit, SIGNAL(textEdited(QString)), this, SLOT(onRuleMetaChanged()));
         QTableWidgetItem* nameItem = new QTableWidgetItem();
         nameItem->setData(kRoleRuleId, qs(rule.id));
-        m_table->setItem(row, ColName, nameItem);
-        m_table->setCellWidget(row, ColName, nameEdit);
+        m_table->setItem(row, static_cast<int>(JobRstRuleRole::ColName), nameItem);
+        m_table->setCellWidget(row, static_cast<int>(JobRstRuleRole::ColName), nameEdit);
 
         QComboBox* bind = new QComboBox(m_table);
         bind->addItem(T("（不绑定）"), QString());
@@ -282,16 +282,16 @@ void JobRstRulePanel::rebuildTable()
         const int bindIdx = bind->findData(qs(rule.toolId));
         bind->setCurrentIndex(bindIdx >= 0 ? bindIdx : 0);
         connect(bind, SIGNAL(currentIndexChanged(int)), this, SLOT(onRuleMetaChanged()));
-        m_table->setCellWidget(row, ColBindTool, bind);
+        m_table->setCellWidget(row, static_cast<int>(JobRstRuleRole::ColBindTool), bind);
 
         // 条件格三态；columnSource 判定无效的格（如引用自身或之后的规则）禁用
-        for (int col = ColTermStart; col < colCount; ++col) {
-            int kind = RstTermTool;
+        for (int col = static_cast<int>(JobRstRuleRole::ColTermStart); col < colCount; ++col) {
+            int kind = static_cast<int>(RstTermKind::RstTermTool);
             ObjectId sourceId;
             const bool valid = columnSource(col, row, &kind, &sourceId);
             QCheckBox* cb = new QCheckBox(m_table);
             const int state = valid
-                ? rule.termState(kind, sourceId) : RstTermIgnore;
+                ? rule.termState(kind, sourceId) : static_cast<int>(RstTermState::RstTermIgnore);
             applyTermVisual(cb, state);
             cb->setEnabled(valid && m_editable);
             if (valid && m_editable) {

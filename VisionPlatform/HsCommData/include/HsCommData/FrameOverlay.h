@@ -1,6 +1,6 @@
 /**
  * @file FrameOverlay.h
- * @brief FrameOverlay头文件
+ * @brief 声明一帧结果叠加 FrameOverlay，保存对应底图的帧号和本帧要绘制的 Stack 图元
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

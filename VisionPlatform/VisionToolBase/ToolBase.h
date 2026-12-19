@@ -1,6 +1,6 @@
 /**
  * @file ToolBase.h
- * @brief ToolBase头文件
+ * @brief ToolBase 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

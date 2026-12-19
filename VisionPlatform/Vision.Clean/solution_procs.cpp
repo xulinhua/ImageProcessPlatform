@@ -40,6 +40,7 @@ std::wstring baseName(const std::wstring& path)
 
 }
 
+// 记录当前进程 id，枚举进程时据此排除自身
 SolutionProcs::SolutionProcs()
     : m_self(GetCurrentProcessId())
 {
@@ -55,6 +56,7 @@ bool SolutionProcs::named(const std::wstring& fileName) const
     return false;
 }
 
+// 清空进程列表，重新枚举系统进程，记录除自身以外程序名在名单中的进程
 void SolutionProcs::refresh()
 {
     m_list.clear();

@@ -1,6 +1,6 @@
 /**
  * @file DeviceMgrDlg.cpp
- * @brief DeviceMgrDlg实现
+ * @brief 硬件管理对话框：遍历、台账、连接测试与相机预览
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -16,6 +16,7 @@
 #include "UiText.h"
 #include "Perm.h"
 #include <HsCtrl/HsImageWindow.h>
+#include <HsCommData/HsImage.h>
 #include <cstdio>
 #include <string>
 #include <QHBoxLayout>
@@ -53,8 +54,8 @@ DeviceMgrDlg::DeviceMgrDlg(Session* session, Solution* solution, QWidget* parent
     m_summary = new QLabel(this);
     m_summary->setWordWrap(true);
     m_preview = new HsCtrl::HsImageWindow(this);
-    m_preview->setWindowMode(HsCtrl::WindowRuntime);
-    m_preview->setDrawTool(HsCtrl::ToolBrowse);
+    m_preview->setWindowMode(HsCtrl::WindowMode::WindowRuntime);
+    m_preview->setDrawTool(HsCtrl::DrawTool::ToolBrowse);
     m_preview->setMinimumSize(280, 200);
 
     // 无编辑设备权限时只能查看和进入配置
@@ -65,7 +66,7 @@ DeviceMgrDlg::DeviceMgrDlg(Session* session, Solution* solution, QWidget* parent
     QPushButton* openBtn = new QPushButton(T("进入配置"), this);
     m_testBtn = new QPushButton(T("连接测试"), this);
     setButtonRole(openBtn, "primary");
-    const bool can = session->has(PermEditDevice);
+    const bool can = session->has(Perm::PermEditDevice);
     scanBtn->setEnabled(can);
     regBtn->setEnabled(can);
     addBtn->setEnabled(can);
@@ -128,32 +129,40 @@ DeviceMgrDlg::DeviceMgrDlg(Session* session, Solution* solution, QWidget* parent
 DeviceKind DeviceMgrDlg::currentKind() const
 {
     switch (m_kindTabs->currentIndex()) {
-    case 1: return DeviceFolder;
-    case 2: return DeviceImage;
-    case 3: return DeviceControlCard;
-    case 4: return DevicePlc;
-    default: return DeviceCamera;
+    case 1: return DeviceKind::DeviceFolder;
+    case 2: return DeviceKind::DeviceImage;
+    case 3: return DeviceKind::DeviceControlCard;
+    case 4: return DeviceKind::DevicePlc;
+    default: return DeviceKind::DeviceCamera;
     }
 }
 void DeviceMgrDlg::onKindTabChanged(int)
 {
     const DeviceKind kind = currentKind();
-    m_preview->setVisible(kind == DeviceCamera || kind == DeviceFolder || kind == DeviceImage);
+    m_preview->setVisible(kind == DeviceKind::DeviceCamera || kind == DeviceKind::DeviceFolder || kind == DeviceKind::DeviceImage);
     onScan();
     refreshManaged();
 }
 void DeviceMgrDlg::onScan()
 {
     const DeviceKind kind = currentKind();
-    if (kind == DeviceCamera || kind == DeviceImage) {
+    if (kind == DeviceKind::DeviceCamera) {
+        m_probes = m_camCtrl.enumerateSdkCameras();
+        refreshProbe();
+        return;
+    }
+    if (kind == DeviceKind::DeviceImage) {
         m_probes.clear();
         refreshProbe();
         return;
     }
+    if (kind == DeviceKind::DeviceFolder) {
+        m_probes = m_camCtrl.enumerateFileSources();
+        refreshProbe();
+        return;
+    }
     IDeviceControl* ctrl = nullptr;
-    if (kind == DeviceFolder) {
-        ctrl = &m_camCtrl;
-    } else if (kind == DeviceControlCard) {
+    if (kind == DeviceKind::DeviceControlCard) {
         ctrl = &m_cardCtrl;
     } else {
         ctrl = &m_plcCtrl;
@@ -181,7 +190,7 @@ void DeviceMgrDlg::refreshManaged()
             continue;
         }
         QString label = qs(d.name);
-        if (kind == DeviceCamera) {
+        if (kind == DeviceKind::DeviceCamera) {
             label += QLatin1String("  [")
                      + QString::fromUtf8(cameraBackendTitle(d.cameraBackend).c_str())
                      + QLatin1Char(']');
@@ -209,13 +218,19 @@ void DeviceMgrDlg::onManagedSel()
     }
     QString text = T("设备：") + qs(d->name)
                    + T("\n类型：") + QString::fromUtf8(deviceKindTitle(d->kind).c_str());
-    if (d->kind == DeviceCamera) {
-        text += T("\n后端：") + QString::fromUtf8(cameraBackendTitle(d->cameraBackend).c_str());
-    } else if (d->kind == DeviceFolder) {
+    if (d->kind == DeviceKind::DeviceCamera) {
+        text += QLatin1String("\n") + T("后端：") + QString::fromUtf8(cameraBackendTitle(d->cameraBackend).c_str());
+        text += QLatin1String("\n") + T("厂商：") + qs(d->defaultParams.value("vendor").toString());
+        text += QLatin1String("\n") + T("序列号：") + qs(d->defaultParams.value("serialNumber").toString());
+        text += QLatin1String("\n") + T("型号：") + qs(d->defaultParams.value("model").toString());
+        text += QLatin1String("\n") + T("曝光us：") + QString::number(d->defaultParams.value("exposureUs").toDouble(0.0));
+        text += QLatin1String("\n") + T("增益：") + QString::number(d->defaultParams.value("gain").toDouble(0.0));
+        text += QLatin1String("\n") + T("触发：") + qs(d->defaultParams.value("triggerMode").toString());
+    } else if (d->kind == DeviceKind::DeviceFolder) {
         text += QLatin1String("\n") + T("目录") + QString(QChar(0xFF1A)) + qs(d->defaultParams.value("folder").toString());
-    } else if (d->kind == DeviceImage) {
+    } else if (d->kind == DeviceKind::DeviceImage) {
         text += QLatin1String("\n") + T("已记录") + QString(QChar(0xFF1A)) + qs(d->defaultParams.value("images").toString());
-    } else if (d->kind == DeviceControlCard) {
+    } else if (d->kind == DeviceKind::DeviceControlCard) {
         text += T("\n厂商：") + qs(d->defaultParams.value("vendor").toString());
         text += T("\n地址：") + qs(d->defaultParams.value("address").toString());
     } else {
@@ -246,10 +261,10 @@ void DeviceMgrDlg::onRegisterProbe()
     d.kind = currentKind();
     d.name = p.title;
     d.defaultParams = p.params;
-    if (d.kind == DeviceCamera) {
-        d.cameraBackend = CameraBackendSdk;
-    } else if (d.kind == DeviceFolder) {
-        d.cameraBackend = CameraBackendFile;
+    if (d.kind == DeviceKind::DeviceCamera) {
+        d.cameraBackend = CameraBackend::CameraBackendSdk;
+    } else if (d.kind == DeviceKind::DeviceFolder) {
+        d.cameraBackend = CameraBackend::CameraBackendFile;
     }
     m_sol->inventory.push_back(d);
     m_sol->dirty = true;
@@ -262,16 +277,16 @@ void DeviceMgrDlg::onAddManual()
     HardwareDevice d;
     d.id = ObjectId::create();
     d.kind = currentKind();
-    if (d.kind == DeviceCamera) {
-        d.cameraBackend = CameraBackendSdk;
+    if (d.kind == DeviceKind::DeviceCamera) {
+        d.cameraBackend = CameraBackend::CameraBackendSdk;
         d.name = Translate::format("相机{0}", std::to_string(static_cast<int>(m_sol->inventory.size()) + 1));
-    } else if (d.kind == DeviceFolder) {
-        d.cameraBackend = CameraBackendFile;
+    } else if (d.kind == DeviceKind::DeviceFolder) {
+        d.cameraBackend = CameraBackend::CameraBackendFile;
         d.name = Translate::format("文件夹{0}", std::to_string(static_cast<int>(m_sol->inventory.size()) + 1));
         d.defaultParams.insert("folder", AppPaths::exeDir() + "/samples");
-    } else if (d.kind == DeviceImage) {
+    } else if (d.kind == DeviceKind::DeviceImage) {
         d.name = Translate::format("图像{0}", std::to_string(static_cast<int>(m_sol->inventory.size()) + 1));
-    } else if (d.kind == DeviceControlCard) {
+    } else if (d.kind == DeviceKind::DeviceControlCard) {
         d.name = Translate::format("控制卡{0}", std::to_string(static_cast<int>(m_sol->inventory.size()) + 1));
     } else {
         d.name = Translate::format("PLC{0}", std::to_string(static_cast<int>(m_sol->inventory.size()) + 1));
@@ -319,7 +334,7 @@ void DeviceMgrDlg::onTestOpen()
     if (!d) {
         return;
     }
-    if (d->kind == DeviceFolder) {
+    if (d->kind == DeviceKind::DeviceFolder) {
         const QString folder = qs(d->defaultParams.value("folder").toString());
         if (folder.isEmpty()) {
             QMessageBox::warning(this, T("连接测试"), T("还没有文件夹路径"));
@@ -328,7 +343,7 @@ void DeviceMgrDlg::onTestOpen()
         }
         return;
     }
-    if (d->kind == DeviceImage) {
+    if (d->kind == DeviceKind::DeviceImage) {
         int count = 0;
         const std::string packed = d->defaultParams.value("images").toString();
         std::string cur;
@@ -348,9 +363,35 @@ void DeviceMgrDlg::onTestOpen()
         return;
     }
     IDeviceControl* ctrl = nullptr;
-    if (d->kind == DeviceCamera) {
-        ctrl = &m_camCtrl;
-    } else if (d->kind == DeviceControlCard) {
+    if (d->kind == DeviceKind::DeviceCamera) {
+        HsCommData::HsImage img;
+        std::string err;
+        if (!m_camCtrl.grabOne(*d, &img, &err)) {
+            QMessageBox::warning(this, T("连接测试"), qs(err.empty() ? m_camCtrl.lastError() : err));
+            return;
+        }
+        if (!img.isNull() && img.scanLine(0)) {
+            QString enc = QStringLiteral("mono8");
+            if (img.encoding == HsCommData::PixelEncoding::EncodeBgr) {
+                enc = QStringLiteral("bgr8");
+            } else if (img.encoding == HsCommData::PixelEncoding::EncodeRgb) {
+                enc = QStringLiteral("rgb8");
+            } else if (img.encoding == HsCommData::PixelEncoding::EncodeBgra) {
+                enc = QStringLiteral("bgra8");
+            } else if (img.encoding == HsCommData::PixelEncoding::EncodeRgba) {
+                enc = QStringLiteral("rgba8");
+            }
+            m_preview->setImage(img.scanLine(0), img.width, img.height, img.stride, enc, img.frameId);
+            QMessageBox::information(this, T("连接测试"),
+                T("打开并采图成功。") + QString::fromLatin1(" %1x%2").arg(img.width).arg(img.height)
+                + T("（现场灯关闭时全黑属正常）"));
+        } else {
+            QMessageBox::information(this, T("连接测试"), T("打开成功。"));
+        }
+        m_camCtrl.close();
+        return;
+    }
+    if (d->kind == DeviceKind::DeviceControlCard) {
         ctrl = &m_cardCtrl;
     } else {
         ctrl = &m_plcCtrl;

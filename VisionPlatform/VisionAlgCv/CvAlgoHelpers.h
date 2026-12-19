@@ -1,6 +1,6 @@
 /**
  * @file CvAlgoHelpers.h
- * @brief CvAlgoHelpers头文件
+ * @brief 声明 OpenCV 算法库共用的取灰度、搜索域、连通域打包和预处理辅助函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

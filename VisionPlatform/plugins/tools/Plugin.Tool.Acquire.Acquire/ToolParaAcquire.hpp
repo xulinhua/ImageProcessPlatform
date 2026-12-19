@@ -1,6 +1,6 @@
 /**
  * @file ToolParaAcquire.hpp
- * @brief ToolParaAcquire头文件
+ * @brief 工具中图像采集的参数类型，保存取图来源、文件或文件夹路径、绑定设备状态和图像路径列表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

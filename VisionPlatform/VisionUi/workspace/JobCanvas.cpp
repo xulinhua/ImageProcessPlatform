@@ -1,6 +1,6 @@
 /**
  * @file JobCanvas.cpp
- * @brief JobCanvas实现
+ * @brief JobCanvas 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -63,7 +63,7 @@ static const qreal kZTempWire = 8.0;
 static const qreal kZDragGroup = 0.5;
 static const qreal kZDragTool = 6.0;
 
-enum {
+enum class JobCanvasAnon1 {
     RoleId = 0,
     RoleKind = 1,
     RolePort = 2,
@@ -71,7 +71,7 @@ enum {
     RoleData = 4
 };
 
-enum {
+enum class JobCanvasAnon2 {
     KindTool = 0,
     KindGroup = 1,
     KindPin = 2,
@@ -106,7 +106,7 @@ struct GroupSize {
 /**
  * @brief 针脚形状：圆用于ROI，菱形用于其余，方块用于位姿
  */
-enum PinShapeKind {
+enum class PinShapeKind {
     PinShapeCircle = 0,  ///< 圆，用于ROI
     PinShapeDiamond,     ///< 菱形
     PinShapeSquare       ///< 方块，用于位姿或数值
@@ -125,7 +125,7 @@ static bool canvasLeaf(const ToolGroup& g)
 // 组是否要拆开画
 static bool canvasSplit(const ToolGroup& g)
 {
-    return g.kind == GroupParallel || g.kind == GroupIf;
+    return g.kind == GroupKind::GroupParallel || g.kind == GroupKind::GroupIf;
 }
 
 // 工具类型对应的标题色
@@ -199,12 +199,12 @@ static PinShapeKind pinShapeKind(PortData d)
 {
     switch (d) {
     case PortData::Image:
-        return PinShapeDiamond;
+        return PinShapeKind::PinShapeDiamond;
     case PortData::Pose:
     case PortData::Logic:
-        return PinShapeSquare;
+        return PinShapeKind::PinShapeSquare;
     default:
-        return PinShapeCircle;
+        return PinShapeKind::PinShapeCircle;
     }
 }
 
@@ -228,7 +228,7 @@ static QGraphicsItem* makePinItem(QGraphicsItem* parent, qreal cx, qreal cy, Por
         brush = QBrush(fill);
         pen = QPen(fill.darker(118));
     }
-    if (shape == PinShapeDiamond) {
+    if (shape == PinShapeKind::PinShapeDiamond) {
         QGraphicsPolygonItem* pin = new QGraphicsPolygonItem(parent);
         QPolygonF poly;
         poly << QPointF(cx, cy - kPinR) << QPointF(cx + kPinR, cy)
@@ -238,7 +238,7 @@ static QGraphicsItem* makePinItem(QGraphicsItem* parent, qreal cx, qreal cy, Por
         pin->setPen(pen);
         return pin;
     }
-    if (shape == PinShapeSquare) {
+    if (shape == PinShapeKind::PinShapeSquare) {
         QGraphicsRectItem* pin = new QGraphicsRectItem(
             cx - kPinR, cy - kPinR, kPinR * 2.0, kPinR * 2.0, parent);
         pin->setBrush(brush);
@@ -1119,11 +1119,11 @@ static void addPin(QGraphicsRectItem* box, qreal cx, qreal cy, PortData data,
 {
     QGraphicsItem* pin = makePinItem(box, cx, cy, data);
     pin->setZValue(kZPin);
-    pin->setData(RoleId, toolId);
-    pin->setData(RoleKind, KindPin);
-    pin->setData(RolePort, port);
-    pin->setData(RoleDir, dir);
-    pin->setData(RoleData, static_cast<int>(data));
+    pin->setData(static_cast<int>(JobCanvasAnon1::RoleId), toolId);
+    pin->setData(static_cast<int>(JobCanvasAnon1::RoleKind), static_cast<int>(JobCanvasAnon2::KindPin));
+    pin->setData(static_cast<int>(JobCanvasAnon1::RolePort), port);
+    pin->setData(static_cast<int>(JobCanvasAnon1::RoleDir), dir);
+    pin->setData(static_cast<int>(JobCanvasAnon1::RoleData), static_cast<int>(data));
     pin->setCursor(dir == 1 ? Qt::CrossCursor : Qt::PointingHandCursor);
     if (pins) {
         pins->item.insert(pinMapKey(toolId, port, dir), pin);
@@ -1292,15 +1292,15 @@ static void fitFrameToChildren(QGraphicsRectItem* frame)
         if (!c) {
             continue;
         }
-        if (c->data(RoleId).toString().isEmpty()) {
+        if (c->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString().isEmpty()) {
             QGraphicsTextItem* tx = qgraphicsitem_cast<QGraphicsTextItem*>(c);
             if (tx) {
                 title = tx;
             }
             continue;
         }
-        const int k = c->data(RoleKind).toInt();
-        if (k != KindTool && k != KindGroup) {
+        const int k = c->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt();
+        if (k != static_cast<int>(JobCanvasAnon2::KindTool) && k != static_cast<int>(JobCanvasAnon2::KindGroup)) {
             continue;
         }
         const QRectF r = c->mapRectToParent(c->boundingRect());
@@ -1335,7 +1335,7 @@ static QGraphicsRectItem* parentGroupFrame(QGraphicsItem* it)
     }
     QGraphicsItem* p = it->parentItem();
     while (p) {
-        if (p->data(RoleKind).toInt() == KindGroup) {
+        if (p->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt() == static_cast<int>(JobCanvasAnon2::KindGroup)) {
             return qgraphicsitem_cast<QGraphicsRectItem*>(p);
         }
         p = p->parentItem();
@@ -1349,7 +1349,7 @@ static void collectGroupToolBoxes(QGraphicsItem* root, QVector<QGraphicsRectItem
     if (!root || !boxes) {
         return;
     }
-    if (root->data(RoleKind).toInt() == KindTool) {
+    if (root->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt() == static_cast<int>(JobCanvasAnon2::KindTool)) {
         QGraphicsRectItem* box = qgraphicsitem_cast<QGraphicsRectItem*>(root);
         if (box) {
             boxes->push_back(box);
@@ -1389,8 +1389,8 @@ static QGraphicsRectItem* addToolConfig(QGraphicsScene* scene, qreal x, qreal y,
     } else {
         box = scene->addRect(nx, ny, sz.w, sz.h, pen, QBrush(disabled ? QColor(0xF0, 0xF0, 0xF0) : Qt::white));
     }
-    box->setData(RoleId, id);
-    box->setData(RoleKind, KindTool);
+    box->setData(static_cast<int>(JobCanvasAnon1::RoleId), id);
+    box->setData(static_cast<int>(JobCanvasAnon1::RoleKind), static_cast<int>(JobCanvasAnon2::KindTool));
     box->setFlag(QGraphicsItem::ItemIsSelectable, true);
     box->setCursor(Qt::OpenHandCursor);
     box->setZValue(kZToolConfig);
@@ -1471,7 +1471,7 @@ static void paintGroup(QGraphicsScene* scene, const JobCfg* job, const ToolGroup
     }
     const GroupSize sz = measureGroup(*job, g);
     const bool split = canvasSplit(g);
-        const bool isIf = (g.kind == GroupIf);
+        const bool isIf = (g.kind == GroupKind::GroupIf);
         const bool sel = (selectedId == qs(g.id));
     // 并行 / 条件组可单独摆放，存盘坐标为场景坐标，有父框时换成父框坐标
     qreal gx = x;
@@ -1507,8 +1507,8 @@ static void paintGroup(QGraphicsScene* scene, const JobCfg* job, const ToolGroup
     } else {
         frame = scene->addRect(gx, gy, sz.w, sz.h, pen, brush);
     }
-    frame->setData(RoleId, qs(g.id));
-    frame->setData(RoleKind, KindGroup);
+    frame->setData(static_cast<int>(JobCanvasAnon1::RoleId), qs(g.id));
+    frame->setData(static_cast<int>(JobCanvasAnon1::RoleKind), static_cast<int>(JobCanvasAnon2::KindGroup));
     frame->setCursor(Qt::OpenHandCursor);
     frame->setZValue(kZGroupFrame);
     if (nodes) {
@@ -1525,14 +1525,14 @@ static void paintGroup(QGraphicsScene* scene, const JobCfg* job, const ToolGroup
                 const ToolCfg* src = job->findTool(g.condSourceId);
                 titleText += src ? qs(src->name) : T("未命名");
             }
-            titleText += (g.condWant == CondThenOnNg) ? T("=NG") : T("=OK");
+            titleText += (g.condWant == static_cast<int>(CondWant::CondThenOnNg)) ? T("=NG") : T("=OK");
             titleColor = QColor(0xD4, 0x6B, 0x08);
         } else {
             titleText = T("并行 ") + qs(g.name);
             titleColor = QColor(0x18, 0x90, 0xFF);
         }
     } else {
-        if (g.kind == GroupLoop) {
+        if (g.kind == GroupKind::GroupLoop) {
             titleText = T("循环 ") + qs(g.name);
             const int n = g.loopCount < 1 ? 1 : g.loopCount;
             titleText += QString::fromLatin1(" x%1").arg(n);
@@ -1619,8 +1619,8 @@ static void paintWires(QGraphicsScene* scene, const JobCfg& job, const PinLayout
         item->setPen(pen);
         item->setBrush(Qt::NoBrush);
         item->setZValue(sel ? kZWire + 0.2 : kZWire);
-        item->setData(RoleId, QString::number(i));
-        item->setData(RoleKind, KindWire);
+        item->setData(static_cast<int>(JobCanvasAnon1::RoleId), QString::number(i));
+        item->setData(static_cast<int>(JobCanvasAnon1::RoleKind), static_cast<int>(JobCanvasAnon2::KindWire));
         item->setCursor(Qt::PointingHandCursor);
         if (outWires) {
             CanvasWireRef wr;
@@ -1792,12 +1792,12 @@ void JobCanvas::showJob(const JobCfg* job, const QString& selectedId, int select
         if (!frame) {
             continue;
         }
-        const int rk = frame->data(RoleKind).toInt();
-        if (rk == KindTool) {
+        const int rk = frame->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt();
+        if (rk == static_cast<int>(JobCanvasAnon2::KindTool)) {
             m_toolBoxes.insert(git.key(), frame);
             continue;
         }
-        if (rk != KindGroup) {
+        if (rk != static_cast<int>(JobCanvasAnon2::KindGroup)) {
             continue;
         }
         ToolGroup* tg = const_cast<JobCfg*>(job)->findGroup(oid(git.key()));
@@ -1833,7 +1833,7 @@ bool JobCanvas::hitAt(const QPoint& viewPos, QString* id, int* kind, QString* po
         id->clear();
     }
     if (kind) {
-        *kind = CanvasHitBlank;
+        *kind = static_cast<int>(CanvasHitKind::CanvasHitBlank);
     }
     if (port) {
         port->clear();
@@ -1844,28 +1844,28 @@ bool JobCanvas::hitAt(const QPoint& viewPos, QString* id, int* kind, QString* po
     // 先沿父链找针脚或连线；针脚按工具命中返回，并带端口与方向
     QGraphicsItem* it = itemAt(viewPos);
     while (it) {
-        const int k = it->data(RoleKind).toInt();
-        if (k == KindPin) {
+        const int k = it->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt();
+        if (k == static_cast<int>(JobCanvasAnon2::KindPin)) {
             if (id) {
-                *id = it->data(RoleId).toString();
+                *id = it->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString();
             }
             if (kind) {
-                *kind = CanvasHitTool;
+                *kind = static_cast<int>(CanvasHitKind::CanvasHitTool);
             }
             if (port) {
-                *port = it->data(RolePort).toString();
+                *port = it->data(static_cast<int>(JobCanvasAnon1::RolePort)).toString();
             }
             if (dir) {
-                *dir = it->data(RoleDir).toInt();
+                *dir = it->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
             }
             return true;
         }
-        if (k == KindWire) {
+        if (k == static_cast<int>(JobCanvasAnon2::KindWire)) {
             if (id) {
-                *id = it->data(RoleId).toString();
+                *id = it->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString();
             }
             if (kind) {
-                *kind = CanvasHitWire;
+                *kind = static_cast<int>(CanvasHitKind::CanvasHitWire);
             }
             return true;
         }
@@ -1873,22 +1873,22 @@ bool JobCanvas::hitAt(const QPoint& viewPos, QString* id, int* kind, QString* po
     }
     // 再沿父链找第一个带 id 的图元，区分组与工具
     it = itemAt(viewPos);
-    while (it && it->data(RoleId).toString().isEmpty()) {
+    while (it && it->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString().isEmpty()) {
         it = it->parentItem();
     }
     if (!it) {
         return false;
     }
     if (id) {
-        *id = it->data(RoleId).toString();
+        *id = it->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString();
     }
-    if (it->data(RoleKind).toInt() == KindGroup) {
+    if (it->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt() == static_cast<int>(JobCanvasAnon2::KindGroup)) {
         if (kind) {
-            *kind = CanvasHitGroup;
+            *kind = static_cast<int>(CanvasHitKind::CanvasHitGroup);
         }
     } else {
         if (kind) {
-            *kind = CanvasHitTool;
+            *kind = static_cast<int>(CanvasHitKind::CanvasHitTool);
         }
     }
     return true;
@@ -1926,13 +1926,13 @@ bool JobCanvas::hitPinAt(const QPoint& viewPos, QString* id, QString* port, int*
         return false;
     }
     if (id) {
-        *id = best->data(RoleId).toString();
+        *id = best->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString();
     }
     if (port) {
-        *port = best->data(RolePort).toString();
+        *port = best->data(static_cast<int>(JobCanvasAnon1::RolePort)).toString();
     }
     if (dir) {
-        *dir = best->data(RoleDir).toInt();
+        *dir = best->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
     }
     return true;
 }
@@ -1974,14 +1974,14 @@ bool JobCanvas::scenePointOnGroupTool(QGraphicsRectItem* frame, const QPointF& s
         if (!c) {
             continue;
         }
-        if (c->data(RoleKind).toInt() == KindTool) {
+        if (c->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt() == static_cast<int>(JobCanvasAnon2::KindTool)) {
             if (c->sceneBoundingRect().contains(sp)) {
                 return true;
             }
             continue;
         }
         QGraphicsRectItem* sub = qgraphicsitem_cast<QGraphicsRectItem*>(c);
-        if (sub && sub->data(RoleKind).toInt() == KindGroup) {
+        if (sub && sub->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt() == static_cast<int>(JobCanvasAnon2::KindGroup)) {
             if (scenePointOnGroupTool(sub, sp)) {
                 return true;
             }
@@ -2468,9 +2468,9 @@ void JobCanvas::updateWireHandles()
         QGraphicsEllipseItem* h = m_scene->addEllipse(p.x() - hr, p.y() - hr, hr * 2, hr * 2,
             QPen(QColor(0x18, 0x90, 0xFF), 2), QBrush(Qt::white));
         h->setZValue(kZWireHandle);
-        h->setData(RoleKind, KindWireHandle);
-        h->setData(RoleId, QString::number(m_selectedLinkIndex));
-        h->setData(RoleDir, i - 1);
+        h->setData(static_cast<int>(JobCanvasAnon1::RoleKind), static_cast<int>(JobCanvasAnon2::KindWireHandle));
+        h->setData(static_cast<int>(JobCanvasAnon1::RoleId), QString::number(m_selectedLinkIndex));
+        h->setData(static_cast<int>(JobCanvasAnon1::RoleDir), i - 1);
         h->setCursor(Qt::SizeAllCursor);
         m_wireVertexHandles.push_back(h);
     }
@@ -2489,9 +2489,9 @@ void JobCanvas::updateWireHandles()
         QGraphicsRectItem* h = m_scene->addRect(mid.x() - sw * 0.5, mid.y() - sh * 0.5, sw, sh,
             QPen(QColor(0x18, 0x90, 0xFF), 1.5), QBrush(QColor(0x18, 0x90, 0xFF, 80)));
         h->setZValue(kZWireHandle - 0.05);
-        h->setData(RoleKind, KindWireSegHandle);
-        h->setData(RoleId, QString::number(m_selectedLinkIndex));
-        h->setData(RoleDir, si);
+        h->setData(static_cast<int>(JobCanvasAnon1::RoleKind), static_cast<int>(JobCanvasAnon2::KindWireSegHandle));
+        h->setData(static_cast<int>(JobCanvasAnon1::RoleId), QString::number(m_selectedLinkIndex));
+        h->setData(static_cast<int>(JobCanvasAnon1::RoleDir), si);
         h->setCursor(horiz ? Qt::SizeVerCursor : Qt::SizeHorCursor);
         m_wireSegHandles.push_back(h);
     }
@@ -2546,7 +2546,7 @@ void JobCanvas::finishNodeMove()
             QGraphicsRectItem* frame = qgraphicsitem_cast<QGraphicsRectItem*>(m_moveItem);
             if (frame) {
                 const QPointF tl = frame->mapToScene(frame->rect().topLeft());
-                emit groupMoved(frame->data(RoleId).toString(), tl.x(), tl.y());
+                emit groupMoved(frame->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString(), tl.x(), tl.y());
             }
             m_moveItem->setZValue(kZGroupFrame);
             refitGroupChain(m_moveItem);
@@ -2586,13 +2586,13 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
     }
     QGraphicsItem* hitItem = itemAt(e->pos());
     while (hitItem) {
-        const int hk = hitItem->data(RoleKind).toInt();
-        if (hk == KindWireHandle || hk == KindWireSegHandle) {
+        const int hk = hitItem->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt();
+        if (hk == static_cast<int>(JobCanvasAnon2::KindWireHandle) || hk == static_cast<int>(JobCanvasAnon2::KindWireSegHandle)) {
             m_draggingWireHandle = true;
-            m_dragLinkIndex = hitItem->data(RoleId).toInt();
-            m_dragIsSegment = (hk == KindWireSegHandle);
-            m_dragVertexIndex = m_dragIsSegment ? -1 : hitItem->data(RoleDir).toInt();
-            m_dragSegIndex = m_dragIsSegment ? hitItem->data(RoleDir).toInt() : -1;
+            m_dragLinkIndex = hitItem->data(static_cast<int>(JobCanvasAnon1::RoleId)).toInt();
+            m_dragIsSegment = (hk == static_cast<int>(JobCanvasAnon2::KindWireSegHandle));
+            m_dragVertexIndex = m_dragIsSegment ? -1 : hitItem->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
+            m_dragSegIndex = m_dragIsSegment ? hitItem->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt() : -1;
             m_selectedLinkIndex = m_dragLinkIndex;
             if (m_job && m_dragLinkIndex >= 0
                 && m_dragLinkIndex < static_cast<int>(m_job->links.size())) {
@@ -2617,25 +2617,25 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
                                     if (!h) {
                                         continue;
                                     }
-                                    int si = h->data(RoleDir).toInt();
+                                    int si = h->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
                                     if (si >= sp.bumpAt) {
                                         si += sp.bumpCount;
                                     }
-                                    h->setData(RoleDir, si);
+                                    h->setData(static_cast<int>(JobCanvasAnon1::RoleDir), si);
                                 }
                                 for (int hi = 0; hi < m_wireVertexHandles.size(); ++hi) {
                                     QGraphicsEllipseItem* h = m_wireVertexHandles[hi];
                                     if (!h) {
                                         continue;
                                     }
-                                    int vi = h->data(RoleDir).toInt();
+                                    int vi = h->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
                                     if (vi + 1 >= sp.bumpAt) {
                                         vi += sp.bumpCount;
                                     }
-                                    h->setData(RoleDir, vi);
+                                    h->setData(static_cast<int>(JobCanvasAnon1::RoleDir), vi);
                                 }
                             }
-                            hitItem->setData(RoleDir, sp.segIndex);
+                            hitItem->setData(static_cast<int>(JobCanvasAnon1::RoleDir), sp.segIndex);
                             m_dragSegIndex = sp.segIndex;
                         }
                     }
@@ -2649,7 +2649,7 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
         hitItem = hitItem->parentItem();
     }
     QString id;
-    int kind = CanvasHitBlank;
+    int kind = static_cast<int>(CanvasHitKind::CanvasHitBlank);
     QString port;
     int dir = 0;
     hitAt(e->pos(), &id, &kind, &port, &dir);
@@ -2672,7 +2672,7 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
         e->accept();
         return;
     }
-    if (kind == CanvasHitTool && !port.isEmpty() && dir == 1) {
+    if (kind == static_cast<int>(CanvasHitKind::CanvasHitTool) && !port.isEmpty() && dir == 1) {
         m_wiring = true;
         m_wireFromId = id;
         m_wireFromPort = port;
@@ -2693,7 +2693,7 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
         m_movingNode = false;
         m_movingGroup = false;
         m_moveItem = box;
-        m_moveId = box->data(RoleId).toString();
+        m_moveId = box->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString();
         m_moveGrab = mapToScene(e->pos()) - itemSceneTopLeft(box);
         m_movePressView = e->pos();
         m_selectedGroupId.clear();
@@ -2706,7 +2706,7 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
         m_movingNode = false;
         m_movingGroup = true;
         m_moveItem = frame;
-        m_moveId = frame->data(RoleId).toString();
+        m_moveId = frame->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString();
         m_moveGrab = mapToScene(e->pos()) - itemSceneTopLeft(frame);
         m_movePressView = e->pos();
         m_selectedGroupId = m_moveId;
@@ -2736,7 +2736,7 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
     }
     m_wirePickList.clear();
     m_wirePickIndex = 0;
-    if (kind == CanvasHitGroup) {
+    if (kind == static_cast<int>(CanvasHitKind::CanvasHitGroup)) {
         m_selectedLinkIndex = -1;
         refreshWireSelectionVisual();
         ToolGroup* g = m_job ? const_cast<JobCfg*>(m_job)->findGroup(oid(id)) : nullptr;
@@ -2746,12 +2746,12 @@ void JobCanvas::mousePressEvent(QMouseEvent* e)
             m_selectedGroupId.clear();
         }
             emit groupClicked(id);
-    } else if (kind == CanvasHitTool && !id.isEmpty()) {
+    } else if (kind == static_cast<int>(CanvasHitKind::CanvasHitTool) && !id.isEmpty()) {
         m_selectedLinkIndex = -1;
         m_selectedGroupId.clear();
         refreshWireSelectionVisual();
         emit toolClicked(id);
-    } else if (kind == CanvasHitBlank) {
+    } else if (kind == static_cast<int>(CanvasHitKind::CanvasHitBlank)) {
         m_selectedLinkIndex = -1;
         refreshWireSelectionVisual();
         m_panning = true;
@@ -2772,10 +2772,10 @@ void JobCanvas::mouseDoubleClickEvent(QMouseEvent* e)
     }
     QGraphicsItem* hitItem = itemAt(e->pos());
     while (hitItem) {
-        const int hk = hitItem->data(RoleKind).toInt();
-        if (hk == KindWireHandle) {
-            const int linkIndex = hitItem->data(RoleId).toInt();
-            const int vi = hitItem->data(RoleDir).toInt();
+        const int hk = hitItem->data(static_cast<int>(JobCanvasAnon1::RoleKind)).toInt();
+        if (hk == static_cast<int>(JobCanvasAnon2::KindWireHandle)) {
+            const int linkIndex = hitItem->data(static_cast<int>(JobCanvasAnon1::RoleId)).toInt();
+            const int vi = hitItem->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
             for (int wi = 0; wi < m_wires.size(); ++wi) {
                 if (m_wires[wi].linkIndex != linkIndex) {
                     continue;
@@ -2801,7 +2801,7 @@ void JobCanvas::mouseDoubleClickEvent(QMouseEvent* e)
     }
     QGraphicsItem* box = toolBoxAt(e->pos());
     if (box) {
-        emit toolDoubleClicked(box->data(RoleId).toString());
+        emit toolDoubleClicked(box->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString());
         e->accept();
         return;
     }
@@ -2902,7 +2902,7 @@ void JobCanvas::mouseMoveEvent(QMouseEvent* e)
             if (!h) {
                 continue;
             }
-            const int idx = h->data(RoleDir).toInt();
+            const int idx = h->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
             if (idx < 0 || idx >= m_previewMids.size()) {
                 continue;
             }
@@ -2915,7 +2915,7 @@ void JobCanvas::mouseMoveEvent(QMouseEvent* e)
             if (!h) {
                 continue;
             }
-            const int si = h->data(RoleDir).toInt();
+            const int si = h->data(static_cast<int>(JobCanvasAnon1::RoleDir)).toInt();
             if (si < 0 || si + 1 >= full.size()) {
                 continue;
             }
@@ -3081,7 +3081,7 @@ void JobCanvas::wheelEvent(QWheelEvent* e)
 void JobCanvas::contextMenuEvent(QContextMenuEvent* e)
 {
     QString id;
-    int kind = CanvasHitBlank;
+    int kind = static_cast<int>(CanvasHitKind::CanvasHitBlank);
     QString port;
     int dir = 0;
     hitAt(e->pos(), &id, &kind, &port, &dir);
@@ -3089,7 +3089,7 @@ void JobCanvas::contextMenuEvent(QContextMenuEvent* e)
     collectWireHitsAt(e->pos(), &wireHits);
     if (!wireHits.isEmpty()) {
         id = QString::number(wireHits.first());
-        kind = CanvasHitWire;
+        kind = static_cast<int>(CanvasHitKind::CanvasHitWire);
         m_selectedLinkIndex = wireHits.first();
         refreshWireSelectionVisual();
         emit wireClicked(m_selectedLinkIndex);
@@ -3099,12 +3099,12 @@ void JobCanvas::contextMenuEvent(QContextMenuEvent* e)
     }
     QGraphicsItem* box = toolBoxAt(e->pos());
     if (box) {
-        id = box->data(RoleId).toString();
-        kind = CanvasHitTool;
+        id = box->data(static_cast<int>(JobCanvasAnon1::RoleId)).toString();
+        kind = static_cast<int>(CanvasHitKind::CanvasHitTool);
     }
-    if (kind == CanvasHitTool && !id.isEmpty()) {
+    if (kind == static_cast<int>(CanvasHitKind::CanvasHitTool) && !id.isEmpty()) {
         emit toolClicked(id);
-    } else if (kind == CanvasHitGroup && !id.isEmpty()) {
+    } else if (kind == static_cast<int>(CanvasHitKind::CanvasHitGroup) && !id.isEmpty()) {
         emit groupClicked(id);
     }
     emit canvasMenuRequested(id, kind, e->globalPos());

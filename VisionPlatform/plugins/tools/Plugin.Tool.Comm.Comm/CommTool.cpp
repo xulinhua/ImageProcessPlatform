@@ -1,6 +1,6 @@
 /**
  * @file CommTool.cpp
- * @brief CommTool实现
+ * @brief CommTool 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -198,7 +198,7 @@ Vision::ToolOut Vision::CommTool::execute(const Vision::ToolIn& in)
         regs.push_back(scaleToReg(pose.tx, scale));
         regs.push_back(scaleToReg(pose.ty, scale));
         regs.push_back(scaleToReg(angDeg, scale));
-        if (!hub.modbusWriteRegs(chId, peerId, slave, Vision::ModbusHolding, address, regs, &err)) {
+        if (!hub.modbusWriteRegs(chId, peerId, slave, Vision::ModbusTable::ModbusHolding, address, regs, &err)) {
             out.error = true;
             out.message = err.empty() ? "写位姿失败" : err;
             return out;
@@ -224,7 +224,7 @@ Vision::ToolOut Vision::CommTool::execute(const Vision::ToolIn& in)
             out.message = "写值为空";
             return out;
         }
-        if (!hub.modbusWriteRegs(chId, peerId, slave, Vision::ModbusHolding, address, regs, &err)) {
+        if (!hub.modbusWriteRegs(chId, peerId, slave, Vision::ModbusTable::ModbusHolding, address, regs, &err)) {
             out.error = true;
             out.message = err.empty() ? "写寄存器失败" : err;
             return out;
@@ -255,7 +255,7 @@ Vision::ToolOut Vision::CommTool::execute(const Vision::ToolIn& in)
         const DWORD t0 = GetTickCount();
         for (;;) {
             std::vector<uint16_t> regs;
-            if (!hub.modbusReadRegs(chId, peerId, slave, Vision::ModbusHolding, address,
+            if (!hub.modbusReadRegs(chId, peerId, slave, Vision::ModbusTable::ModbusHolding, address,
                                     static_cast<int>(expect.size()), &regs, &err)) {
                 out.error = true;
                 out.message = err.empty() ? "读寄存器失败" : err;

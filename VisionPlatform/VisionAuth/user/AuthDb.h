@@ -1,6 +1,6 @@
 /**
  * @file AuthDb.h
- * @brief AuthDb头文件
+ * @brief 声明权限库访问，读写用户账号和各角色权限
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

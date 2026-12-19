@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalCalibPlate.cpp
  * @brief 用 Halcon 标定板求相机内参
  * @author Hoson
@@ -37,6 +37,7 @@ HalCalibPlate::HalCalibPlate()
 {
 }
 
+// 返回新建的 HalCalibPlate 副本
 AlgToolBase* HalCalibPlate::clone() const
 {
     return new HalCalibPlate();
@@ -49,7 +50,7 @@ std::string HalCalibPlate::tool_name() const
 
 AlgLibKind HalCalibPlate::alg_lib() const
 {
-    return AlgLibHal;
+    return AlgLibKind::AlgLibHal;
 }
 
 std::string HalCalibPlate::version() const
@@ -62,10 +63,12 @@ std::vector<VerNote> HalCalibPlate::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 预留：按路径加载标定板工具状态（当前为空实现）
 void HalCalibPlate::init(const std::string&)
 {
 }
 
+// 预留：把标定板工具状态写到路径（当前为空实现）
 void HalCalibPlate::save(const std::string&)
 {
 }
@@ -289,6 +292,7 @@ int HalCalibPlate::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
     return shot_err_;
 }
 
+// 标定板标定流水线：复位→输入处理→算法→公差判定→写回结果与耗时
 int HalCalibPlate::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

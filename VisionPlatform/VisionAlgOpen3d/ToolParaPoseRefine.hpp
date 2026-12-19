@@ -1,18 +1,29 @@
+/**
+ * @file ToolParaPoseRefine.hpp
+ * @brief Open3D 算法库中位姿精修的参数类型，保存最大对应距离、最大迭代次数和拟合度上限
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_TOOLPARAPOSEREFINE_H
 #define VISION_TOOLPARAPOSEREFINE_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief Open3D 算法库中位姿精修运行参数的键名：maxCorr、maxIter、minFitness */
 struct PoseRefineKey {
     static constexpr const char* maxCorr = "maxCorr";
     static constexpr const char* maxIter = "maxIter";
     static constexpr const char* minFitness = "minFitness";
 };
+/** @brief Open3D 算法库的位姿精修参数对象，从 ToolParam 的 run 段读出运行参数 */
 class ToolParaPoseRefine : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaPoseRefine"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief Open3D 算法库的位姿精修运行参数：最大对应距离、最大迭代次数和拟合度上限 */
     struct Run {
         double maxCorr;
         int maxIter;

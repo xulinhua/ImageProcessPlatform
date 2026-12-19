@@ -1,6 +1,6 @@
 /**
  * @file GraphicBuild.h
- * @brief GraphicBuild头文件
+ * @brief GraphicBuild 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

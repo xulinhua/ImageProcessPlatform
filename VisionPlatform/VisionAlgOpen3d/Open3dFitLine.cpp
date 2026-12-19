@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Open3dFitLine.cpp
  * @brief 三维直线拟合（Open3D：协方差主方向）
  * @author Hoson
@@ -25,7 +25,9 @@ const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "三维直线主成分拟合" } };
 }
 
 std::vector<VerNote> Open3dFitLine::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 置 shot_err_=0，直线方向与内点在 PCA 拟合时生成
 Open3dFitLine::Open3dFitLine() : shot_err_(0) {}
+// 无额外清理，点云与结果成员自动析构
 Open3dFitLine::~Open3dFitLine() {}
 
 int Open3dFitLine::tool_reset()
@@ -110,8 +112,8 @@ int Open3dFitLine::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -125,6 +127,7 @@ int Open3dFitLine::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     *out = result_; return shot_err_;
 }
 
+// 直线拟合：协方差 PCA 取主方向，按距离阈值统计内点后判定写回
 int Open3dFitLine::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) return HS_ERR_NULL;

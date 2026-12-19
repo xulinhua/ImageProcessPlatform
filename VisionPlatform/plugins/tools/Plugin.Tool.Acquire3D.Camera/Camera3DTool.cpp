@@ -1,3 +1,11 @@
+/**
+ * @file Camera3DTool.cpp
+ * @brief Camera3DTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Camera3DTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -20,15 +28,17 @@ std::vector<PortDesc> Camera3DTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Cloud));
     return p;
 }
+// 从 3D 相机取流并输出深度/点云
 ToolOut Camera3DTool::execute(const ToolIn& in)
 {
     ToolOut out;
     (void)in;
     out.error = true;
     out.errCode = HS_ERR_OPERATOR;
-    out.message = "未接三维相机";
+    out.message = "未接三维相机 SDK（当前仅支持二维 VisionCam 厂商插件）";
     return out;
 }
+// 新建 Camera3DTool，copyInstanceDataFrom 本实例后返回
 ToolBase* Camera3DTool::clone() const
 {
     Camera3DTool* p = new Camera3DTool();

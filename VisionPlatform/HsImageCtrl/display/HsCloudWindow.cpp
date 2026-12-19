@@ -190,7 +190,7 @@ public:
     int drawnPoints;
 
     explicit Private()
-        : colorMode(CloudColorHeight)
+        : colorMode(CloudColorMode::CloudColorHeight)
         , gl(0)
         , glOk(false)
         , inited(false)
@@ -207,6 +207,7 @@ public:
     }
 };
 
+// 创建点云窗口私有数据，开启鼠标跟踪和键盘焦点，最小尺寸 80x80
 HsCloudWindow::HsCloudWindow(QWidget* parent)
     : QOpenGLWidget(parent)
     , d(new Private)
@@ -216,6 +217,7 @@ HsCloudWindow::HsCloudWindow(QWidget* parent)
     setMinimumSize(80, 80);
 }
 
+// 在 GL 上下文中删除点云和附加点云的 VBO，再释放 GL 函数表和私有数据
 HsCloudWindow::~HsCloudWindow()
 {
     makeCurrent();
@@ -407,8 +409,8 @@ void uploadCloud(QOpenGLFunctions_2_1* gl, const HsCommData::Cloud3& cloud, Clou
     const double z0 = box.isEmpty() ? 0.0 : box.minCorner.z;
     const double z1 = box.isEmpty() ? 1.0 : box.maxCorner.z;
     const double zspan = (z1 > z0) ? (z1 - z0) : 1.0;
-    const bool useGray = mode == CloudColorGray && cloud.gray.size() == cloud.xyz.size();
-    const bool useRgb = mode == CloudColorRgb && cloud.rgb.size() == cloud.xyz.size();
+    const bool useGray = mode == CloudColorMode::CloudColorGray && cloud.gray.size() == cloud.xyz.size();
+    const bool useRgb = mode == CloudColorMode::CloudColorRgb && cloud.rgb.size() == cloud.xyz.size();
 
     std::vector<Vert> verts;
     verts.reserve(static_cast<size_t>((n + s - 1) / s));
@@ -519,7 +521,7 @@ void HsCloudWindow::paintGL()
     for (size_t i = 0; i < d->extras.size(); ++i) {
         ExtraLayer& layer = d->extras[i];
         const int remain = std::max(0, budget);
-        uploadCloud(d->gl, layer.cloud, CloudColorHeight, &layer.color, &layer.vbo, &layer.drawCount,
+        uploadCloud(d->gl, layer.cloud, CloudColorMode::CloudColorHeight, &layer.color, &layer.vbo, &layer.drawCount,
                     &layer.step, &layer.dirty, remain);
         budget -= layer.drawCount;
     }
@@ -546,7 +548,7 @@ void HsCloudWindow::paintGL()
     d->gl->glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     for (size_t i = 0; i < d->shapes.size(); ++i) {
         const HsCloudShape& s = d->shapes[i];
-        if (s.kind == HsCloudShape::Plane) {
+        if (s.kind == HsCloudShape::Kind::Plane) {
             std::vector<HsCommData::Point3d> poly;
             planePolygon(s.plane, scene.isEmpty() ? HsCommData::Aabb3(
                               HsCommData::Point3d(-1, -1, -1), HsCommData::Point3d(1, 1, 1))
@@ -576,7 +578,7 @@ void HsCloudWindow::paintGL()
                 d->gl->glVertex3d(tip.x, tip.y, tip.z);
                 d->gl->glEnd();
             }
-        } else if (s.kind == HsCloudShape::Box && !s.box.isEmpty()) {
+        } else if (s.kind == HsCloudShape::Kind::Box && !s.box.isEmpty()) {
             const HsCommData::Point3d local[8] = {
                 HsCommData::Point3d(-s.box.hx, -s.box.hy, -s.box.hz),
                 HsCommData::Point3d(s.box.hx, -s.box.hy, -s.box.hz),
@@ -605,7 +607,7 @@ void HsCloudWindow::paintGL()
                 d->gl->glVertex3d(b.x, b.y, b.z);
             }
             d->gl->glEnd();
-        } else if (s.kind == HsCloudShape::Line) {
+        } else if (s.kind == HsCloudShape::Kind::Line) {
             d->gl->glColor3f(1.f, 1.f, 0.3f);
             d->gl->glBegin(GL_LINES);
             d->gl->glVertex3d(s.line.a.x, s.line.a.y, s.line.a.z);

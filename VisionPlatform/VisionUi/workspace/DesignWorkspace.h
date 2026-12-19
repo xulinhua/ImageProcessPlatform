@@ -1,6 +1,6 @@
 /**
  * @file DesignWorkspace.h
- * @brief DesignWorkspace头文件
+ * @brief DesignWorkspace 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file HsMesh.h
- * @brief HsMesh头文件
+ * @brief 声明三角网格 Mesh3，保存顶点、三角形下标及可选的顶点法向，并提供判空、三角形计数、属性校验和顶点包围盒计算
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

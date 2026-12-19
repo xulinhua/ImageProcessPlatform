@@ -1,6 +1,6 @@
 /**
  * @file ToolIoPanel.cpp
- * @brief ToolIoPanel实现
+ * @brief ToolIoPanel 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -61,7 +61,7 @@ static void syncLinkPageHeight(QWidget* page)
     }
 }
 
-enum LinkComboRole {
+enum class LinkComboRole {
     RoleFromId = Qt::UserRole,     ///< 上游工具 id
     RoleFromPort = Qt::UserRole + 1 ///<上游端口键
 };
@@ -334,8 +334,8 @@ void ToolIoPanel::fillLinkCombo(QComboBox* combo, const JobCfg& job, const Objec
 {
     combo->clear();
     combo->addItem(T("未连接"));
-    combo->setItemData(0, QString(), RoleFromId);
-    combo->setItemData(0, QString(), RoleFromPort);
+    combo->setItemData(0, QString(), static_cast<int>(LinkComboRole::RoleFromId));
+    combo->setItemData(0, QString(), static_cast<int>(LinkComboRole::RoleFromPort));
 
     const ToolCfg* toTool = job.findTool(toId);
     if (!toTool || !toolHasPort(toTool->type, PortDir::In, data)) {
@@ -355,8 +355,8 @@ void ToolIoPanel::fillLinkCombo(QComboBox* combo, const JobCfg& job, const Objec
             const QString label = qs(src.name) + QLatin1Char('_') + qs(portDataTitle(slot.data));
             combo->addItem(label);
             const int idx = combo->count() - 1;
-            combo->setItemData(idx, qs(src.id.toString()), RoleFromId);
-            combo->setItemData(idx, qs(portKey(slot)), RoleFromPort);
+            combo->setItemData(idx, qs(src.id.toString()), static_cast<int>(LinkComboRole::RoleFromId));
+            combo->setItemData(idx, qs(portKey(slot)), static_cast<int>(LinkComboRole::RoleFromPort));
         }
     }
 }
@@ -373,8 +373,8 @@ void ToolIoPanel::selectCurrentLink(QComboBox* combo, const JobCfg& job, const O
     const QString wantId = qs(L->fromId.toString());
     const QString wantPort = qs(portKey(L->fromPort));
     for (int i = 1; i < combo->count(); ++i) {
-        if (combo->itemData(i, RoleFromId).toString() == wantId
-            && combo->itemData(i, RoleFromPort).toString() == wantPort) {
+        if (combo->itemData(i, static_cast<int>(LinkComboRole::RoleFromId)).toString() == wantId
+            && combo->itemData(i, static_cast<int>(LinkComboRole::RoleFromPort)).toString() == wantPort) {
             combo->setCurrentIndex(i);
             return;
         }
@@ -507,8 +507,8 @@ void ToolIoPanel::onLinkComboChanged(int index)
         return;
     }
     const PortData data = linkComboPortData(combo);
-    const QString fromId = combo->itemData(combo->currentIndex(), RoleFromId).toString();
-    const QString fromPort = combo->itemData(combo->currentIndex(), RoleFromPort).toString();
+    const QString fromId = combo->itemData(combo->currentIndex(), static_cast<int>(LinkComboRole::RoleFromId)).toString();
+    const QString fromPort = combo->itemData(combo->currentIndex(), static_cast<int>(LinkComboRole::RoleFromPort)).toString();
     emit inputLinkChanged(static_cast<int>(data), fromId, fromPort);
 }
 
@@ -1060,7 +1060,7 @@ void overlayRoiDetails(HsCtrl::HsImageWindow* view, const ToolCfg* tool, int onl
     if (!view) {
         return;
     }
-    view->clearDrawInfo(HsCtrl::DrawInfoImage);
+    view->clearDrawInfo(HsCtrl::DrawInfoSpace::DrawInfoImage);
     if (!showLabels || !tool || !tool->usesRoi()) {
         return;
     }
@@ -1078,7 +1078,7 @@ void overlayRoiDetails(HsCtrl::HsImageWindow* view, const ToolCfg* tool, int onl
         roiLabelAnchor(r, &ax, &ay);
         QString line = QLatin1String("#") + QString::number(i + 1) + QLatin1String("  ")
                        + qs(formatRoiDetail(r));
-        view->addDrawInfo(HsCtrl::DrawInfoImage, line, QPointF(ax, ay), 12,
+        view->addDrawInfo(HsCtrl::DrawInfoSpace::DrawInfoImage, line, QPointF(ax, ay), 12,
                           QColor(0xFA, 0x8C, 0x16));
     }
 }

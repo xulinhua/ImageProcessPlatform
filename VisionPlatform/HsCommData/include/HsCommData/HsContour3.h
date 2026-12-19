@@ -1,6 +1,6 @@
 /**
  * @file HsContour3.h
- * @brief HsContour3头文件
+ * @brief 声明三维折线 Contour3，保存毫米坐标的顶点列和闭合标志，并提供判空和顶点包围盒计算
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

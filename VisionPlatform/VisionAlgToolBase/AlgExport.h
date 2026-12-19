@@ -1,6 +1,6 @@
 /**
  * @file AlgExport.h
- * @brief AlgExport头文件
+ * @brief 声明算法库导出宏 VISION_ALGOR_API，按是否编译本库选择导出或导入
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

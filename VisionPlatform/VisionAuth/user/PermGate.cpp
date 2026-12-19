@@ -1,6 +1,6 @@
 /**
  * @file PermGate.cpp
- * @brief PermGate实现
+ * @brief PermGate 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -42,7 +42,7 @@ std::string PermGate::instField(const std::string& flowId, const std::string& to
 
 bool PermGate::allowed(const AppSettings& settings, UserRole role, const std::string& nodeId)
 {
-    if (role == RoleFactory || nodeId.empty()) {
+    if (role == UserRole::RoleFactory || nodeId.empty()) {
         return true;
     }
     std::string cur = nodeId;

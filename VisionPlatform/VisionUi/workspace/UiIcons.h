@@ -1,6 +1,6 @@
 /**
  * @file UiIcons.h
- * @brief UiIcons头文件
+ * @brief UiIcons 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -15,7 +15,7 @@
 namespace Vision {
 
 /** @brief 主界面/工具栏图标键（对应 icons/ui/*.svg） */
-enum UiIconKey {
+enum class UiIconKey {
     UiIconNew = 0, ///< 新建方案
     UiIconOpen, ///< 打开方案
     UiIconSave, ///< 保存方案

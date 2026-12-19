@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalOcr.cpp
  * @brief 字符识别（Halcon）
  * @author Hoson
@@ -26,7 +26,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string HalOcr::tool_name() const { return kName; }
-AlgLibKind HalOcr::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalOcr::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 返回新建的 HalOcr 副本供工具注册表持有
 AlgToolBase* HalOcr::clone() const { return new HalOcr(); }
 std::string HalOcr::version() const { return kVer; }
 std::vector<VerNote> HalOcr::version_notes() const
@@ -73,6 +74,7 @@ HalOcr::HalOcr()
     HalconCpp::GenEmptyObj(&symbol_region_);
 }
 
+// TextModel/TextResult 成员析构时 ClearTextModel/ClearTextResult
 HalOcr::~HalOcr()
 {
 }
@@ -304,6 +306,7 @@ int HalOcr::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// OCR 识别流水线：输入处理→算法→公差判定→写回结果与耗时
 int HalOcr::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {
@@ -337,10 +340,12 @@ int HalOcr::execute(const AlgToolIn& in, AlgToolOut* out)
     }
 }
 
+// 预留：按路径加载 OCR 模型（当前为空实现）
 void HalOcr::init(const std::string&)
 {
 }
 
+// 预留：把 OCR 模型/参数写到路径（当前为空实现）
 void HalOcr::save(const std::string&)
 {
 }

@@ -1,6 +1,6 @@
 /**
  * @file Json.cpp
- * @brief Json实现
+ * @brief Json 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -14,7 +14,7 @@ namespace Vision {
 
 // 空值：Null、假、0
 JsonValue::JsonValue()
-    : m_type(Null)
+    : m_type(Type::Null)
     , m_bool(false)
     , m_num(0)
 {
@@ -22,7 +22,7 @@ JsonValue::JsonValue()
 
 // 布尔值，数字槽位同步为 0/1
 JsonValue::JsonValue(bool v)
-    : m_type(Bool)
+    : m_type(Type::Bool)
     , m_bool(v)
     , m_num(v ? 1.0 : 0.0)
 {
@@ -30,7 +30,7 @@ JsonValue::JsonValue(bool v)
 
 // 整数存为 Number
 JsonValue::JsonValue(int v)
-    : m_type(Number)
+    : m_type(Type::Number)
     , m_bool(v != 0)
     , m_num(static_cast<double>(v))
 {
@@ -38,7 +38,7 @@ JsonValue::JsonValue(int v)
 
 // 浮点 Number
 JsonValue::JsonValue(double v)
-    : m_type(Number)
+    : m_type(Type::Number)
     , m_bool(v != 0.0)
     , m_num(v)
 {
@@ -46,7 +46,7 @@ JsonValue::JsonValue(double v)
 
 // C 字符串；空指针当空串
 JsonValue::JsonValue(const char* v)
-    : m_type(String)
+    : m_type(Type::String)
     , m_bool(false)
     , m_num(0)
     , m_str(v ? v : "")
@@ -55,7 +55,7 @@ JsonValue::JsonValue(const char* v)
 
 // std::string
 JsonValue::JsonValue(const std::string& v)
-    : m_type(String)
+    : m_type(Type::String)
     , m_bool(false)
     , m_num(0)
     , m_str(v)
@@ -65,16 +65,16 @@ JsonValue::JsonValue(const std::string& v)
 // 按类型转布尔；Null 用默认值
 bool JsonValue::toBool(bool def) const
 {
-    if (m_type == Null) {
+    if (m_type == Type::Null) {
         return def;
     }
-    if (m_type == Bool) {
+    if (m_type == Type::Bool) {
         return m_bool;
     }
-    if (m_type == Number) {
+    if (m_type == Type::Number) {
         return m_num != 0.0;
     }
-    if (m_type == String) {
+    if (m_type == Type::String) {
         return m_str == "1" || m_str == "true" || m_str == "True";
     }
     return def;
@@ -83,16 +83,16 @@ bool JsonValue::toBool(bool def) const
 // 按类型转 int；字符串走 atoi
 int JsonValue::toInt(int def) const
 {
-    if (m_type == Null) {
+    if (m_type == Type::Null) {
         return def;
     }
-    if (m_type == Number) {
+    if (m_type == Type::Number) {
         return static_cast<int>(m_num);
     }
-    if (m_type == Bool) {
+    if (m_type == Type::Bool) {
         return m_bool ? 1 : 0;
     }
-    if (m_type == String) {
+    if (m_type == Type::String) {
         return atoi(m_str.c_str());
     }
     return def;
@@ -101,16 +101,16 @@ int JsonValue::toInt(int def) const
 // 按类型转 double；字符串走 atof
 double JsonValue::toDouble(double def) const
 {
-    if (m_type == Null) {
+    if (m_type == Type::Null) {
         return def;
     }
-    if (m_type == Number) {
+    if (m_type == Type::Number) {
         return m_num;
     }
-    if (m_type == Bool) {
+    if (m_type == Type::Bool) {
         return m_bool ? 1.0 : 0.0;
     }
-    if (m_type == String) {
+    if (m_type == Type::String) {
         return atof(m_str.c_str());
     }
     return def;
@@ -119,13 +119,13 @@ double JsonValue::toDouble(double def) const
 // 字符串原样；布尔 true/false；整数无小数否则 %.17g
 std::string JsonValue::toString() const
 {
-    if (m_type == String) {
+    if (m_type == Type::String) {
         return m_str;
     }
-    if (m_type == Bool) {
+    if (m_type == Type::Bool) {
         return m_bool ? "true" : "false";
     }
-    if (m_type == Number) {
+    if (m_type == Type::Number) {
         char buf[64];
         if (m_num == static_cast<double>(static_cast<int>(m_num))
             && m_num >= -2147483647.0 && m_num <= 2147483647.0) {
@@ -141,10 +141,10 @@ std::string JsonValue::toString() const
 // 数组长度或对象键数
 int JsonValue::size() const
 {
-    if (m_type == Array) {
+    if (m_type == Type::Array) {
         return static_cast<int>(m_arr.size());
     }
-    if (m_type == Object) {
+    if (m_type == Type::Object) {
         return static_cast<int>(m_obj.size());
     }
     return 0;
@@ -153,7 +153,7 @@ int JsonValue::size() const
 // 数组下标；越界返回 Null
 JsonValue JsonValue::at(int i) const
 {
-    if (m_type != Array || i < 0 || i >= static_cast<int>(m_arr.size())) {
+    if (m_type != Type::Array || i < 0 || i >= static_cast<int>(m_arr.size())) {
         return JsonValue();
     }
     return m_arr[static_cast<size_t>(i)];
@@ -162,7 +162,7 @@ JsonValue JsonValue::at(int i) const
 // 清空为数组
 void JsonValue::makeArray()
 {
-    m_type = Array;
+    m_type = Type::Array;
     m_arr.clear();
     m_obj.clear();
     m_str.clear();
@@ -171,7 +171,7 @@ void JsonValue::makeArray()
 // 清空为对象
 void JsonValue::makeObject()
 {
-    m_type = Object;
+    m_type = Type::Object;
     m_arr.clear();
     m_obj.clear();
     m_str.clear();
@@ -180,7 +180,7 @@ void JsonValue::makeObject()
 // 追加到数组；非数组则先转数组
 void JsonValue::append(const JsonValue& v)
 {
-    if (m_type != Array) {
+    if (m_type != Type::Array) {
         makeArray();
     }
     m_arr.push_back(v);
@@ -189,7 +189,7 @@ void JsonValue::append(const JsonValue& v)
 // 对象是否含该键
 bool JsonValue::contains(const std::string& key) const
 {
-    if (m_type != Object) {
+    if (m_type != Type::Object) {
         return false;
     }
     return m_obj.find(key) != m_obj.end();
@@ -198,7 +198,7 @@ bool JsonValue::contains(const std::string& key) const
 // 取对象字段；缺失返回 Null
 JsonValue JsonValue::value(const std::string& key) const
 {
-    if (m_type != Object) {
+    if (m_type != Type::Object) {
         return JsonValue();
     }
     std::map<std::string, JsonValue>::const_iterator it = m_obj.find(key);
@@ -211,7 +211,7 @@ JsonValue JsonValue::value(const std::string& key) const
 // 写对象字段；非对象则先转对象
 void JsonValue::set(const std::string& key, const JsonValue& v)
 {
-    if (m_type != Object) {
+    if (m_type != Type::Object) {
         makeObject();
     }
     m_obj[key] = v;
@@ -588,19 +588,19 @@ static void escapeTo(std::string* o, const std::string& s)
 static void dump(const JsonValue& v, std::string* o, bool pretty, int indent)
 {
     switch (v.type()) {
-    case JsonValue::Null:
+    case JsonValue::Type::Null:
         o->append("null");
         break;
-    case JsonValue::Bool:
+    case JsonValue::Type::Bool:
         o->append(v.toBool() ? "true" : "false");
         break;
-    case JsonValue::Number:
+    case JsonValue::Type::Number:
         o->append(v.toString());
         break;
-    case JsonValue::String:
+    case JsonValue::Type::String:
         escapeTo(o, v.toString());
         break;
-    case JsonValue::Array: {
+    case JsonValue::Type::Array: {
         o->push_back('[');
         const int n = v.size();
         for (int i = 0; i < n; ++i) {
@@ -620,7 +620,7 @@ static void dump(const JsonValue& v, std::string* o, bool pretty, int indent)
         o->push_back(']');
         break;
     }
-    case JsonValue::Object: {
+    case JsonValue::Type::Object: {
         // 对象键按 std::map 顺序（字典序）输出
         o->push_back('{');
         const std::map<std::string, JsonValue>& m = v.object();
@@ -668,37 +668,37 @@ JsonValue::Type JsonValue::type() const
 // 是否为空
 bool JsonValue::isNull() const
 {
-    return m_type == Null;
+    return m_type == Type::Null;
 }
 
 // 是否对象
 bool JsonValue::isObject() const
 {
-    return m_type == Object;
+    return m_type == Type::Object;
 }
 
 // 是否数组
 bool JsonValue::isArray() const
 {
-    return m_type == Array;
+    return m_type == Type::Array;
 }
 
 // 是否文本
 bool JsonValue::isString() const
 {
-    return m_type == String;
+    return m_type == Type::String;
 }
 
 // 是否数字
 bool JsonValue::isNumber() const
 {
-    return m_type == Number;
+    return m_type == Type::Number;
 }
 
 // 是否布尔
 bool JsonValue::isBool() const
 {
-    return m_type == Bool;
+    return m_type == Type::Bool;
 }
 
 // 底层数组

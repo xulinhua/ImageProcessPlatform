@@ -1,6 +1,6 @@
 /**
  * @file GeomOps.cpp
- * @brief GeomOps实现
+ * @brief GeomOps 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

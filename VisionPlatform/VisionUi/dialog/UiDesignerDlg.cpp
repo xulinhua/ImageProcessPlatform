@@ -27,13 +27,13 @@ namespace Vision {
 QString UiDesignerDlg::kindTitle(UiWidgetKind k)
 {
     switch (k) {
-    case UiWImageView: return T("图像窗");
-    case UiWLabel: return T("标签");
-    case UiWValue: return T("数值");
-    case UiWOkNg: return T("OK/NG");
-    case UiWRunOnce: return T("单次运行");
-    case UiWLoop: return T("循环运行");
-    case UiWButton: return T("按钮");
+    case UiWidgetKind::UiWImageView: return T("图像窗");
+    case UiWidgetKind::UiWLabel: return T("标签");
+    case UiWidgetKind::UiWValue: return T("数值");
+    case UiWidgetKind::UiWOkNg: return T("OK/NG");
+    case UiWidgetKind::UiWRunOnce: return T("单次运行");
+    case UiWidgetKind::UiWLoop: return T("循环运行");
+    case UiWidgetKind::UiWButton: return T("按钮");
     default: return T("控件");
     }
 }
@@ -78,20 +78,20 @@ UiDesignerDlg::UiDesignerDlg(Solution* sol, QWidget* parent)
 
     m_palette = new QListWidget(this);
     m_palette->setFixedWidth(140);
-    m_palette->addItem(kindTitle(UiWImageView));
-    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWImageView));
-    m_palette->addItem(kindTitle(UiWLabel));
-    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWLabel));
-    m_palette->addItem(kindTitle(UiWValue));
-    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWValue));
-    m_palette->addItem(kindTitle(UiWOkNg));
-    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWOkNg));
-    m_palette->addItem(kindTitle(UiWRunOnce));
-    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWRunOnce));
-    m_palette->addItem(kindTitle(UiWLoop));
-    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWLoop));
-    m_palette->addItem(kindTitle(UiWButton));
-    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWButton));
+    m_palette->addItem(kindTitle(UiWidgetKind::UiWImageView));
+    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWidgetKind::UiWImageView));
+    m_palette->addItem(kindTitle(UiWidgetKind::UiWLabel));
+    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWidgetKind::UiWLabel));
+    m_palette->addItem(kindTitle(UiWidgetKind::UiWValue));
+    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWidgetKind::UiWValue));
+    m_palette->addItem(kindTitle(UiWidgetKind::UiWOkNg));
+    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWidgetKind::UiWOkNg));
+    m_palette->addItem(kindTitle(UiWidgetKind::UiWRunOnce));
+    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWidgetKind::UiWRunOnce));
+    m_palette->addItem(kindTitle(UiWidgetKind::UiWLoop));
+    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWidgetKind::UiWLoop));
+    m_palette->addItem(kindTitle(UiWidgetKind::UiWButton));
+    m_palette->item(m_palette->count() - 1)->setData(Qt::UserRole, static_cast<int>(UiWidgetKind::UiWButton));
     QVBoxLayout* left = new QVBoxLayout();
     left->addWidget(new QLabel(T("控件板"), this));
     left->addWidget(m_palette, 1);
@@ -241,14 +241,14 @@ void UiDesignerDlg::onAddWidget()
     w.kind = static_cast<UiWidgetKind>(it->data(Qt::UserRole).toInt());
     w.x = 40 + static_cast<int>(m_page.widgets.size()) * 12;
     w.y = 40 + static_cast<int>(m_page.widgets.size()) * 12;
-    w.w = (w.kind == UiWImageView) ? 320 : 120;
-    w.h = (w.kind == UiWImageView) ? 240 : 36;
+    w.w = (w.kind == UiWidgetKind::UiWImageView) ? 320 : 120;
+    w.h = (w.kind == UiWidgetKind::UiWImageView) ? 240 : 36;
     w.text = ss(kindTitle(w.kind));
-    if (w.kind == UiWRunOnce) {
+    if (w.kind == UiWidgetKind::UiWRunOnce) {
         w.action = "runOnce";
-    } else if (w.kind == UiWLoop) {
+    } else if (w.kind == UiWidgetKind::UiWLoop) {
         w.action = "loop";
-    } else if (w.kind == UiWButton) {
+    } else if (w.kind == UiWidgetKind::UiWButton) {
         w.action = "stop";
     }
     m_page.widgets.push_back(w);

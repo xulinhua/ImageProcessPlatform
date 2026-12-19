@@ -1,6 +1,6 @@
 /**
  * @file QtGeom.h
- * @brief QtGeom头文件
+ * @brief 提供显示层中点、矩形、线型、颜色和字符串在 HsCommData 类型与 Qt 类型之间的内联转换函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -62,13 +62,13 @@ inline HsCommData::IRect fromQ(const QRect& r)
 inline Qt::PenStyle toQ(HsCommData::LineStyle line)
 {
     switch (line) {
-    case HsCommData::LineDash:
+    case HsCommData::LineStyle::LineDash:
         return Qt::DashLine;
-    case HsCommData::LineDot:
+    case HsCommData::LineStyle::LineDot:
         return Qt::DotLine;
-    case HsCommData::LineDashDot:
+    case HsCommData::LineStyle::LineDashDot:
         return Qt::DashDotLine;
-    case HsCommData::LineSolid:
+    case HsCommData::LineStyle::LineSolid:
     default:
         return Qt::SolidLine;
     }

@@ -1,6 +1,6 @@
 /**
  * @file AppSettings.cpp
- * @brief AppSettings实现
+ * @brief AppSettings 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -13,13 +13,13 @@ namespace Vision {
 
 void AppSettings::resetPermsToDefault()
 {
-    permScope = PermScopeUnified;
+    permScope = static_cast<int>(PermScope::PermScopeUnified);
     permNodes.clear();
 }
 
 bool AppSettings::nodeGranted(UserRole role, const std::string& id, bool* found) const
 {
-    if (role == RoleFactory) {
+    if (role == UserRole::RoleFactory) {
         if (found) {
             *found = true;
         }
@@ -38,10 +38,10 @@ bool AppSettings::nodeGranted(UserRole role, const std::string& id, bool* found)
                 return true;
             }
         }
-        if (role == RoleAdmin) {
+        if (role == UserRole::RoleAdmin) {
             return permNodes[i].admin;
         }
-        if (role == RoleEngineer) {
+        if (role == UserRole::RoleEngineer) {
             return permNodes[i].eng;
         }
         return permNodes[i].op;
@@ -124,9 +124,9 @@ bool AppSettings::shouldPopupJobResult(bool ok, bool isException) const
 std::string startupAppModeTitle(StartupAppMode m)
 {
     switch (m) {
-    case StartupModeRuntime:
+    case StartupAppMode::StartupModeRuntime:
         return Translate::tr("运行");
-    case StartupModeDesign:
+    case StartupAppMode::StartupModeDesign:
     default:
         return Translate::tr("设计");
     }
@@ -136,9 +136,9 @@ std::string startupAppModeTitle(StartupAppMode m)
 std::string closeMainWindowActionTitle(CloseMainWindowAction a)
 {
     switch (a) {
-    case CloseActionMinimizeTray:
+    case CloseMainWindowAction::CloseActionMinimizeTray:
         return Translate::tr("最小化到托盘（后续版本）");
-    case CloseActionExit:
+    case CloseMainWindowAction::CloseActionExit:
     default:
         return Translate::tr("退出程序");
     }
@@ -147,19 +147,19 @@ std::string closeMainWindowActionTitle(CloseMainWindowAction a)
 // 整数转启动模式，越界回设计态
 StartupAppMode startupAppModeFromInt(int v)
 {
-    if (v == StartupModeRuntime) {
-        return StartupModeRuntime;
+    if (v == static_cast<int>(StartupAppMode::StartupModeRuntime)) {
+        return StartupAppMode::StartupModeRuntime;
     }
-    return StartupModeDesign;
+    return StartupAppMode::StartupModeDesign;
 }
 
 // 整数转关闭行为，越界回退出
 CloseMainWindowAction closeMainWindowActionFromInt(int v)
 {
-    if (v == CloseActionMinimizeTray) {
-        return CloseActionMinimizeTray;
+    if (v == static_cast<int>(CloseMainWindowAction::CloseActionMinimizeTray)) {
+        return CloseMainWindowAction::CloseActionMinimizeTray;
     }
-    return CloseActionExit;
+    return CloseMainWindowAction::CloseActionExit;
 }
 
 }

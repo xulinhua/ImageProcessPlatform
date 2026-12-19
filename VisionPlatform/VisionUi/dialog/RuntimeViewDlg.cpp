@@ -1,6 +1,6 @@
 /**
  * @file RuntimeViewDlg.cpp
- * @brief RuntimeViewDlg实现
+ * @brief RuntimeViewDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -250,12 +250,12 @@ RuntimeViewDlg::RuntimeViewDlg(Solution* sol, StationCfg* st, QWidget* parent)
 
     m_shellLayout = new QComboBox(this);
     // Title 返回 UTF-8 源字符串
-    m_shellLayout->addItem(QString::fromUtf8(runtimeStationLayoutTitle(RuntimeStationsTabs).c_str()),
-                           static_cast<int>(RuntimeStationsTabs));
-    m_shellLayout->addItem(QString::fromUtf8(runtimeStationLayoutTitle(RuntimeStationsTiles).c_str()),
-                           static_cast<int>(RuntimeStationsTiles));
+    m_shellLayout->addItem(QString::fromUtf8(runtimeStationLayoutTitle(RuntimeStationLayout::RuntimeStationsTabs).c_str()),
+                           static_cast<int>(RuntimeStationLayout::RuntimeStationsTabs));
+    m_shellLayout->addItem(QString::fromUtf8(runtimeStationLayoutTitle(RuntimeStationLayout::RuntimeStationsTiles).c_str()),
+                           static_cast<int>(RuntimeStationLayout::RuntimeStationsTiles));
     if (sol) {
-        m_shellLayout->setCurrentIndex(sol->runtimeStationLayout == RuntimeStationsTiles ? 1 : 0);
+        m_shellLayout->setCurrentIndex(sol->runtimeStationLayout == RuntimeStationLayout::RuntimeStationsTiles ? 1 : 0);
     }
 
     m_stationCombo = new QComboBox(this);

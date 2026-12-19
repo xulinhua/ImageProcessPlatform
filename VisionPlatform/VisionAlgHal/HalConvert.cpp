@@ -1,6 +1,6 @@
 /**
  * @file HalConvert.cpp
- * @brief HalConvert实现
+ * @brief HalConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -36,8 +36,8 @@ bool frameToHImageGray(const HsCommData::HsImage& fb, HalconCpp::HImage* out, st
         }
         return false;
     }
-    HsCommData::HsImage gray = HsCommData::HsImage::make(fb.width, fb.height, HsCommData::PixelByte,
-                                                        HsCommData::EncodeMono, fb.frameId);
+    HsCommData::HsImage gray = HsCommData::HsImage::make(fb.width, fb.height, HsCommData::PixelKind::PixelByte,
+                                                        HsCommData::PixelEncoding::EncodeMono, fb.frameId);
     if (gray.pixels.empty()) {
         if (err) {
             *err = "alloc gray failed";
@@ -116,7 +116,7 @@ bool hImageToFrame(const HalconCpp::HImage& img, int64_t frameId, HsCommData::Hs
                 return false;
             }
             HsCommData::HsImage fb = HsCommData::HsImage::make(static_cast<int>(w), static_cast<int>(h),
-                                                                HsCommData::PixelByte, HsCommData::EncodeRgb, frameId);
+                                                                HsCommData::PixelKind::PixelByte, HsCommData::PixelEncoding::EncodeRgb, frameId);
             const unsigned char* r = static_cast<const unsigned char*>(pr);
             const unsigned char* g = static_cast<const unsigned char*>(pg);
             const unsigned char* b = static_cast<const unsigned char*>(pb);
@@ -143,7 +143,7 @@ bool hImageToFrame(const HalconCpp::HImage& img, int64_t frameId, HsCommData::Hs
             return false;
         }
         HsCommData::HsImage fb = HsCommData::HsImage::make(static_cast<int>(w), static_cast<int>(h),
-                                                            HsCommData::PixelByte, HsCommData::EncodeMono, frameId);
+                                                            HsCommData::PixelKind::PixelByte, HsCommData::PixelEncoding::EncodeMono, frameId);
         const size_t n = static_cast<size_t>(w) * static_cast<size_t>(h);
         if (ptr && n > 0 && !fb.pixels.empty()) {
             memcpy(&fb.pixels[0], ptr, n);

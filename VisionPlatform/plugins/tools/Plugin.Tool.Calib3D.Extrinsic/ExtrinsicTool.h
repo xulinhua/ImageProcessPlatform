@@ -1,7 +1,16 @@
+/**
+ * @file ExtrinsicTool.h
+ * @brief 声明多相机外参工具，由参数或位姿口输出外参位姿
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_Extrinsic_TOOL_H
 #define VISION_Extrinsic_TOOL_H
 #include "ToolBase.h"
 namespace Vision {
+/** @brief 多相机外参工具：由参数或位姿口输出外参位姿 */
 class ExtrinsicTool : public ToolBase {
 public:
     std::string toolName() const;

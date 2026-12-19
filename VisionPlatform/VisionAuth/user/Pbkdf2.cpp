@@ -1,6 +1,6 @@
 /**
  * @file Pbkdf2.cpp
- * @brief Pbkdf2实现
+ * @brief Pbkdf2 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

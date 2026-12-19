@@ -1,6 +1,6 @@
 /**
  * @file HalObjectConvert.cpp
- * @brief HalObjectConvert实现
+ * @brief HalObjectConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -104,7 +104,7 @@ static HObject geomCellToRegion(const HsCommData::HsObject& obj, int index)
     }
     const ObjectKind k = obj.kindAt(index);
     // 轴对齐矩形的 w、h 是像素数，Halcon 要闭区间的右下角
-    if (k == ObjRect1) {
+    if (k == ObjectKind::ObjRect1) {
         const Rect1P* rc = obj.rect1At(index);
         if (!rc) {
             return r;
@@ -116,7 +116,7 @@ static HObject geomCellToRegion(const HsCommData::HsObject& obj, int index)
         GenRectangle1(&r, r1, c1, r2, c2);
         return r;
     }
-    if (k == ObjRect2) {
+    if (k == ObjectKind::ObjRect2) {
         const Rect2P* rc = obj.rect2At(index);
         if (!rc) {
             return r;
@@ -125,7 +125,7 @@ static HObject geomCellToRegion(const HsCommData::HsObject& obj, int index)
         return r;
     }
     // 椭圆当前用同中心、同角度、半边长取 ra/rb 的旋转矩形生成
-    if (k == ObjEllipse) {
+    if (k == ObjectKind::ObjEllipse) {
         const EllipseP* e = obj.ellipseAt(index);
         if (!e) {
             return r;
@@ -133,7 +133,7 @@ static HObject geomCellToRegion(const HsCommData::HsObject& obj, int index)
         GenRectangle2(&r, e->c.y, e->c.x, e->phi, e->ra, e->rb);
         return r;
     }
-    if (k == ObjCircle) {
+    if (k == ObjectKind::ObjCircle) {
         const CircleP* c = obj.circleAt(index);
         if (!c) {
             return r;
@@ -142,14 +142,14 @@ static HObject geomCellToRegion(const HsCommData::HsObject& obj, int index)
         return r;
     }
     // 线和两点轮廓按半径 8 膨胀成条带；多点轮廓按闭合多边形填充
-    if (k == ObjLine) {
+    if (k == ObjectKind::ObjLine) {
         const LineP* ln = obj.lineAt(index);
         if (!ln) {
             return r;
         }
         return lineStripRegion(ln->a.x, ln->a.y, ln->b.x, ln->b.y, 8.0);
     }
-    if (k == ObjContour) {
+    if (k == ObjectKind::ObjContour) {
         const HsContour* c = obj.contourAt(index);
         if (c && c->ptCount() >= 2) {
             if (c->ptCount() == 2) {
@@ -165,7 +165,7 @@ static HObject geomCellToRegion(const HsCommData::HsObject& obj, int index)
         }
         return r;
     }
-    if (k == ObjRegion) {
+    if (k == ObjectKind::ObjRegion) {
         const HsRegion* reg = obj.regionAt(index);
         if (reg && !reg->runsEmpty()) {
             return hsRegionToHObject(*reg);
@@ -201,7 +201,7 @@ HObject hsObjectToHObject(const HsCommData::HsObject& obj, int imgW, int imgH)
     bool first = true;
     const int n = obj.count();
     for (int i = 0; i < n; ++i) {
-        if (obj.kindAt(i) == HsCommData::ObjImage) {
+        if (obj.kindAt(i) == HsCommData::ObjectKind::ObjImage) {
             continue;
         }
         unionInto(&acc, &first, geomCellToRegion(obj, i));
@@ -227,7 +227,7 @@ HObject hsRegionsToHObject(const std::vector<HsCommData::HsObject>& regs, int im
         }
         const int n = obj.count();
         for (int ei = 0; ei < n; ++ei) {
-            if (obj.kindAt(ei) != HsCommData::ObjRegion) {
+            if (obj.kindAt(ei) != HsCommData::ObjectKind::ObjRegion) {
                 continue;
             }
             const HsCommData::HsRegion* reg = obj.regionAt(ei);

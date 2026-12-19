@@ -1,6 +1,6 @@
 /**
  * @file VersionDlg.cpp
- * @brief VersionDlg实现
+ * @brief VersionDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -89,7 +89,7 @@ VersionDlg::VersionDlg(QWidget* parent)
 
     // 工具表：6 个固定列，每种算法库一列，末尾空列拉伸
     m_tools = new QTableWidget(this);
-    const int libCols = static_cast<int>(AlgLibKindMax);
+    const int libCols = static_cast<int>(AlgLibKind::AlgLibKindMax);
     const int stretchCol = 6 + libCols;
     m_tools->setColumnCount(stretchCol + 1);
     QStringList headers;
@@ -159,14 +159,14 @@ void VersionDlg::fillTables()
         const QString yes = T("是");
         const QString no = QString(QLatin1String("-"));
         std::vector<QString> libs;
-        const int nLib = static_cast<int>(AlgLibKindMax);
+        const int nLib = static_cast<int>(AlgLibKind::AlgLibKindMax);
         for (int k = 0; k < nLib; ++k) {
             libs.push_back(v.hasAlgLib[k] ? yes : no);
         }
         setToolRow(m_tools, i, qs(v.id), qs(v.name), qs(v.version), mtime, typeTitle, algo, libs);
     }
     // 数据列按文字宽度，多出的宽度留给最后一列空列
-    for (int c = 0; c < 6 + static_cast<int>(AlgLibKindMax); ++c) {
+    for (int c = 0; c < 6 + static_cast<int>(AlgLibKind::AlgLibKindMax); ++c) {
         m_tools->resizeColumnToContents(c);
     }
 }

@@ -1,6 +1,6 @@
 /**
  * @file Job.h
- * @brief Job头文件
+ * @brief Job 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

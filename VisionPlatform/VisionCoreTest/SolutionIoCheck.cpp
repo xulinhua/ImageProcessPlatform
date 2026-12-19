@@ -156,8 +156,8 @@ private:
         JobCfg job;
         job.id = jobId;
         job.name = "job";
-        job.execMode = ExecCalled;
-        job.root.kind = GroupSequence;
+        job.execMode = ExecWay::ExecCalled;
+        job.root.kind = GroupKind::GroupSequence;
         job.root.id = ObjectId::create();
 
         ToolCfg tool;

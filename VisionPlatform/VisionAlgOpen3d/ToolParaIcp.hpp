@@ -1,18 +1,29 @@
+/**
+ * @file ToolParaIcp.hpp
+ * @brief Open3D 算法库中 ICP 配准的参数类型，保存最大对应距离、最大迭代次数和 fitness 上限
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_TOOLPARAICP_H
 #define VISION_TOOLPARAICP_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief ICP 运行参数在参数表里的键名 */
 struct IcpKey {
     static constexpr const char* maxCorr = "maxCorr";
     static constexpr const char* maxIter = "maxIter";
     static constexpr const char* minFitness = "minFitness";
 };
+/** @brief ICP 配准算法的参数对象，从 ToolParam 读出运行参数 */
 class ToolParaIcp : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaIcp"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief ICP 运行参数：最大对应距离、最大迭代次数和 fitness 上限 */
     struct Run {
         double maxCorr;
         int maxIter;

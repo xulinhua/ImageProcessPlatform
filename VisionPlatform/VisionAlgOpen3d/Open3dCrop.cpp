@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Open3dCrop.cpp
  * @brief 点云轴对齐盒裁剪（Open3D）
  * @author Hoson
@@ -25,7 +25,9 @@ const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "点云轴对齐盒裁剪" } };
 }
 
 std::vector<VerNote> Open3dCrop::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 shot_err_ 置 0，裁剪结果在 Crop 后写入
 Open3dCrop::Open3dCrop() : shot_err_(0) {}
+// 析构体为空
 Open3dCrop::~Open3dCrop() {}
 
 int Open3dCrop::tool_reset()
@@ -78,8 +80,8 @@ int Open3dCrop::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -93,6 +95,7 @@ int Open3dCrop::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     *out = result_; return shot_err_;
 }
 
+// AABB 裁剪：按 min/max XYZ 建盒后 Crop，输出盒内点云
 int Open3dCrop::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) return HS_ERR_NULL;

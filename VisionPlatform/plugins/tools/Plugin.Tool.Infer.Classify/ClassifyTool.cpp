@@ -182,6 +182,7 @@ void ClassifyTool::writeLabel(ToolOut* out) const
     out->labels.push_back(lab);
 }
 
+// 检查模型文件后经 ONNX 算法库做分类，并写回标签与原图
 ToolOut ClassifyTool::execute(const ToolIn& in)
 {
     std::string err;
@@ -194,7 +195,7 @@ ToolOut ClassifyTool::execute(const ToolIn& in)
         return out;
     }
     ToolIn shot = in;
-    shot.algLib = AlgLibOnnx;
+    shot.algLib = AlgLibKind::AlgLibOnnx;
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) {
         out.message = "未登记推理算法";
@@ -204,6 +205,7 @@ ToolOut ClassifyTool::execute(const ToolIn& in)
     return out;
 }
 
+// 新建 ClassifyTool，copyInstanceDataFrom 本实例后返回
 ToolBase* ClassifyTool::clone() const
 {
     ClassifyTool* p = new ClassifyTool();

@@ -44,10 +44,12 @@ CvCalibPlate::CvCalibPlate()
 {
 }
 
+// 析构体为空
 CvCalibPlate::~CvCalibPlate()
 {
 }
 
+// 返回新建的空 CvCalibPlate 实例
 AlgToolBase* CvCalibPlate::clone() const
 {
 	return new CvCalibPlate();
@@ -60,7 +62,7 @@ std::string CvCalibPlate::tool_name() const
 
 AlgLibKind CvCalibPlate::alg_lib() const
 {
-	return AlgLibCv;
+	return AlgLibKind::AlgLibCv;
 }
 
 std::string CvCalibPlate::version() const
@@ -73,10 +75,12 @@ std::vector<VerNote> CvCalibPlate::version_notes() const
 	return verNotesFrom(kNotes_CvCalibPlate, static_cast<int>(sizeof(kNotes_CvCalibPlate) / sizeof(kNotes_CvCalibPlate[0])));
 }
 
+// 无持久化模型，函数体为空（标定图在当拍输入）
 void CvCalibPlate::init(const std::string&)
 {
 }
 
+// 无落盘内容，函数体为空
 void CvCalibPlate::save(const std::string&)
 {
 }
@@ -313,6 +317,7 @@ int CvCalibPlate::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
 	return HS_OK;
 }
 
+// 标定板流水线：输入处理→算法→公差判定→写回结果与耗时
 int CvCalibPlate::execute(const AlgToolIn& in, AlgToolOut* out)
 {
 	if (out == nullptr) {
@@ -351,10 +356,12 @@ CvCalibPlane::CvCalibPlane()
 {
 }
 
+// 析构体为空
 CvCalibPlane::~CvCalibPlane()
 {
 }
 
+// 返回新建的空 CvCalibPlane 实例
 AlgToolBase* CvCalibPlane::clone() const
 {
 	return new CvCalibPlane();
@@ -367,7 +374,7 @@ std::string CvCalibPlane::tool_name() const
 
 AlgLibKind CvCalibPlane::alg_lib() const
 {
-	return AlgLibCv;
+	return AlgLibKind::AlgLibCv;
 }
 
 std::string CvCalibPlane::version() const
@@ -427,6 +434,7 @@ int CvCalibPlane::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
 	return shot_err_;
 }
 
+// 标定平面流水线：输入处理→算法→公差判定→写回结果与耗时
 int CvCalibPlane::execute(const AlgToolIn& in, AlgToolOut* out)
 {
 	if (out == nullptr) {

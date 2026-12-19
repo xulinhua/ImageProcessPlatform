@@ -1,6 +1,6 @@
 /**
  * @file IconAssets.h
- * @brief IconAssets头文件
+ * @brief IconAssets 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

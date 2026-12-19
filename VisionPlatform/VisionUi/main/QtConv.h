@@ -1,6 +1,6 @@
 /**
  * @file QtConv.h
- * @brief QtConv头文件
+ * @brief QtConv 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -80,15 +80,15 @@ inline QVector<HsCommData::Graphic> qg(const std::vector<HsCommData::HsObject>& 
 
 /** @brief 像素排列转窗口底图编码。非 8bit 交错不在这里显示 */
     inline QString frameEncoding(const HsCommData::HsImage& fb) {
-    if (fb.kind != HsCommData::PixelByte) {
+    if (fb.kind != HsCommData::PixelKind::PixelByte) {
         return QString();
     }
     switch (fb.encoding) {
-    case HsCommData::EncodeMono: return QStringLiteral("mono8");
-    case HsCommData::EncodeRgb:  return QStringLiteral("rgb8");
-    case HsCommData::EncodeBgr:  return QStringLiteral("bgr8");
-    case HsCommData::EncodeRgba: return QStringLiteral("rgba8");
-    case HsCommData::EncodeBgra: return QStringLiteral("bgra8");
+    case HsCommData::PixelEncoding::EncodeMono: return QStringLiteral("mono8");
+    case HsCommData::PixelEncoding::EncodeRgb:  return QStringLiteral("rgb8");
+    case HsCommData::PixelEncoding::EncodeBgr:  return QStringLiteral("bgr8");
+    case HsCommData::PixelEncoding::EncodeRgba: return QStringLiteral("rgba8");
+    case HsCommData::PixelEncoding::EncodeBgra: return QStringLiteral("bgra8");
     default:                     return QString();
     }
 }

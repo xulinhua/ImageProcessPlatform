@@ -7,6 +7,7 @@
  */
 
 #include "HtmlReportWriter.h"
+#include "ParamKeys.h"
 #include "FileDocument.h"
 #include <algorithm>
 #include <cmath>
@@ -24,6 +25,7 @@ HtmlReportWriter::HtmlReportWriter(const ReportDocument& doc)
 {
 }
 
+// 生成 HTML 文本并写入指定路径
 bool HtmlReportWriter::save(const std::string& path, std::string* error)
 {
     return TxtDocument::writeText(path, buildHtml(), true, error);

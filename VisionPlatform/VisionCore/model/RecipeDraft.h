@@ -1,6 +1,6 @@
 /**
  * @file RecipeDraft.h
- * @brief RecipeDraft头文件
+ * @brief RecipeDraft 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -22,7 +22,7 @@ struct VISIONCORE_API ToolRecipe {
     ObjectId deviceId;            ///< 绑定设备
     AlgLibKind algLib;            ///< 算法库
     /** @brief 默认 Halcon 算法库 */
-    ToolRecipe() : algLib(AlgLibHal) {}
+    ToolRecipe() : algLib(AlgLibKind::AlgLibHal) {}
     /** @brief 从配置加载配方字段 */
     void loadFrom(const ToolCfg& t);
     /** @brief 写回配方字段 */
@@ -70,8 +70,8 @@ struct VISIONCORE_API DeviceRecipe {
 
     /** @brief 种类与相机后端均未定 */
     DeviceRecipe()
-        : kind(DeviceKindUndefined)
-        , cameraBackend(CameraBackendUndefined)
+        : kind(DeviceKind::DeviceKindUndefined)
+        , cameraBackend(CameraBackend::CameraBackendUndefined)
     {}
     /** @brief 从 HardwareDevice 加载 */
     void loadFrom(const HardwareDevice& d);

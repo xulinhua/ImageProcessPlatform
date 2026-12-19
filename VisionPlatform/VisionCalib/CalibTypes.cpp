@@ -1,6 +1,6 @@
 /**
  * @file CalibTypes.cpp
- * @brief CalibTypes实现
+ * @brief CalibTypes 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -12,12 +12,12 @@ namespace Vision {
 
 // 默认标定参数
 CalibParam::CalibParam()
-    : plateKind(CalibPlateKindUndefined)
+    : plateKind(CalibPlateKind::CalibPlateKindUndefined)
     , rows(0)
     , cols(0)
     , spacingMm(1.0)
     , thicknessMm(0.0)
-    , planeFit(CalibFitAffine)
+    , planeFit(CalibPlaneFit::CalibFitAffine)
     , residualMaxPx(0.5)
     , residualMaxMm(0.5)
     , angleRefDeg(0.0)
@@ -28,8 +28,8 @@ CalibParam::CalibParam()
 // 空的相机模型
 CamModel::CamModel()
     : present(false)
-    , status(CalibDraft)
-    , source(CalibSourceUndefined)
+    , status(CalibStatus::CalibDraft)
+    , source(CalibSource::CalibSourceUndefined)
     , rms(0.0)
     , maxResidual(0.0)
     , fx(0.0)
@@ -41,7 +41,7 @@ CamModel::CamModel()
     , k3(0.0)
     , p1(0.0)
     , p2(0.0)
-    , plateKind(CalibPlateKindUndefined)
+    , plateKind(CalibPlateKind::CalibPlateKindUndefined)
     , rows(0)
     , cols(0)
     , spacingMm(0.0)
@@ -60,11 +60,11 @@ PlaneSample::PlaneSample()
 // 单位矩阵的空平面映射
 PlaneMap::PlaneMap()
     : present(false)
-    , status(CalibDraft)
-    , source(CalibSourceUndefined)
+    , status(CalibStatus::CalibDraft)
+    , source(CalibSource::CalibSourceUndefined)
     , rms(0.0)
     , maxResidual(0.0)
-    , fit(CalibFitAffine)
+    , fit(CalibPlaneFit::CalibFitAffine)
     , mmPerPixel(0.0)
 {
     for (int i = 0; i < 9; ++i) {
@@ -85,8 +85,8 @@ RotateSample::RotateSample()
 // 空的旋转中心
 RotateCenter::RotateCenter()
     : present(false)
-    , status(CalibDraft)
-    , source(CalibSourceUndefined)
+    , status(CalibStatus::CalibDraft)
+    , source(CalibSource::CalibSourceUndefined)
     , rms(0.0)
     , maxResidual(0.0)
     , imageX(0.0)
@@ -103,8 +103,8 @@ CalibRst::CalibRst()
 
 // 空的历史条目
 CalibHistItem::CalibHistItem()
-    : kind(CalibKindUndefined)
-    , status(CalibExpired)
+    : kind(CalibKind::CalibKindUndefined)
+    , status(CalibStatus::CalibExpired)
 {}
 
 // 零位姿

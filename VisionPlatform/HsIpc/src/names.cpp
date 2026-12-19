@@ -12,6 +12,7 @@
 
 namespace HsIpc {
 
+// 初始化空 DACL 安全描述符，并填好不继承句柄的安全属性
 Security::Security()
 {
     InitializeSecurityDescriptor(&m_sd, SECURITY_DESCRIPTOR_REVISION);
@@ -75,11 +76,13 @@ Kernel::Kernel()
 {
 }
 
+// 调用 close，解除映射并关闭映射、互斥量和事件句柄
 Kernel::~Kernel()
 {
     close();
 }
 
+// 解除映射并关闭映射、互斥量和事件句柄
 void Kernel::close()
 {
     if (m_view) {
@@ -100,6 +103,7 @@ void Kernel::close()
     }
 }
 
+// 按参数创建命名事件、互斥量或文件映射，优先全局命名空间，失败再试本地
 HANDLE Kernel::create(const std::wstring& shortName, bool eventWanted, uint64_t bytes, bool* created)
 {
     if (created) {

@@ -80,6 +80,19 @@ HsImage/bin/
 HsImage/obj/
 HsImage/.vs/
 
+# third_party 下的 Boost/PCL 头文件目录名含 x64、x86、win32、arm，勿被上方平台规则误伤
+!VisionPlatform/third_party/**/x64/
+!VisionPlatform/third_party/**/x64/**
+!VisionPlatform/third_party/**/x86/
+!VisionPlatform/third_party/**/x86/**
+!VisionPlatform/third_party/**/Win32/
+!VisionPlatform/third_party/**/Win32/**
+!VisionPlatform/third_party/**/win32/
+!VisionPlatform/third_party/**/win32/**
+!VisionPlatform/third_party/**/ARM/
+!VisionPlatform/third_party/**/ARM/**
+!VisionPlatform/third_party/**/arm/
+!VisionPlatform/third_party/**/arm/**
 # 仓库内第三方库要入库。上面的 *.dll、*.lib、bin/ 会把新拷进来的文件挡住。
 !VisionPlatform/third_party/**/bin/
 !VisionPlatform/third_party/**/bin/**

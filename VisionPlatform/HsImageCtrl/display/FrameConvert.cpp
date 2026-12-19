@@ -1,6 +1,6 @@
 /**
  * @file FrameConvert.cpp
- * @brief FrameConvert实现
+ * @brief FrameConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -32,7 +32,7 @@ HsCommData::HsImage frameFromQImage(const QImage& img, int64_t frameId)
         return HsCommData::HsImage();
     }
     if (img.format() == QImage::Format_Grayscale8) {
-        HsCommData::HsImage fb = HsCommData::HsImage::make(img.width(), img.height(), HsCommData::PixelByte, HsCommData::EncodeMono, frameId);
+        HsCommData::HsImage fb = HsCommData::HsImage::make(img.width(), img.height(), HsCommData::PixelKind::PixelByte, HsCommData::PixelEncoding::EncodeMono, frameId);
         const int rowBytes = img.width();
         for (int y = 0; y < img.height(); ++y) {
             memcpy(fb.scanLine(y), img.constScanLine(y), static_cast<size_t>(rowBytes));
@@ -45,7 +45,7 @@ HsCommData::HsImage frameFromQImage(const QImage& img, int64_t frameId)
     if (rgb.isNull()) {
         return HsCommData::HsImage();
     }
-    HsCommData::HsImage fb = HsCommData::HsImage::make(rgb.width(), rgb.height(), HsCommData::PixelByte, HsCommData::EncodeRgb, frameId);
+    HsCommData::HsImage fb = HsCommData::HsImage::make(rgb.width(), rgb.height(), HsCommData::PixelKind::PixelByte, HsCommData::PixelEncoding::EncodeRgb, frameId);
     const int rowBytes = rgb.width() * 3;
     for (int y = 0; y < rgb.height(); ++y) {
         memcpy(fb.scanLine(y), rgb.constScanLine(y), static_cast<size_t>(rowBytes));
@@ -60,25 +60,25 @@ QImage qImageFromFrame(const HsCommData::HsImage& fb)
         return QImage();
     }
     // 8 位灰、RGB、RGBA 与 QImage 格式一致，按行拷贝
-    if (fb.kind == HsCommData::PixelByte && fb.encoding == HsCommData::EncodeMono) {
+    if (fb.kind == HsCommData::PixelKind::PixelByte && fb.encoding == HsCommData::PixelEncoding::EncodeMono) {
         QImage img(fb.width, fb.height, QImage::Format_Grayscale8);
         copyRows(&img, fb.pixels.data(), fb.stride, fb.width);
         return img;
     }
-    if (fb.kind == HsCommData::PixelByte && fb.encoding == HsCommData::EncodeRgb) {
+    if (fb.kind == HsCommData::PixelKind::PixelByte && fb.encoding == HsCommData::PixelEncoding::EncodeRgb) {
         QImage img(fb.width, fb.height, QImage::Format_RGB888);
         copyRows(&img, fb.pixels.data(), fb.stride, fb.width * 3);
         return img;
     }
-    if (fb.kind == HsCommData::PixelByte && fb.encoding == HsCommData::EncodeRgba) {
+    if (fb.kind == HsCommData::PixelKind::PixelByte && fb.encoding == HsCommData::PixelEncoding::EncodeRgba) {
         QImage img(fb.width, fb.height, QImage::Format_RGBA8888);
         copyRows(&img, fb.pixels.data(), fb.stride, fb.width * 4);
         return img;
     }
     // BGR / BGRA 逐像素换成 RGB888，BGRA 的透明度丢弃
-    if (fb.kind == HsCommData::PixelByte && (fb.encoding == HsCommData::EncodeBgr || fb.encoding == HsCommData::EncodeBgra)) {
+    if (fb.kind == HsCommData::PixelKind::PixelByte && (fb.encoding == HsCommData::PixelEncoding::EncodeBgr || fb.encoding == HsCommData::PixelEncoding::EncodeBgra)) {
         QImage img(fb.width, fb.height, QImage::Format_RGB888);
-        const int step = (fb.encoding == HsCommData::EncodeBgr) ? 3 : 4;
+        const int step = (fb.encoding == HsCommData::PixelEncoding::EncodeBgr) ? 3 : 4;
         for (int y = 0; y < fb.height; ++y) {
             const unsigned char* s = fb.scanLine(y);
             unsigned char* d = img.scanLine(y);
@@ -91,7 +91,7 @@ QImage qImageFromFrame(const HsCommData::HsImage& fb)
         return img;
     }
     // 其它 8 位编码（YUV、Bayer 等）逐点取 RGB，取不到填黑；非 8 位返回空图
-    if (fb.kind == HsCommData::PixelByte) {
+    if (fb.kind == HsCommData::PixelKind::PixelByte) {
         QImage img(fb.width, fb.height, QImage::Format_RGB888);
         for (int y = 0; y < fb.height; ++y) {
             unsigned char* d = img.scanLine(y);

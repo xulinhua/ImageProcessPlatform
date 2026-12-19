@@ -1,6 +1,6 @@
 /**
  * @file HardwareDevice.h
- * @brief HardwareDevice头文件
+ * @brief HardwareDevice 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -33,8 +33,8 @@ struct HardwareDevice {
     ParamMap defaultParams;         ///< 缺省参数
     /** @brief 种类与相机后端均未定 */
     HardwareDevice()
-        : kind(DeviceKindUndefined)
-        , cameraBackend(CameraBackendUndefined)
+        : kind(DeviceKind::DeviceKindUndefined)
+        , cameraBackend(CameraBackend::CameraBackendUndefined)
     {}
 };
 

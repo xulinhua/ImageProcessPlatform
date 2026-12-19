@@ -1,3 +1,11 @@
+/**
+ * @file TransformTool.cpp
+ * @brief TransformTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "TransformTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -35,6 +43,7 @@ std::vector<PortDesc> TransformTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Cloud));
     return p;
 }
+// 用位姿口或参数对点云做刚体变换，同步旋转法向后输出
 ToolOut TransformTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -76,6 +85,7 @@ ToolOut TransformTool::execute(const ToolIn& in)
     out.message = "已变换";
     return out;
 }
+// 复制变换参数，返回新的坐标变换工具
 ToolBase* TransformTool::clone() const
 {
     TransformTool* p = new TransformTool();

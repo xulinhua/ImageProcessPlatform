@@ -1,3 +1,11 @@
+/**
+ * @file FitLineTool.cpp
+ * @brief FitLineTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "FitLineTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -29,16 +37,18 @@ std::vector<PortDesc> FitLineTool::ports() const
     
     return p;
 }
+// 执行
 ToolOut FitLineTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
-    if (shot.algLib != AlgLibPcl && shot.algLib != AlgLibOpen3d) { shot.algLib = AlgLibPcl; }
+    if (shot.algLib != AlgLibKind::AlgLibPcl && shot.algLib != AlgLibKind::AlgLibOpen3d) { shot.algLib = AlgLibKind::AlgLibPcl; }
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) { out.message = "鏈櫥璁版祴閲忕畻娉?@
 f.push_back(paramDouble("distance", "璺濈闃堝€?, 0.5, true, 0.0, false, 0.0));
 @"; }
     return out;
 }
+// 克隆
 ToolBase* FitLineTool::clone() const
 {
     FitLineTool* p = new FitLineTool();

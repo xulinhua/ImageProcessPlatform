@@ -15,6 +15,7 @@
 
 namespace Vision {
 
+/** @brief 合并上游工具输出的缺陷区域，并统计合并后的面积与个数 */
 class RstMergeTool : public ToolBase {
 public:
     RstMergeTool();

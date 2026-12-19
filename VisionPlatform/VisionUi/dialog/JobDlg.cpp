@@ -1,6 +1,6 @@
 /**
  * @file JobDlg.cpp
- * @brief JobDlg实现
+ * @brief JobDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -68,7 +68,7 @@
 
 namespace Vision {
 
-enum {
+enum class JobToolListRole {
     ToolListId = Qt::UserRole,           ///< 节点 id
     ToolListKind = Qt::UserRole + 1,     ///< ListKind*
     ToolListRunState = Qt::UserRole + 2, ///< TreeRunState*
@@ -78,7 +78,7 @@ enum {
     ToolListToolName = Qt::UserRole + 6 ///< 工具 toolName，用于图标
 };
 
-enum {
+enum class JobListKind {
     ListKindGroup = 0,  ///< 并行组
     ListKindBranch = 1, ///< 分支
     ListKindTool = 2,   ///< 工具
@@ -86,13 +86,13 @@ enum {
     ListKindLoop = 4     ///< 循环组
 };
 
-enum {
+enum class JobTreeRunState {
     TreeRunNone = 0, ///< 未运行
     TreeRunOk = 1,   ///< OK
     TreeRunNg = 2    ///< NG
 };
 
-enum {
+enum class JobTreeBadge {
     TreeBadgeNone = 0,     ///< 无角标
     TreeBadgeParallel = 1, ///< 并行
     TreeBadgeIf = 2,       ///< 条件
@@ -142,11 +142,11 @@ public:
         }
         painter->restore();
 
-        const int iconKey = index.data(ToolListIconKey).toInt();
-        const QString toolName = index.data(ToolListToolName).toString();
-        const int runState = index.data(ToolListRunState).toInt();
-        const int badge = index.data(ToolListBadge).toInt();
-        const bool checked = index.data(ToolListChecked).toBool();
+        const int iconKey = index.data(static_cast<int>(JobToolListRole::ToolListIconKey)).toInt();
+        const QString toolName = index.data(static_cast<int>(JobToolListRole::ToolListToolName)).toString();
+        const int runState = index.data(static_cast<int>(JobToolListRole::ToolListRunState)).toInt();
+        const int badge = index.data(static_cast<int>(JobToolListRole::ToolListBadge)).toInt();
+        const bool checked = index.data(static_cast<int>(JobToolListRole::ToolListChecked)).toBool();
         const bool enabledLook = (opt.state & QStyle::State_Enabled) != 0;
         const QString text = index.data(Qt::DisplayRole).toString();
 
@@ -168,8 +168,8 @@ public:
         QRect textRect(textLeft, content.top(), maxText, content.height());
         painter->save();
         QColor fg = enabledLook ? opt.palette.color(QPalette::Text) : QColor(0xA0, 0xA0, 0xA0);
-        if (!index.data(ToolListChecked).toBool()
-            && index.data(ToolListKind).toInt() == ListKindTool) {
+        if (!index.data(static_cast<int>(JobToolListRole::ToolListChecked)).toBool()
+            && index.data(static_cast<int>(JobToolListRole::ToolListKind)).toInt() == static_cast<int>(JobListKind::ListKindTool)) {
             fg = QColor(0xA0, 0xA0, 0xA0);
         }
         painter->setPen(fg);
@@ -177,8 +177,8 @@ public:
         const QString elided = fm.elidedText(text, Qt::ElideRight, maxText);
         painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, elided);
 
-        if (badge != TreeBadgeNone) {
-            QString badgeText; if (badge == TreeBadgeParallel) badgeText = T("并行"); else if (badge == TreeBadgeLoop) badgeText = T("循环"); else badgeText = T("条件");
+        if (badge != static_cast<int>(JobTreeBadge::TreeBadgeNone)) {
+            QString badgeText; if (badge == static_cast<int>(JobTreeBadge::TreeBadgeParallel)) badgeText = T("并行"); else if (badge == static_cast<int>(JobTreeBadge::TreeBadgeLoop)) badgeText = T("循环"); else badgeText = T("条件");
             const int tw = fm.width(elided);
             const int bw = fm.width(badgeText) + 10;
             const int bh = fm.height() + 2;
@@ -200,11 +200,11 @@ public:
 
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
-        if (runState == TreeRunOk) {
+        if (runState == static_cast<int>(JobTreeRunState::TreeRunOk)) {
             painter->setBrush(QColor(0x4C, 0xAF, 0x50));
             painter->setPen(Qt::NoPen);
             painter->drawEllipse(dotRect);
-        } else if (runState == TreeRunNg) {
+        } else if (runState == static_cast<int>(JobTreeRunState::TreeRunNg)) {
             painter->setBrush(QColor(0xE5, 0x39, 0x35));
             painter->setPen(Qt::NoPen);
             painter->drawEllipse(dotRect);
@@ -262,7 +262,7 @@ public:
         if (!item) {
             return false;
         }
-        const bool cur = index.data(ToolListChecked).toBool();
+        const bool cur = index.data(static_cast<int>(JobToolListRole::ToolListChecked)).toBool();
         m_owner->applyTreeNodeEnabled(item, !cur);
         Q_UNUSED(model);
         return true;
@@ -280,15 +280,15 @@ static QTreeWidgetItem* makeItem(QTreeWidgetItem* parent, QTreeWidget* tree,
 {
     QTreeWidgetItem* it = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
     it->setText(0, text);
-    it->setData(0, ToolListId, id);
-    it->setData(0, ToolListKind, kind);
-    it->setData(0, ToolListRunState, TreeRunNone);
-    it->setData(0, ToolListIconKey, iconKey);
-    it->setData(0, ToolListBadge, badge);
-    it->setData(0, ToolListChecked, checked);
-    it->setData(0, ToolListToolName, toolName);
+    it->setData(0, static_cast<int>(JobToolListRole::ToolListId), id);
+    it->setData(0, static_cast<int>(JobToolListRole::ToolListKind), kind);
+    it->setData(0, static_cast<int>(JobToolListRole::ToolListRunState), static_cast<int>(JobTreeRunState::TreeRunNone));
+    it->setData(0, static_cast<int>(JobToolListRole::ToolListIconKey), iconKey);
+    it->setData(0, static_cast<int>(JobToolListRole::ToolListBadge), badge);
+    it->setData(0, static_cast<int>(JobToolListRole::ToolListChecked), checked);
+    it->setData(0, static_cast<int>(JobToolListRole::ToolListToolName), toolName);
     it->setToolTip(0, text);
-    if (!checked && kind == ListKindTool) {
+    if (!checked && kind == static_cast<int>(JobListKind::ListKindTool)) {
         it->setForeground(0, QBrush(QColor(0xA0, 0xA0, 0xA0)));
     }
     return it;
@@ -333,10 +333,10 @@ JobDlg::JobDlg(Session* session, Solution* solution, Job* job, const QString& jo
     m_timeout->setRange(1, 600000);
     m_timeout->setSuffix(QLatin1String(" ms"));
     m_fail = new QComboBox(this);
-    m_fail->addItem(T("继续"), FailContinue);
-    m_fail->addItem(T("停工站"), FailStopStation);
-    m_fail->addItem(T("停全部"), FailStopAll);
-    m_fail->addItem(T("跳过"), FailSkip);
+    m_fail->addItem(T("继续"), static_cast<int>(FailPolicy::FailContinue));
+    m_fail->addItem(T("停工站"), static_cast<int>(FailPolicy::FailStopStation));
+    m_fail->addItem(T("停全部"), static_cast<int>(FailPolicy::FailStopAll));
+    m_fail->addItem(T("跳过"), static_cast<int>(FailPolicy::FailSkip));
     m_fromRule = new QComboBox(this);
 
     JobCfg* formalJob = m_sol->findJobConfig(oid(jobId));
@@ -511,8 +511,8 @@ JobDlg::JobDlg(Session* session, Solution* solution, Job* job, const QString& jo
     m_condPanel = new QWidget(rightPanel);
     m_condSrc = new QComboBox(m_condPanel);
     m_condWant = new QComboBox(m_condPanel);
-    m_condWant->addItem(T("结果为 OK 时走 Then"), CondThenOnOk);
-    m_condWant->addItem(T("结果为 NG 时走 Then"), CondThenOnNg);
+    m_condWant->addItem(T("结果为 OK 时走 Then"), static_cast<int>(CondWant::CondThenOnOk));
+    m_condWant->addItem(T("结果为 NG 时走 Then"), static_cast<int>(CondWant::CondThenOnNg));
     connect(m_condSrc, SIGNAL(currentIndexChanged(int)), this, SLOT(onCondChanged()));
     connect(m_condWant, SIGNAL(currentIndexChanged(int)), this, SLOT(onCondChanged()));
     QFormLayout* condForm = new QFormLayout(m_condPanel);
@@ -581,7 +581,7 @@ JobDlg::JobDlg(Session* session, Solution* solution, Job* job, const QString& jo
 // 是否允许改方案
 bool JobDlg::canEdit() const
 {
-    return m_session->has(PermEditSolution);
+    return m_session->has(Perm::PermEditSolution);
 }
 
 // 当前编辑中的流程草稿
@@ -600,14 +600,14 @@ const JobCfg* JobDlg::currentJob() const
 QString JobDlg::currentNodeId() const
 {
     QTreeWidgetItem* it = m_tools->currentItem();
-    return it ? it->data(0, ToolListId).toString() : QString();
+    return it ? it->data(0, static_cast<int>(JobToolListRole::ToolListId)).toString() : QString();
 }
 
 // 当前树节点种类
 int JobDlg::currentKind() const
 {
     QTreeWidgetItem* it = m_tools->currentItem();
-    return it ? it->data(0, ToolListKind).toInt() : -1;
+    return it ? it->data(0, static_cast<int>(JobToolListRole::ToolListKind)).toInt() : -1;
 }
 
 // 移动用的节点 id
@@ -618,7 +618,7 @@ ObjectId JobDlg::moveId() const
     if (!job || id.isEmpty()) {
         return ObjectId();
     }
-    if (currentKind() == ListKindTool) {
+    if (currentKind() == static_cast<int>(JobListKind::ListKindTool)) {
         ToolGroup* leaf = const_cast<JobCfg*>(job)->findLeaf(oid(id));
         return leaf ? leaf->id : ObjectId();
     }
@@ -633,7 +633,7 @@ void JobDlg::selectInTree(const QString& id)
     }
     QTreeWidgetItemIterator it(m_tools);
     while (*it) {
-        if ((*it)->data(0, ToolListId).toString() == id) {
+        if ((*it)->data(0, static_cast<int>(JobToolListRole::ToolListId)).toString() == id) {
             m_tools->setCurrentItem(*it);
             return;
         }
@@ -648,43 +648,43 @@ void JobDlg::fillTree(QTreeWidgetItem* parent, const ToolGroup& g, const JobCfg*
         const ToolCfg* t = job->findTool(g.toolId);
         QString label = t ? qs(t->name) : qs(g.name);
         const bool checked = t ? t->enabled : true;
-        const int iconKey = t ? toolTreeIconKeyForType(t->type) : ToolTreeIconCamera;
+        const int iconKey = t ? toolTreeIconKeyForType(t->type) : static_cast<int>(ToolTreeIconKey::ToolTreeIconCamera);
         const QString toolName = t ? qs(t->toolName) : QString();
-        QTreeWidgetItem* toolItem = makeItem(parent, m_tools, label, qs(g.toolId), ListKindTool,
-                                             iconKey, TreeBadgeNone, checked, toolName);
+        QTreeWidgetItem* toolItem = makeItem(parent, m_tools, label, qs(g.toolId), static_cast<int>(JobListKind::ListKindTool),
+                                             iconKey, static_cast<int>(JobTreeBadge::TreeBadgeNone), checked, toolName);
         if (t) {
             toolItem->setToolTip(0, qs(t->name) + QLatin1String(" (") + qs(t->toolName)
                                      + QLatin1Char(')'));
         }
         return;
     }
-    if (g.kind == GroupParallel) {
-        QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), ListKindGroup,
-                                       ToolTreeIconParallel, TreeBadgeParallel,
+    if (g.kind == GroupKind::GroupParallel) {
+        QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), static_cast<int>(JobListKind::ListKindGroup),
+                                       static_cast<int>(ToolTreeIconKey::ToolTreeIconParallel), static_cast<int>(JobTreeBadge::TreeBadgeParallel),
                                        groupToolsAllEnabled(job, g));
         for (int i = 0; i < g.children.size(); ++i) {
             fillTree(it, g.children[i], job);
         }
         return;
     }
-    if (g.kind == GroupIf) {
-        QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), ListKindIf,
-                                       ToolTreeIconIf, TreeBadgeIf, groupToolsAllEnabled(job, g));
+    if (g.kind == GroupKind::GroupIf) {
+        QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), static_cast<int>(JobListKind::ListKindIf),
+                                       static_cast<int>(ToolTreeIconKey::ToolTreeIconIf), static_cast<int>(JobTreeBadge::TreeBadgeIf), groupToolsAllEnabled(job, g));
         for (int i = 0; i < g.children.size(); ++i) {
             fillTree(it, g.children[i], job);
         }
         return;
     }
-    if (g.kind == GroupLoop) {
-        QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), ListKindLoop,
-                                       ToolTreeIconBranch, TreeBadgeLoop, groupToolsAllEnabled(job, g));
+    if (g.kind == GroupKind::GroupLoop) {
+        QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), static_cast<int>(JobListKind::ListKindLoop),
+                                       static_cast<int>(ToolTreeIconKey::ToolTreeIconBranch), static_cast<int>(JobTreeBadge::TreeBadgeLoop), groupToolsAllEnabled(job, g));
         for (int i = 0; i < g.children.size(); ++i) {
             fillTree(it, g.children[i], job);
         }
         return;
     }
-    QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), ListKindBranch,
-                                   ToolTreeIconBranch, TreeBadgeNone, groupToolsAllEnabled(job, g));
+    QTreeWidgetItem* it = makeItem(parent, m_tools, qs(g.name), qs(g.id), static_cast<int>(JobListKind::ListKindBranch),
+                                   static_cast<int>(ToolTreeIconKey::ToolTreeIconBranch), static_cast<int>(JobTreeBadge::TreeBadgeNone), groupToolsAllEnabled(job, g));
     for (int i = 0; i < g.children.size(); ++i) {
         fillTree(it, g.children[i], job);
     }
@@ -710,7 +710,7 @@ void JobDlg::updateToolButtons()
             }
             canUp = idx > 0;
             canDown = idx >= 0 && idx < p->children.size() - 1;
-            if (p->kind == GroupIf) {
+            if (p->kind == GroupKind::GroupIf) {
                 // If 的 Then/Else 不允许上下移
                 canUp = false;
                 canDown = false;
@@ -718,20 +718,20 @@ void JobDlg::updateToolButtons()
         }
     }
     ToolGroup* armParent = nullptr;
-    if (has && job && currentKind() == ListKindBranch) {
+    if (has && job && currentKind() == static_cast<int>(JobListKind::ListKindBranch)) {
         armParent = job->findParent(oid(currentNodeId()));
     }
-    const bool ifArm = armParent && armParent->kind == GroupIf;
+    const bool ifArm = armParent && armParent->kind == GroupKind::GroupIf;
     m_up->setEnabled(canUp);
     m_down->setEnabled(canDown);
     m_rename->setEnabled(has);
     m_copy->setEnabled(has && !ifArm);
     m_del->setEnabled(has && !ifArm);
     ToolGroup* selG = nullptr;
-    if (job && currentKind() == ListKindGroup) {
+    if (job && currentKind() == static_cast<int>(JobListKind::ListKindGroup)) {
         selG = job->findGroup(oid(currentNodeId()));
     }
-    m_branch->setEnabled(canEdit() && selG && selG->kind == GroupParallel);
+    m_branch->setEnabled(canEdit() && selG && selG->kind == GroupKind::GroupParallel);
     fillCondUi();
     fillLoopUi();
 }
@@ -750,7 +750,7 @@ void JobDlg::reloadTools(const QString& selectId)
     for (int i = 0; i < job->root.children.size(); ++i) {
         fillTree(0, job->root.children[i], job);
     }
-    if (job->root.kind != GroupSequence && job->root.children.empty()) {
+    if (job->root.kind != GroupKind::GroupSequence && job->root.children.empty()) {
         fillTree(0, job->root, job);
     }
     m_tools->expandAll();
@@ -771,23 +771,23 @@ void JobDlg::refreshToolRunStatus()
     QTreeWidgetItemIterator it(m_tools);
     while (*it) {
         QTreeWidgetItem* item = *it;
-        const int kind = item->data(0, ToolListKind).toInt();
-        int state = TreeRunNone;
-        if (kind == ListKindTool) {
+        const int kind = item->data(0, static_cast<int>(JobToolListRole::ToolListKind)).toInt();
+        int state = static_cast<int>(JobTreeRunState::TreeRunNone);
+        if (kind == static_cast<int>(JobListKind::ListKindTool)) {
             if (m_job) {
-                const ObjectId id = oid(item->data(0, ToolListId).toString());
+                const ObjectId id = oid(item->data(0, static_cast<int>(JobToolListRole::ToolListId)).toString());
                 if (m_job->hasToolRun(id)) {
                     bool ok = false;
                     if (m_job->cachedToolOk(id, &ok) && ok) {
-                        state = TreeRunOk;
+                        state = static_cast<int>(JobTreeRunState::TreeRunOk);
                     } else {
-                        state = TreeRunNg;
+                        state = static_cast<int>(JobTreeRunState::TreeRunNg);
                     }
                 }
             }
         } else if (m_job) {
             JobCfg* job = currentJob();
-            ToolGroup* g = job ? job->findGroup(oid(item->data(0, ToolListId).toString())) : nullptr;
+            ToolGroup* g = job ? job->findGroup(oid(item->data(0, static_cast<int>(JobToolListRole::ToolListId)).toString())) : nullptr;
             if (job && g) {
                 const std::vector<ObjectId> ids = g->toolIds();
                 bool any = false;
@@ -803,13 +803,13 @@ void JobDlg::refreshToolRunStatus()
                     }
                 }
                 if (anyNg) {
-                    state = TreeRunNg;
+                    state = static_cast<int>(JobTreeRunState::TreeRunNg);
                 } else if (any) {
-                    state = TreeRunOk;
+                    state = static_cast<int>(JobTreeRunState::TreeRunOk);
                 }
             }
         }
-        item->setData(0, ToolListRunState, state);
+        item->setData(0, static_cast<int>(JobToolListRole::ToolListRunState), state);
         ++it;
     }
     if (m_tools->viewport()) {
@@ -824,9 +824,9 @@ void JobDlg::applyTreeNodeEnabled(QTreeWidgetItem* item, bool enabled)
     if (!job || !canEdit() || !item) {
         return;
     }
-    const int kind = item->data(0, ToolListKind).toInt();
-    const ObjectId id = oid(item->data(0, ToolListId).toString());
-    if (kind == ListKindTool) {
+    const int kind = item->data(0, static_cast<int>(JobToolListRole::ToolListKind)).toInt();
+    const ObjectId id = oid(item->data(0, static_cast<int>(JobToolListRole::ToolListId)).toString());
+    if (kind == static_cast<int>(JobListKind::ListKindTool)) {
         ToolCfg* t = job->findTool(id);
         if (!t) {
             return;
@@ -846,7 +846,7 @@ void JobDlg::applyTreeNodeEnabled(QTreeWidgetItem* item, bool enabled)
         }
     }
     markDraftDirty();
-    reloadTools(item->data(0, ToolListId).toString());
+    reloadTools(item->data(0, static_cast<int>(JobToolListRole::ToolListId)).toString());
 }
 
 // 把页头写回草稿
@@ -1074,14 +1074,14 @@ void JobDlg::onDel()
     if (!job || id.isEmpty()) {
         return;
     }
-    const QString msg = (kind == ListKindTool)
+    const QString msg = (kind == static_cast<int>(JobListKind::ListKindTool))
         ? T("删除此工具？")
         : T("删除此组及其内部工具？");
     if (QMessageBox::question(this, T("删除"), msg) != QMessageBox::Yes) {
         return;
     }
     bool ok = false;
-    if (kind == ListKindTool) {
+    if (kind == static_cast<int>(JobListKind::ListKindTool)) {
         ok = job->removeTool(oid(id));
     } else {
         ok = job->removeGroup(oid(id));
@@ -1133,7 +1133,7 @@ void JobDlg::onRename()
         return;
     }
     QString cur;
-    if (kind == ListKindTool) {
+    if (kind == static_cast<int>(JobListKind::ListKindTool)) {
         const ToolCfg* t = job->findTool(oid(id));
         if (!t) {
             return;
@@ -1152,7 +1152,7 @@ void JobDlg::onRename()
     if (!ok) {
         return;
     }
-    if (kind == ListKindTool) {
+    if (kind == static_cast<int>(JobListKind::ListKindTool)) {
         if (!job->renameTool(oid(id), ss(n))) {
             return;
         }
@@ -1163,7 +1163,7 @@ void JobDlg::onRename()
     reloadTools(id);
 }
 
-// 复制
+// 复制当前选中的工具或分组，成功后标记草稿已改并刷新列表
 void JobDlg::onCopy()
 {
     JobCfg* job = currentJob();
@@ -1173,7 +1173,7 @@ void JobDlg::onCopy()
         return;
     }
     ObjectId nid;
-    if (kind == ListKindTool) {
+    if (kind == static_cast<int>(JobListKind::ListKindTool)) {
         nid = job->duplicateTool(oid(id));
     } else {
         nid = job->duplicateGroup(oid(id));
@@ -1182,7 +1182,7 @@ void JobDlg::onCopy()
         return;
     }
     markDraftDirty();
-    if (kind == ListKindTool) {
+    if (kind == static_cast<int>(JobListKind::ListKindTool)) {
         reloadTools(qs(nid));
     } else {
         reloadTools(qs(nid));
@@ -1193,14 +1193,14 @@ void JobDlg::onCopy()
 // 切换工具使能
 void JobDlg::onToggleToolEnabled()
 {
-    if (!canEdit() || currentKind() != ListKindTool) {
+    if (!canEdit() || currentKind() != static_cast<int>(JobListKind::ListKindTool)) {
         return;
     }
     QTreeWidgetItem* it = m_tools->currentItem();
     if (!it) {
         return;
     }
-    const bool cur = it->data(0, ToolListChecked).toBool();
+    const bool cur = it->data(0, static_cast<int>(JobToolListRole::ToolListChecked)).toBool();
     applyTreeNodeEnabled(it, !cur);
 }
 // 工具树右键菜单
@@ -1239,9 +1239,9 @@ void JobDlg::popupFlowMenu(const QPoint& globalPos)
     QAction* enAct = nullptr;
     if (canEdit() && m_tools->currentItem()) {
         QTreeWidgetItem* cur = m_tools->currentItem();
-        const bool on = cur->data(0, ToolListChecked).toBool();
-        const int kind = cur->data(0, ToolListKind).toInt();
-        if (kind == ListKindTool) {
+        const bool on = cur->data(0, static_cast<int>(JobToolListRole::ToolListChecked)).toBool();
+        const int kind = cur->data(0, static_cast<int>(JobToolListRole::ToolListKind)).toInt();
+        if (kind == static_cast<int>(JobListKind::ListKindTool)) {
             enAct = menu.addAction(on ? T("禁用工具") : T("启用工具"));
         } else {
             enAct = menu.addAction(on ? T("禁用此组") : T("启用此组"));
@@ -1270,7 +1270,7 @@ void JobDlg::popupFlowMenu(const QPoint& globalPos)
     } else if (enAct && chosen == enAct) {
         QTreeWidgetItem* cur = m_tools->currentItem();
         if (cur) {
-            applyTreeNodeEnabled(cur, !cur->data(0, ToolListChecked).toBool());
+            applyTreeNodeEnabled(cur, !cur->data(0, static_cast<int>(JobToolListRole::ToolListChecked)).toBool());
         }
     } else if (chosen == autoLay) {
         JobCfg* job = currentJob();
@@ -1304,9 +1304,9 @@ void JobDlg::onTreeDouble(QTreeWidgetItem* item, int)
     if (!item) {
         return;
     }
-    const int kind = item->data(0, ToolListKind).toInt();
-    const QString id = item->data(0, ToolListId).toString();
-    if (kind == ListKindTool) {
+    const int kind = item->data(0, static_cast<int>(JobToolListRole::ToolListKind)).toInt();
+    const QString id = item->data(0, static_cast<int>(JobToolListRole::ToolListId)).toString();
+    if (kind == static_cast<int>(JobListKind::ListKindTool)) {
         openToolDebug(id);
         return;
     }
@@ -1345,7 +1345,7 @@ void JobDlg::openToolDebug(const QString& toolId)
 // 调试运行结束回写
 void JobDlg::onDebugRun()
 {
-    if (!m_session->has(PermRunJobDebug)) {
+    if (!m_session->has(Perm::PermRunJobDebug)) {
         QMessageBox::warning(this, T("权限"), T("没有运行调试的权限。"));
         return;
     }
@@ -1388,7 +1388,7 @@ void JobDlg::onCanvasGroup(const QString& groupId)
 // 画布右键菜单
 void JobDlg::onCanvasMenu(const QString& id, int kind, const QPoint& globalPos)
 {
-    if (kind == CanvasHitWire) {
+    if (kind == static_cast<int>(CanvasHitKind::CanvasHitWire)) {
         if (!canEdit()) {
             return;
         }
@@ -1434,10 +1434,10 @@ void JobDlg::fillCondUi()
 {
     JobCfg* job = currentJob();
     ToolGroup* g = nullptr;
-    if (job && currentKind() == ListKindIf) {
+    if (job && currentKind() == static_cast<int>(JobListKind::ListKindIf)) {
         g = job->findGroup(oid(currentNodeId()));
     }
-    const bool show = g && g->kind == GroupIf && canEdit();
+    const bool show = g && g->kind == GroupKind::GroupIf && canEdit();
     m_condPanel->setVisible(show);
     if (!show) {
         return;
@@ -1469,7 +1469,7 @@ void JobDlg::fillCondUi()
         }
     }
     m_condSrc->setCurrentIndex(srcIdx);
-    m_condWant->setCurrentIndex(g->condWant == CondThenOnNg ? 1 : 0);
+    m_condWant->setCurrentIndex(g->condWant == static_cast<int>(CondWant::CondThenOnNg) ? 1 : 0);
     m_condSrc->blockSignals(false);
     m_condWant->blockSignals(false);
 }
@@ -1478,11 +1478,11 @@ void JobDlg::fillCondUi()
 void JobDlg::onCondChanged()
 {
     JobCfg* job = currentJob();
-    if (!job || !canEdit() || currentKind() != ListKindIf) {
+    if (!job || !canEdit() || currentKind() != static_cast<int>(JobListKind::ListKindIf)) {
         return;
     }
     const ObjectId src = oid(m_condSrc->currentData().toString());
-    const int want = m_condWant->currentIndex() == 1 ? CondThenOnNg : CondThenOnOk;
+    const int want = m_condWant->currentIndex() == 1 ? static_cast<int>(CondWant::CondThenOnNg) : static_cast<int>(CondWant::CondThenOnOk);
     if (!job->setIfCondition(oid(currentNodeId()), src, want)) {
         return;
     }
@@ -1512,10 +1512,10 @@ void JobDlg::fillLoopUi()
 {
     JobCfg* job = currentJob();
     ToolGroup* g = nullptr;
-    if (job && currentKind() == ListKindLoop) {
+    if (job && currentKind() == static_cast<int>(JobListKind::ListKindLoop)) {
         g = job->findGroup(oid(currentNodeId()));
     }
-    const bool show = g && g->kind == GroupLoop && canEdit();
+    const bool show = g && g->kind == GroupKind::GroupLoop && canEdit();
     m_loopPanel->setVisible(show);
     if (!show) {
         return;
@@ -1529,7 +1529,7 @@ void JobDlg::fillLoopUi()
 void JobDlg::onLoopCountChanged(int value)
 {
     JobCfg* job = currentJob();
-    if (!job || !canEdit() || currentKind() != ListKindLoop) {
+    if (!job || !canEdit() || currentKind() != static_cast<int>(JobListKind::ListKindLoop)) {
         return;
     }
     if (!job->setLoopCount(oid(currentNodeId()), value)) {
@@ -1557,7 +1557,7 @@ void JobDlg::onParallel()
 void JobDlg::onAddBranch()
 {
     JobCfg* job = currentJob();
-    if (!job || !canEdit() || currentKind() != ListKindGroup) {
+    if (!job || !canEdit() || currentKind() != static_cast<int>(JobListKind::ListKindGroup)) {
         return;
     }
     const ObjectId nid = job->addSequenceBranch(oid(currentNodeId()));
@@ -1585,7 +1585,7 @@ void JobDlg::onSave()
 // 运行流程
 void JobDlg::onRun()
 {
-    if (!m_session->has(PermRunJobDebug)) {
+    if (!m_session->has(Perm::PermRunJobDebug)) {
         QMessageBox::warning(this, T("权限"), T("没有运行流程的权限。"));
         return;
     }

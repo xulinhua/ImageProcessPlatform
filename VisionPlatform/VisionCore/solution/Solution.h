@@ -46,7 +46,7 @@ struct VISIONCORE_API Solution {
 
     /** @brief 空方案：多工站分页签显示，未修改 */
     Solution()
-        : runtimeStationLayout(RuntimeStationsTabs)
+        : runtimeStationLayout(RuntimeStationLayout::RuntimeStationsTabs)
         , dirty(false)
         , haltAll(false)
     {}

@@ -1,6 +1,6 @@
 /**
  * @file CompositeMgrDlg.cpp
- * @brief CompositeMgrDlg实现
+ * @brief CompositeMgrDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -32,7 +32,7 @@ namespace Vision {
 namespace {
 QString scopeText(CompositeScope scope)
 {
-    return scope == CompositeLibrary ? T("独立") : T("项目");
+    return scope == CompositeScope::CompositeLibrary ? T("独立") : T("项目");
 }
 
 // 列表上显示名称和当前算法库
@@ -52,6 +52,7 @@ QString toolRowText(const ToolCfg& tool)
 }
 }
 
+// 保存方案指针，建立组合工具表格及新建、修改、删除、关闭按钮，并载入组合工具列表
 CompositeMgrDlg::CompositeMgrDlg(Solution* sol, QWidget* parent)
     : QDialog(parent)
     , m_sol(sol)
@@ -132,13 +133,13 @@ void CompositeMgrDlg::onNew()
         return;
     }
     std::string err;
-    const CompositeScope scope = project->isChecked() ? CompositeSolution : CompositeLibrary;
+    const CompositeScope scope = project->isChecked() ? CompositeScope::CompositeSolution : CompositeScope::CompositeLibrary;
     const ObjectId id = CompositeMgr::instance().create(scope, ss(name->text()), &err);
     if (id.isNull()) {
         QMessageBox::warning(this, T("组合工具"), qs(err));
         return;
     }
-    if (scope == CompositeSolution && m_sol) {
+    if (scope == CompositeScope::CompositeSolution && m_sol) {
         m_sol->dirty = true;
     }
     reload();
@@ -153,7 +154,7 @@ void CompositeMgrDlg::onEdit()
     CompositeEditDlg dlg(m_table->item(row, 0)->data(Qt::UserRole).toString(), this);
     if (dlg.exec() == QDialog::Accepted && m_sol) {
         const CompositeDef* d = CompositeMgr::instance().find(ObjectId::fromString(ss(m_table->item(row, 0)->data(Qt::UserRole).toString())));
-        if (d && d->scope == CompositeSolution) {
+        if (d && d->scope == CompositeScope::CompositeSolution) {
             m_sol->dirty = true;
         }
     }
@@ -524,7 +525,7 @@ void CompositeEditDlg::onAddTool()
         if (!defs[i] || defs[i]->id == d->id) {
             continue;
         }
-        if (d->scope == CompositeLibrary && defs[i]->scope == CompositeSolution) {
+        if (d->scope == CompositeScope::CompositeLibrary && defs[i]->scope == CompositeScope::CompositeSolution) {
             continue;
         }
         names << (QLatin1String("composite:") + qs(defs[i]->id.toString()));
@@ -596,7 +597,7 @@ void CompositeEditDlg::onSave()
     d->name = ss(m_name->text());
     d->description = ss(m_desc->text());
     std::string err;
-    if (d->scope == CompositeLibrary && !CompositeMgr::instance().saveOne(d->id, &err)) {
+    if (d->scope == CompositeScope::CompositeLibrary && !CompositeMgr::instance().saveOne(d->id, &err)) {
         QMessageBox::warning(this, T("组合工具"), qs(err));
         return;
     }

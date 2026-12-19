@@ -1,6 +1,6 @@
 /**
  * @file HsTuple.h
- * @brief HsTuple头文件
+ * @brief 声明控制参数元组 HsTuple 及其存储种类 TupleType、混合元素 TupleElem 和元素种类 TupleElemKind，保存整数、浮点和字符串元素，并提供元素访问、比较、算术、挑选、插入删除和元组文件读写
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@
 namespace HsCommData {
 
 /** @brief 元组的存储种类。混合之前只有一种数组 */
-enum TupleType {
+enum class TupleType {
     TupleEmpty = 0, ///< 空
     TupleLong,      ///< 仅 int64
     TupleDouble,    ///< 仅 double
@@ -27,7 +27,7 @@ enum TupleType {
 };
 
 /** @brief 混合元组里一个元素的种类 */
-enum TupleElemKind {
+enum class TupleElemKind {
     ElemLong = 0, ///< 长整数
     ElemDouble,   ///< 浮点
     ElemString    ///< 字符串

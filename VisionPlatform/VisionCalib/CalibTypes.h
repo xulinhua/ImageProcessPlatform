@@ -1,6 +1,6 @@
 /**
  * @file CalibTypes.h
- * @brief CalibTypes头文件
+ * @brief 声明标定种类、状态和参数，以及相机模型、平面映射、旋转中心和位姿等数据类型
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -17,7 +17,7 @@
 namespace Vision {
 
 /** @brief 标定种类。按相机各存一份生效结果 */
-enum CalibKind {
+enum class CalibKind {
     CalibKindUndefined = -1, ///< 未定义
     CalibKindPlate = 0,  ///< 相机模型（标定板内参）
     CalibKindPlane = 1,  ///< 平面映射（九点、比例尺）
@@ -26,14 +26,14 @@ enum CalibKind {
 };
 
 /** @brief 结果是否可供运行使用 */
-enum CalibStatus {
+enum class CalibStatus {
     CalibDraft = 0,    ///< 草稿，运行时不用
     CalibValid = 1,    ///< 生效
     CalibExpired = 2   ///< 已被替换或与父结果对不上
 };
 
 /** @brief 样本从哪来 */
-enum CalibSource {
+enum class CalibSource {
     CalibSourceUndefined = -1, ///< 未定义
     CalibOnline = 0,        ///< 在线采集
     CalibOfflineImage = 1,  ///< 离线图片
@@ -43,7 +43,7 @@ enum CalibSource {
 };
 
 /** @brief 标定板类型 */
-enum CalibPlateKind {
+enum class CalibPlateKind {
     CalibPlateKindUndefined = -1, ///< 未定义
     CalibPlateCheckerboard = 0, ///< 棋盘格
     CalibPlateCircleGrid = 1,   ///< 圆点阵
@@ -52,7 +52,7 @@ enum CalibPlateKind {
 };
 
 /** @brief 平面映射拟合 */
-enum CalibPlaneFit {
+enum class CalibPlaneFit {
     CalibFitScale = 0,       ///< 比例尺（相似变换）
     CalibFitAffine = 1,      ///< 仿射，九点默认
     CalibFitHomography = 2   ///< 透视

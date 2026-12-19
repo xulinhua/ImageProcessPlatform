@@ -32,10 +32,10 @@ namespace Vision {
 QString GlobalVarDlg::typeTitle(GlobalVarType t)
 {
     switch (t) {
-    case GlobalVarInt: return QString::fromLatin1("Int");
-    case GlobalVarFloat: return QString::fromLatin1("Float");
-    case GlobalVarBool: return QString::fromLatin1("Bool");
-    case GlobalVarString: return QString::fromLatin1("String");
+    case GlobalVarType::GlobalVarInt: return QString::fromLatin1("Int");
+    case GlobalVarType::GlobalVarFloat: return QString::fromLatin1("Float");
+    case GlobalVarType::GlobalVarBool: return QString::fromLatin1("Bool");
+    case GlobalVarType::GlobalVarString: return QString::fromLatin1("String");
     default: return QString::fromLatin1("Int");
     }
 }
@@ -43,7 +43,7 @@ QString GlobalVarDlg::typeTitle(GlobalVarType t)
 GlobalVarType GlobalVarDlg::typeFromCombo(int idx)
 {
     if (idx < 0 || idx > 3) {
-        return GlobalVarInt;
+        return GlobalVarType::GlobalVarInt;
     }
     return static_cast<GlobalVarType>(idx);
 }
@@ -51,14 +51,15 @@ GlobalVarType GlobalVarDlg::typeFromCombo(int idx)
 QComboBox* GlobalVarDlg::makeTypeCombo(QWidget* parent, GlobalVarType t)
 {
     QComboBox* cb = new QComboBox(parent);
-    cb->addItem(typeTitle(GlobalVarInt));
-    cb->addItem(typeTitle(GlobalVarFloat));
-    cb->addItem(typeTitle(GlobalVarBool));
-    cb->addItem(typeTitle(GlobalVarString));
+    cb->addItem(typeTitle(GlobalVarType::GlobalVarInt));
+    cb->addItem(typeTitle(GlobalVarType::GlobalVarFloat));
+    cb->addItem(typeTitle(GlobalVarType::GlobalVarBool));
+    cb->addItem(typeTitle(GlobalVarType::GlobalVarString));
     cb->setCurrentIndex(static_cast<int>(t));
     return cb;
 }
 
+// 保存方案指针，建立全局变量表格及添加、删除、导入、导出和确定、取消按钮，并载入变量
 GlobalVarDlg::GlobalVarDlg(Solution* sol, QWidget* parent)
     : QDialog(parent)
     , m_sol(sol)
@@ -167,7 +168,7 @@ void GlobalVarDlg::onAdd()
     m_table->insertRow(r);
     QString name = QString::fromLatin1("Var%1").arg(r + 1);
     m_table->setItem(r, 0, new QTableWidgetItem(name));
-    m_table->setCellWidget(r, 1, makeTypeCombo(m_table, GlobalVarInt));
+    m_table->setCellWidget(r, 1, makeTypeCombo(m_table, GlobalVarType::GlobalVarInt));
     m_table->setItem(r, 2, new QTableWidgetItem(QString::fromLatin1("0")));
     m_table->setItem(r, 3, new QTableWidgetItem(QString()));
     m_table->selectRow(r);
@@ -212,13 +213,13 @@ void GlobalVarDlg::onImport()
             g.type = typeFromCombo(cols[1].trimmed().toInt());
             const QString tyName = cols[1].trimmed();
             if (tyName.compare(QLatin1String("Float"), Qt::CaseInsensitive) == 0) {
-                g.type = GlobalVarFloat;
+                g.type = GlobalVarType::GlobalVarFloat;
             } else if (tyName.compare(QLatin1String("Bool"), Qt::CaseInsensitive) == 0) {
-                g.type = GlobalVarBool;
+                g.type = GlobalVarType::GlobalVarBool;
             } else if (tyName.compare(QLatin1String("String"), Qt::CaseInsensitive) == 0) {
-                g.type = GlobalVarString;
+                g.type = GlobalVarType::GlobalVarString;
             } else if (tyName.compare(QLatin1String("Int"), Qt::CaseInsensitive) == 0) {
-                g.type = GlobalVarInt;
+                g.type = GlobalVarType::GlobalVarInt;
             }
             g.value = VarStore::valueFromText(g.type, ss(cols[2].trimmed()));
             if (cols.size() > 3) {

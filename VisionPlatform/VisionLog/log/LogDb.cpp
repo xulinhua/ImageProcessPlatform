@@ -1,6 +1,6 @@
 /**
  * @file LogDb.cpp
- * @brief LogDb实现
+ * @brief LogDb 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -23,10 +23,10 @@ namespace {
 // 从单元格取出文本
 std::string asText(const DbValue& v)
 {
-    if (v.kind == DbValue::Text) {
+    if (v.kind == DbValue::Kind::Text) {
         return v.text;
     }
-    if (v.kind == DbValue::Int) {
+    if (v.kind == DbValue::Kind::Int) {
         char buf[32];
         sprintf(buf, "%lld", static_cast<long long>(v.i));
         return std::string(buf);
@@ -37,10 +37,10 @@ std::string asText(const DbValue& v)
 // 从单元格取出整数
 int64_t asInt(const DbValue& v)
 {
-    if (v.kind == DbValue::Int) {
+    if (v.kind == DbValue::Kind::Int) {
         return v.i;
     }
-    if (v.kind == DbValue::Text) {
+    if (v.kind == DbValue::Kind::Text) {
         return atoi(v.text.c_str());
     }
     return 0;
@@ -77,10 +77,10 @@ std::string cutDay(int keepDays)
 // 种类对应的逻辑表和删除键前缀
 const char* kindKey(LogKind k)
 {
-    if (k == LogKindDebug) {
+    if (k == LogKind::LogKindDebug) {
         return "debug";
     }
-    if (k == LogKindRun) {
+    if (k == LogKind::LogKindRun) {
         return "run";
     }
     return "op";
@@ -88,10 +88,10 @@ const char* kindKey(LogKind k)
 
 const char* logicalOf(LogKind k)
 {
-    if (k == LogKindDebug) {
+    if (k == LogKind::LogKindDebug) {
         return "debug_log";
     }
-    if (k == LogKindRun) {
+    if (k == LogKind::LogKindRun) {
         return "run_log";
     }
     return "op_log";
@@ -99,10 +99,10 @@ const char* logicalOf(LogKind k)
 
 int keepDaysOf(LogKind k)
 {
-    if (k == LogKindDebug) {
+    if (k == LogKind::LogKindDebug) {
         return 7;
     }
-    if (k == LogKindRun) {
+    if (k == LogKind::LogKindRun) {
         return 30;
     }
     return 180;
@@ -121,11 +121,11 @@ bool splitKey(const std::string& key, LogKind* kind, std::string* day)
         return false;
     }
     if (ks == "debug") {
-        *kind = LogKindDebug;
+        *kind = LogKind::LogKindDebug;
     } else if (ks == "run") {
-        *kind = LogKindRun;
+        *kind = LogKind::LogKindRun;
     } else if (ks == "op") {
-        *kind = LogKindOp;
+        *kind = LogKind::LogKindOp;
     } else {
         return false;
     }
@@ -257,11 +257,11 @@ bool LogDb::ensureTable(const std::string& table)
 // 调试先进调试表；运行通道进运行诊断；其余是操作
 std::string LogDb::tableFor(const LogRecord& rec) const
 {
-    LogKind kind = LogKindOp;
-    if (rec.kind == LogKindDebug) {
-        kind = LogKindDebug;
-    } else if (rec.kind == LogKindRun || rec.channel == LogChannelRun) {
-        kind = LogKindRun;
+    LogKind kind = LogKind::LogKindOp;
+    if (rec.kind == LogKind::LogKindDebug) {
+        kind = LogKind::LogKindDebug;
+    } else if (rec.kind == LogKind::LogKindRun || rec.channel == LogChannel::LogChannelRun) {
+        kind = LogKind::LogKindRun;
     }
     return TableRouter::physical(logicalOf(kind), rec.timeIso);
 }
@@ -328,9 +328,9 @@ bool LogDb::importLegacy()
         }
         std::vector<DbValue> a;
         a.push_back(DbValue::fromText(rec.timeIso));
-        a.push_back(DbValue::fromInt(rec.kind));
-        a.push_back(DbValue::fromInt(rec.channel));
-        a.push_back(DbValue::fromInt(rec.level));
+        a.push_back(DbValue::fromInt(static_cast<int64_t>(rec.kind)));
+        a.push_back(DbValue::fromInt(static_cast<int64_t>(rec.channel)));
+        a.push_back(DbValue::fromInt(static_cast<int64_t>(rec.level)));
         a.push_back(DbValue::fromText(rec.action));
         a.push_back(DbValue::fromText(rec.user));
         a.push_back(DbValue::fromText(rec.role));
@@ -364,9 +364,9 @@ static bool insertOne(SqliteDatabase& db, const std::string& table, const LogRec
     }
     std::vector<DbValue> a;
     a.push_back(DbValue::fromText(r.timeIso));
-    a.push_back(DbValue::fromInt(r.kind));
-    a.push_back(DbValue::fromInt(r.channel));
-    a.push_back(DbValue::fromInt(r.level));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(r.kind)));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(r.channel)));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(r.level)));
     a.push_back(DbValue::fromText(r.action));
     a.push_back(DbValue::fromText(r.user));
     a.push_back(DbValue::fromText(r.role));
@@ -473,7 +473,7 @@ std::vector<LogFileInfo> LogDb::listDays()
         LeaveCriticalSection(&m->cs);
         return out;
     }
-    const LogKind kinds[3] = {LogKindOp, LogKindRun, LogKindDebug};
+    const LogKind kinds[3] = {LogKind::LogKindOp, LogKind::LogKindRun, LogKind::LogKindDebug};
     for (int k = 0; k < 3; ++k) {
         const std::vector<std::string> tables = tablesFor(kinds[k], std::string(), std::string());
         for (size_t t = 0; t < tables.size(); ++t) {
@@ -511,7 +511,7 @@ int LogDb::deleteDays(const std::vector<std::string>& keys)
         return 0;
     }
     for (size_t i = 0; i < keys.size(); ++i) {
-        LogKind kind = LogKindOp;
+        LogKind kind = LogKind::LogKindOp;
         std::string day;
         if (!splitKey(keys[i], &kind, &day)) {
             continue;
@@ -540,7 +540,7 @@ void LogDb::prune()
         LeaveCriticalSection(&m->cs);
         return;
     }
-    const LogKind kinds[3] = {LogKindOp, LogKindRun, LogKindDebug};
+    const LogKind kinds[3] = {LogKind::LogKindOp, LogKind::LogKindRun, LogKind::LogKindDebug};
     for (int k = 0; k < 3; ++k) {
         const std::string cut = cutDay(keepDaysOf(kinds[k]));
         const std::vector<std::string> tables = tablesFor(kinds[k], std::string(), std::string());

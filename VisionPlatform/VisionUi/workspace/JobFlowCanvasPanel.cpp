@@ -1,6 +1,6 @@
 /**
  * @file JobFlowCanvasPanel.cpp
- * @brief JobFlowCanvasPanel实现
+ * @brief JobFlowCanvasPanel 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -177,7 +177,7 @@ JobCfg* JobFlowCanvasPanel::resolveJob() const
 // 是否允许改连线
 bool JobFlowCanvasPanel::canEditLinks() const
 {
-    return m_editable && m_session && m_session->has(PermEditSolution);
+    return m_editable && m_session && m_session->has(Perm::PermEditSolution);
 }
 
 // 端口拖线连上

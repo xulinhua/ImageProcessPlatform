@@ -18,6 +18,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
+// 创建传输方式、通道名、共享内存与套接字参数控件，以及打开、关闭按钮和状态标签，并按传输方式显示参数
 OpenPanel::OpenPanel(QWidget* parent)
     : QWidget(parent)
 {

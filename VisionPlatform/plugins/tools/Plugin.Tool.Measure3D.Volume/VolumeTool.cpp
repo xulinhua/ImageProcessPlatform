@@ -1,3 +1,11 @@
+/**
+ * @file VolumeTool.cpp
+ * @brief VolumeTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "VolumeTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -33,6 +41,7 @@ std::vector<PortDesc> VolumeTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Logic));
     return p;
 }
+// 相对基准平面按栅格累加点云上方体积
 ToolOut VolumeTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -101,6 +110,7 @@ ToolOut VolumeTool::execute(const ToolIn& in)
     out.io.logics.push_back(logic);
     return out;
 }
+// 新建 VolumeTool，并从本实例复制工具实例数据后返回
 ToolBase* VolumeTool::clone() const
 {
     VolumeTool* p = new VolumeTool();

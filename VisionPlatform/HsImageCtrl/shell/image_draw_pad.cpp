@@ -35,8 +35,8 @@ namespace
 // 默认工具列表，浏览在最前
 std::vector<HsCtrl::DrawTool> defaultTools()
 {
-    return {HsCtrl::ToolBrowse, HsCtrl::ToolCircle, HsCtrl::ToolRect1, HsCtrl::ToolRect2,
-            HsCtrl::ToolEllipse, HsCtrl::ToolLine, HsCtrl::ToolContour, HsCtrl::ToolPolygon};
+    return {HsCtrl::DrawTool::ToolBrowse, HsCtrl::DrawTool::ToolCircle, HsCtrl::DrawTool::ToolRect1, HsCtrl::DrawTool::ToolRect2,
+            HsCtrl::DrawTool::ToolEllipse, HsCtrl::DrawTool::ToolLine, HsCtrl::DrawTool::ToolContour, HsCtrl::DrawTool::ToolPolygon};
 }
 }
 
@@ -74,11 +74,11 @@ void ImageDrawPad::setTools(const std::vector<HsCtrl::DrawTool>& tools)
     bool hasBrowse = false;
     for (HsCtrl::DrawTool tool : tools_)
     {
-        if (tool == HsCtrl::ToolBrowse)
+        if (tool == HsCtrl::DrawTool::ToolBrowse)
             hasBrowse = true;
     }
     if (!hasBrowse)
-        tools_.insert(tools_.begin(), HsCtrl::ToolBrowse);
+        tools_.insert(tools_.begin(), HsCtrl::DrawTool::ToolBrowse);
     rebuild();
 }
 
@@ -133,13 +133,13 @@ void ImageDrawPad::startBrowse()
 {
     if (group_ == nullptr || view_ == nullptr)
         return;
-    QAbstractButton* button = group_->button(static_cast<int>(HsCtrl::ToolBrowse));
+    QAbstractButton* button = group_->button(static_cast<int>(HsCtrl::DrawTool::ToolBrowse));
     if (button == nullptr)
         return;
     group_->blockSignals(true);
     button->setChecked(true);
     group_->blockSignals(false);
-    onTool(static_cast<int>(HsCtrl::ToolBrowse));
+    onTool(static_cast<int>(HsCtrl::DrawTool::ToolBrowse));
 }
 
 // 首选轴对齐矩形，没有则取第一个非浏览工具
@@ -147,13 +147,13 @@ void ImageDrawPad::startPreferredTool()
 {
     if (group_ == nullptr || view_ == nullptr)
         return;
-    int pick = static_cast<int>(HsCtrl::ToolRect1);
+    int pick = static_cast<int>(HsCtrl::DrawTool::ToolRect1);
     if (group_->button(pick) == nullptr)
     {
         pick = -1;
         for (HsCtrl::DrawTool tool : tools_)
         {
-            if (tool == HsCtrl::ToolBrowse)
+            if (tool == HsCtrl::DrawTool::ToolBrowse)
                 continue;
             pick = static_cast<int>(tool);
             break;
@@ -189,15 +189,15 @@ void ImageDrawPad::onTool(int id)
     if (view_ == nullptr)
         return;
     const HsCtrl::DrawTool tool = static_cast<HsCtrl::DrawTool>(id);
-    if (tool == HsCtrl::ToolBrowse)
+    if (tool == HsCtrl::DrawTool::ToolBrowse)
     {
         if (view_->drawSessionActive())
             view_->cancelDrawSession();
-        view_->setDrawTool(HsCtrl::ToolBrowse);
+        view_->setDrawTool(HsCtrl::DrawTool::ToolBrowse);
         syncSessionButtons();
         return;
     }
-    view_->setWindowMode(HsCtrl::WindowDesign);
+    view_->setWindowMode(HsCtrl::WindowMode::WindowDesign);
     if (!view_->drawSessionActive())
         view_->clearDrawings();
     if (!view_->beginDrawSession(tool))
@@ -230,10 +230,10 @@ void ImageDrawPad::closeEvent(QCloseEvent* event)
 // 会话结束：按钮与画布都回浏览，再转发结果
 void ImageDrawPad::onSessionFinished(const HsCommData::Graphic& roi, bool accepted)
 {
-    if (group_ != nullptr && group_->button(HsCtrl::ToolBrowse) != nullptr)
-        group_->button(HsCtrl::ToolBrowse)->setChecked(true);
+    if (group_ != nullptr && group_->button(static_cast<int>(HsCtrl::DrawTool::ToolBrowse)) != nullptr)
+        group_->button(static_cast<int>(HsCtrl::DrawTool::ToolBrowse))->setChecked(true);
     if (view_ != nullptr)
-        view_->setDrawTool(HsCtrl::ToolBrowse);
+        view_->setDrawTool(HsCtrl::DrawTool::ToolBrowse);
     syncSessionButtons();
     emit drawingFinished(roi, accepted);
 }
@@ -310,8 +310,8 @@ void ImageDrawPad::rebuild()
     const int commitCell = static_cast<int>(tools_.size());
     lay->addWidget(commit_, commitCell / 4, commitCell % 4);
     lay->addWidget(cancel_, (commitCell + 1) / 4, (commitCell + 1) % 4);
-    if (group_->button(HsCtrl::ToolBrowse) != nullptr)
-        group_->button(HsCtrl::ToolBrowse)->setChecked(true);
+    if (group_->button(static_cast<int>(HsCtrl::DrawTool::ToolBrowse)) != nullptr)
+        group_->button(static_cast<int>(HsCtrl::DrawTool::ToolBrowse))->setChecked(true);
     connect(group_, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonClicked),
             this, &ImageDrawPad::onTool);
     setStyleSheet(QStringLiteral(
@@ -459,18 +459,18 @@ void ImageDrawPad::applyPen()
                                        static_cast<unsigned char>(color_.green()),
                                        static_cast<unsigned char>(color_.blue()), 255);
     style.widthPx = width_ != nullptr ? width_->value() : 2.0;
-    style.line = dash_ ? HsCommData::LineDash : HsCommData::LineSolid;
+    style.line = dash_ ? HsCommData::LineStyle::LineDash : HsCommData::LineStyle::LineSolid;
     style.cosmetic = true;
     if (fill_)
     {
-        style.draw = HsCommData::DrawFill;
+        style.draw = HsCommData::DrawMode::DrawFill;
         style.fill = HsCommData::Color4(static_cast<unsigned char>(color_.red()),
                                          static_cast<unsigned char>(color_.green()),
                                          static_cast<unsigned char>(color_.blue()), 64);
     }
     else
     {
-        style.draw = HsCommData::DrawMargin;
+        style.draw = HsCommData::DrawMode::DrawMargin;
         style.fill = HsCommData::Color4();
     }
     view_->setDrawingStyle(style);
@@ -547,16 +547,16 @@ QString ImageDrawPad::toolTitle(HsCtrl::DrawTool tool)
 {
     switch (tool)
     {
-    case HsCtrl::ToolBrowse: return QStringLiteral("浏览");
-    case HsCtrl::ToolCircle: return QStringLiteral("圆");
-    case HsCtrl::ToolRect1: return QStringLiteral("矩形");
-    case HsCtrl::ToolRect2: return QStringLiteral("角度矩形");
-    case HsCtrl::ToolEllipse: return QStringLiteral("椭圆");
-    case HsCtrl::ToolLine: return QStringLiteral("直线");
-    case HsCtrl::ToolContour: return QStringLiteral("轮廓");
-    case HsCtrl::ToolPolygon: return QStringLiteral("多边形");
-    case HsCtrl::ToolText: return QStringLiteral("文本");
-    case HsCtrl::ToolBrush: return QStringLiteral("区域");
+    case HsCtrl::DrawTool::ToolBrowse: return QStringLiteral("浏览");
+    case HsCtrl::DrawTool::ToolCircle: return QStringLiteral("圆");
+    case HsCtrl::DrawTool::ToolRect1: return QStringLiteral("矩形");
+    case HsCtrl::DrawTool::ToolRect2: return QStringLiteral("角度矩形");
+    case HsCtrl::DrawTool::ToolEllipse: return QStringLiteral("椭圆");
+    case HsCtrl::DrawTool::ToolLine: return QStringLiteral("直线");
+    case HsCtrl::DrawTool::ToolContour: return QStringLiteral("轮廓");
+    case HsCtrl::DrawTool::ToolPolygon: return QStringLiteral("多边形");
+    case HsCtrl::DrawTool::ToolText: return QStringLiteral("文本");
+    case HsCtrl::DrawTool::ToolBrush: return QStringLiteral("区域");
     default: return QStringLiteral("浏览");
     }
 }

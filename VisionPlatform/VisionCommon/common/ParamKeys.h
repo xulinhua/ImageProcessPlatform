@@ -1,6 +1,6 @@
 /**
  * @file ParamKeys.h
- * @brief ParamKeys头文件
+ * @brief ParamKeys 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

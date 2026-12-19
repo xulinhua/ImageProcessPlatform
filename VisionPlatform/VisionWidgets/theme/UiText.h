@@ -1,6 +1,6 @@
 /**
  * @file UiText.h
- * @brief UiText头文件
+ * @brief UiText 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

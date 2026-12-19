@@ -1,6 +1,6 @@
 /**
  * @file HsObject.cpp
- * @brief HsObject实现
+ * @brief HsObject 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -66,7 +66,7 @@ ObjectUnion* needKind(ObjectUnion* u, ObjectKind want)
 
 // 空联合，指针清零
 ObjectUnion::ObjectUnion()
-    : m_kind(ObjEmpty)
+    : m_kind(ObjectKind::ObjEmpty)
 {
     m_slot.image = nullptr;
 }
@@ -79,35 +79,35 @@ ObjectUnion::~ObjectUnion()
 
 // 深拷当前种类
 ObjectUnion::ObjectUnion(const ObjectUnion& other)
-    : m_kind(ObjEmpty)
+    : m_kind(ObjectKind::ObjEmpty)
 {
     m_slot.image = nullptr;
     switch (other.m_kind) {
-    case ObjImage:
+    case ObjectKind::ObjImage:
         setImage(*other.m_slot.image);
         break;
-    case ObjRegion:
+    case ObjectKind::ObjRegion:
         setRegion(*other.m_slot.region);
         break;
-    case ObjContour:
+    case ObjectKind::ObjContour:
         setContour(*other.m_slot.contour);
         break;
-    case ObjPoly:
+    case ObjectKind::ObjPoly:
         setPoly(*other.m_slot.poly);
         break;
-    case ObjCircle:
+    case ObjectKind::ObjCircle:
         setCircle(*other.m_slot.circle);
         break;
-    case ObjEllipse:
+    case ObjectKind::ObjEllipse:
         setEllipse(*other.m_slot.ellipse);
         break;
-    case ObjRect1:
+    case ObjectKind::ObjRect1:
         setRect1(*other.m_slot.rect1);
         break;
-    case ObjRect2:
+    case ObjectKind::ObjRect2:
         setRect2(*other.m_slot.rect2);
         break;
-    case ObjLine:
+    case ObjectKind::ObjLine:
         setLine(*other.m_slot.line);
         break;
     default:
@@ -123,7 +123,7 @@ ObjectUnion& ObjectUnion::operator=(const ObjectUnion& other)
         ObjectUnion tmp(other);
         m_kind = tmp.m_kind;
         m_slot = tmp.m_slot;
-        tmp.m_kind = ObjEmpty;
+        tmp.m_kind = ObjectKind::ObjEmpty;
         tmp.m_slot.image = nullptr;
     }
     return *this;
@@ -140,47 +140,47 @@ void ObjectUnion::reset()
 {
     // 按当前种类以正确的类型 delete，联合体里只有这一个指针有效
     switch (m_kind) {
-    case ObjImage:
+    case ObjectKind::ObjImage:
         if (m_slot.image) {
             delete m_slot.image;
         }
         break;
-    case ObjRegion:
+    case ObjectKind::ObjRegion:
         if (m_slot.region) {
             delete m_slot.region;
         }
         break;
-    case ObjContour:
+    case ObjectKind::ObjContour:
         if (m_slot.contour) {
             delete m_slot.contour;
         }
         break;
-    case ObjPoly:
+    case ObjectKind::ObjPoly:
         if (m_slot.poly) {
             delete m_slot.poly;
         }
         break;
-    case ObjCircle:
+    case ObjectKind::ObjCircle:
         if (m_slot.circle) {
             delete m_slot.circle;
         }
         break;
-    case ObjEllipse:
+    case ObjectKind::ObjEllipse:
         if (m_slot.ellipse) {
             delete m_slot.ellipse;
         }
         break;
-    case ObjRect1:
+    case ObjectKind::ObjRect1:
         if (m_slot.rect1) {
             delete m_slot.rect1;
         }
         break;
-    case ObjRect2:
+    case ObjectKind::ObjRect2:
         if (m_slot.rect2) {
             delete m_slot.rect2;
         }
         break;
-    case ObjLine:
+    case ObjectKind::ObjLine:
         if (m_slot.line) {
             delete m_slot.line;
         }
@@ -189,7 +189,7 @@ void ObjectUnion::reset()
         break;
     }
     // 回到空状态
-    m_kind = ObjEmpty;
+    m_kind = ObjectKind::ObjEmpty;
     m_slot.image = nullptr;
 }
 
@@ -198,7 +198,7 @@ void ObjectUnion::setImage(const HsImage& value)
 {
     reset();
     m_slot.image = new HsImage(value);
-    m_kind = ObjImage;
+    m_kind = ObjectKind::ObjImage;
 }
 
 // 换成区域
@@ -206,7 +206,7 @@ void ObjectUnion::setRegion(const HsRegion& value)
 {
     reset();
     m_slot.region = new HsRegion(value);
-    m_kind = ObjRegion;
+    m_kind = ObjectKind::ObjRegion;
 }
 
 // 换成轮廓
@@ -214,7 +214,7 @@ void ObjectUnion::setContour(const HsContour& value)
 {
     reset();
     m_slot.contour = new HsContour(value);
-    m_kind = ObjContour;
+    m_kind = ObjectKind::ObjContour;
 }
 
 // 换成折线逼近
@@ -222,7 +222,7 @@ void ObjectUnion::setPoly(const HsPoly& value)
 {
     reset();
     m_slot.poly = new HsPoly(value);
-    m_kind = ObjPoly;
+    m_kind = ObjectKind::ObjPoly;
 }
 
 // 换成圆
@@ -230,7 +230,7 @@ void ObjectUnion::setCircle(const CircleP& value)
 {
     reset();
     m_slot.circle = new CircleP(value);
-    m_kind = ObjCircle;
+    m_kind = ObjectKind::ObjCircle;
 }
 
 // 换成椭圆
@@ -238,7 +238,7 @@ void ObjectUnion::setEllipse(const EllipseP& value)
 {
     reset();
     m_slot.ellipse = new EllipseP(value);
-    m_kind = ObjEllipse;
+    m_kind = ObjectKind::ObjEllipse;
 }
 
 // 换成轴对齐矩形
@@ -246,7 +246,7 @@ void ObjectUnion::setRect1(const Rect1P& value)
 {
     reset();
     m_slot.rect1 = new Rect1P(value);
-    m_kind = ObjRect1;
+    m_kind = ObjectKind::ObjRect1;
 }
 
 // 换成旋转矩形
@@ -254,7 +254,7 @@ void ObjectUnion::setRect2(const Rect2P& value)
 {
     reset();
     m_slot.rect2 = new Rect2P(value);
-    m_kind = ObjRect2;
+    m_kind = ObjectKind::ObjRect2;
 }
 
 // 换成线段
@@ -262,7 +262,7 @@ void ObjectUnion::setLine(const LineP& value)
 {
     reset();
     m_slot.line = new LineP(value);
-    m_kind = ObjLine;
+    m_kind = ObjectKind::ObjLine;
 }
 
 // 空对象
@@ -442,12 +442,12 @@ ObjectKind HsObject::kind() const
     std::lock_guard<std::recursive_mutex> guard(m_guard);
     std::unique_lock<std::recursive_mutex> itemsLock = lockItems();
     if (!m_items || m_items->list.empty()) {
-        return ObjEmpty;
+        return ObjectKind::ObjEmpty;
     }
     const ObjectKind first = m_items->list[0]->kind();
     for (size_t i = 1; i < m_items->list.size(); ++i) {
         if (m_items->list[i]->kind() != first) {
-            return ObjMixed;
+            return ObjectKind::ObjMixed;
         }
     }
     return first;
@@ -661,126 +661,126 @@ HsObject HsObject::fromLine(const LineP& value)
 // 只读图像。种类或下标不对抛异常
 const HsImage* HsObject::imageAt(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjImage);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjImage);
     return u->m_slot.image;
 }
 
 // 只读区域。种类或下标不对抛异常
 const HsRegion* HsObject::regionAt(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjRegion);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjRegion);
     return u->m_slot.region;
 }
 
 // 只读轮廓。种类或下标不对抛异常
 const HsContour* HsObject::contourAt(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjContour);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjContour);
     return u->m_slot.contour;
 }
 
 // 只读折线逼近。种类或下标不对抛异常
 const HsPoly* HsObject::polyAt(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjPoly);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjPoly);
     return u->m_slot.poly;
 }
 
 // 只读圆。种类或下标不对抛异常
 const CircleP* HsObject::circleAt(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjCircle);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjCircle);
     return u->m_slot.circle;
 }
 
 // 只读椭圆。种类或下标不对抛异常
 const EllipseP* HsObject::ellipseAt(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjEllipse);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjEllipse);
     return u->m_slot.ellipse;
 }
 
 // 只读轴对齐矩形。种类或下标不对抛异常
 const Rect1P* HsObject::rect1At(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjRect1);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjRect1);
     return u->m_slot.rect1;
 }
 
 // 只读旋转矩形。种类或下标不对抛异常
 const Rect2P* HsObject::rect2At(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjRect2);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjRect2);
     return u->m_slot.rect2;
 }
 
 // 只读线段。种类或下标不对抛异常
 const LineP* HsObject::lineAt(int index) const
 {
-    const ObjectUnion* u = needKind(item(index), ObjLine);
+    const ObjectUnion* u = needKind(item(index), ObjectKind::ObjLine);
     return u->m_slot.line;
 }
 
 // 可改图像。种类或下标不对抛异常
 HsImage* HsObject::imageAt(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjImage);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjImage);
     return u->m_slot.image;
 }
 
 // 可改区域。种类或下标不对抛异常
 HsRegion* HsObject::regionAt(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjRegion);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjRegion);
     return u->m_slot.region;
 }
 
 // 可改轮廓。种类或下标不对抛异常
 HsContour* HsObject::contourAt(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjContour);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjContour);
     return u->m_slot.contour;
 }
 
 // 可改折线逼近。种类或下标不对抛异常
 HsPoly* HsObject::polyAt(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjPoly);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjPoly);
     return u->m_slot.poly;
 }
 
 // 可改圆。种类或下标不对抛异常
 CircleP* HsObject::circleAt(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjCircle);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjCircle);
     return u->m_slot.circle;
 }
 
 // 可改椭圆。种类或下标不对抛异常
 EllipseP* HsObject::ellipseAt(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjEllipse);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjEllipse);
     return u->m_slot.ellipse;
 }
 
 // 可改轴对齐矩形。种类或下标不对抛异常
 Rect1P* HsObject::rect1At(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjRect1);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjRect1);
     return u->m_slot.rect1;
 }
 
 // 可改旋转矩形。种类或下标不对抛异常
 Rect2P* HsObject::rect2At(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjRect2);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjRect2);
     return u->m_slot.rect2;
 }
 
 // 可改线段。种类或下标不对抛异常
 LineP* HsObject::lineAt(int index)
 {
-    ObjectUnion* u = needKind(itemWrite(index), ObjLine);
+    ObjectUnion* u = needKind(itemWrite(index), ObjectKind::ObjLine);
     return u->m_slot.line;
 }
 

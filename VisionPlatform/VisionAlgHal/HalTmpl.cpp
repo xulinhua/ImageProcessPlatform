@@ -29,7 +29,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string HalTmpl::tool_name() const { return kName; }
-AlgLibKind HalTmpl::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalTmpl::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 新建未加载形状/NCC 模型的模板定位工具
 AlgToolBase* HalTmpl::clone() const { return new HalTmpl(); }
 std::string HalTmpl::version() const { return kVer; }
 std::vector<VerNote> HalTmpl::version_notes() const
@@ -64,6 +65,7 @@ HalTmpl::HalTmpl()
     HalconCpp::GenEmptyObj(&region_teach_keep_);
 }
 
+// 释放正式与临时的形状模型、NCC 模型句柄
 HalTmpl::~HalTmpl()
 {
     clearShapeModel(shape_model_);
@@ -184,7 +186,7 @@ int HalTmpl::proc_input(const AlgToolIn& in)
 
 HalconCpp::HTuple HalTmpl::create_levels(const NumOrString& levels) const
 {
-    if (levels.form == NumOrString::Word) {
+    if (levels.form == NumOrString::Form::Word) {
         return HalconCpp::HTuple(levels.word.c_str());
     }
     return HalconCpp::HTuple(static_cast<int>(std::lround(levels.low)));
@@ -192,7 +194,7 @@ HalconCpp::HTuple HalTmpl::create_levels(const NumOrString& levels) const
 
 HalconCpp::HTuple HalTmpl::angle_step_of(const NumOrString& step) const
 {
-    if (step.form == NumOrString::Word) {
+    if (step.form == NumOrString::Form::Word) {
         return HalconCpp::HTuple(step.word.c_str());
     }
     return HalconCpp::HTuple(step.low * HsCommData::kPi / 180.0);
@@ -200,7 +202,7 @@ HalconCpp::HTuple HalTmpl::angle_step_of(const NumOrString& step) const
 
 HalconCpp::HTuple HalTmpl::min_contrast_of(const NumOrString& contrast) const
 {
-    if (contrast.form == NumOrString::Word) {
+    if (contrast.form == NumOrString::Form::Word) {
         return HalconCpp::HTuple(contrast.word.c_str());
     }
     return HalconCpp::HTuple(static_cast<int>(std::lround(contrast.low)));
@@ -224,10 +226,10 @@ std::string HalTmpl::ncc_sub_pixel(const std::string& sub) const
 
 HalconCpp::HTuple HalTmpl::contrast_tuple(const NumOrString& contrast) const
 {
-    if (contrast.form == NumOrString::Word) {
+    if (contrast.form == NumOrString::Form::Word) {
         return HalconCpp::HTuple(contrast.word.c_str());
     }
-    if (contrast.form == NumOrString::Pair) {
+    if (contrast.form == NumOrString::Form::Pair) {
         return HalconCpp::HTuple(contrast.low).Append(HalconCpp::HTuple(contrast.high));
     }
     return HalconCpp::HTuple(static_cast<int>(std::lround(contrast.low)));
@@ -603,6 +605,7 @@ int HalTmpl::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 模板匹配定位：复位后输入处理、NCC/形状匹配、公差判定并写回位姿
 int HalTmpl::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == 0) {
@@ -790,6 +793,7 @@ int HalTmpl::write_model(const HalconCpp::HTuple* modelId, const std::string& pa
     return HS_OK;
 }
 
+// 清空模型与示教缓存，并从工具数据目录读取 pose_org.txt 原点位姿
 void HalTmpl::init(const std::string& toolDataDir)
 {
     clearShapeModel(shape_model_);
@@ -814,6 +818,7 @@ void HalTmpl::init(const std::string& toolDataDir)
     }
 }
 
+// 把临时模型转正并写出 .shm/.ncm、pose_org 与可选示教图/区域
 void HalTmpl::save(const std::string& toolDataDir)
 {
     if (toolDataDir.empty()) {

@@ -1,7 +1,16 @@
+/**
+ * @file Camera3DTool.h
+ * @brief 声明三维相机工具，从三维相机采集点云
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_Camera3D_TOOL_H
 #define VISION_Camera3D_TOOL_H
 #include "ToolBase.h"
 namespace Vision {
+/** @brief 三维相机工具：从三维相机采集点云 */
 class Camera3DTool : public ToolBase {
 public:
     std::string toolName() const;

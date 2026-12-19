@@ -1,6 +1,6 @@
 /**
  * @file JobEnums.cpp
- * @brief JobEnums实现
+ * @brief JobEnums 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -15,11 +15,11 @@ namespace Vision {
 std::string execWayTitle(ExecWay way)
 {
     switch (way) {
-    case ExecCalled:     return Translate::tr("被调用");
-    case ExecStopped:    return Translate::tr("停止");
-    case ExecLoadOnce:   return Translate::tr("加载时一次");
-    case ExecUnloadOnce: return Translate::tr("卸载时一次");
-    case ExecActive:
+    case ExecWay::ExecCalled:     return Translate::tr("被调用");
+    case ExecWay::ExecStopped:    return Translate::tr("停止");
+    case ExecWay::ExecLoadOnce:   return Translate::tr("加载时一次");
+    case ExecWay::ExecUnloadOnce: return Translate::tr("卸载时一次");
+    case ExecWay::ExecActive:
     default:             return Translate::tr("主动执行");
     }
 }
@@ -27,100 +27,100 @@ std::string execWayTitle(ExecWay way)
 const char* execWayName(ExecWay way)
 {
     switch (way) {
-    case ExecCalled:     return "called";
-    case ExecStopped:    return "stopped";
-    case ExecLoadOnce:   return "loadOnce";
-    case ExecUnloadOnce: return "unloadOnce";
-    case ExecActive:
+    case ExecWay::ExecCalled:     return "called";
+    case ExecWay::ExecStopped:    return "stopped";
+    case ExecWay::ExecLoadOnce:   return "loadOnce";
+    case ExecWay::ExecUnloadOnce: return "unloadOnce";
+    case ExecWay::ExecActive:
     default:             return "active";
     }
 }
 
 ExecWay execWayFromName(const std::string& name)
 {
-    if (name == "called") return ExecCalled;
-    if (name == "stopped") return ExecStopped;
-    if (name == "loadOnce") return ExecLoadOnce;
-    if (name == "unloadOnce") return ExecUnloadOnce;
-    return ExecActive;
+    if (name == "called") return ExecWay::ExecCalled;
+    if (name == "stopped") return ExecWay::ExecStopped;
+    if (name == "loadOnce") return ExecWay::ExecLoadOnce;
+    if (name == "unloadOnce") return ExecWay::ExecUnloadOnce;
+    return ExecWay::ExecActive;
 }
 
 ExecWay execWayFromLegacyTrigger(int trigger)
 {
     if (trigger == 3) {
-        return ExecActive;
+        return ExecWay::ExecActive;
     }
     if (trigger >= 0 && trigger <= 2) {
-        return ExecCalled;
+        return ExecWay::ExecCalled;
     }
-    return ExecActive;
+    return ExecWay::ExecActive;
 }
 
 const char* failPolicyName(FailPolicy policy)
 {
     switch (policy) {
-    case FailContinue: return "continue";
-    case FailStopAll:  return "stopAll";
-    case FailSkip:     return "skip";
-    case FailStopStation:
+    case FailPolicy::FailContinue: return "continue";
+    case FailPolicy::FailStopAll:  return "stopAll";
+    case FailPolicy::FailSkip:     return "skip";
+    case FailPolicy::FailStopStation:
     default:           return "stopStation";
     }
 }
 
 FailPolicy failPolicyFromName(const std::string& name)
 {
-    if (name == "continue") return FailContinue;
-    if (name == "stopAll") return FailStopAll;
-    if (name == "skip") return FailSkip;
-    return FailStopStation;
+    if (name == "continue") return FailPolicy::FailContinue;
+    if (name == "stopAll") return FailPolicy::FailStopAll;
+    if (name == "skip") return FailPolicy::FailSkip;
+    return FailPolicy::FailStopStation;
 }
 
 FailPolicy failPolicyFromLegacy(int value)
 {
-    if (value == 1) return FailSkip;
-    if (value == 2) return FailContinue;
-    return FailStopStation;
+    if (value == 1) return FailPolicy::FailSkip;
+    if (value == 2) return FailPolicy::FailContinue;
+    return FailPolicy::FailStopStation;
 }
 
 GroupKind groupKindFromLegacy(int value)
 {
-    if (value == 1) return GroupParallel;
-    if (value == 2) return GroupIf;
-    if (value == 3) return GroupLoop;
-    if (value == 0) return GroupSequence;
-    return GroupKindUndefined;
+    if (value == 1) return GroupKind::GroupParallel;
+    if (value == 2) return GroupKind::GroupIf;
+    if (value == 3) return GroupKind::GroupLoop;
+    if (value == 0) return GroupKind::GroupSequence;
+    return GroupKind::GroupKindUndefined;
 }
 
 const char* groupKindName(GroupKind kind)
 {
     switch (kind) {
-    case GroupIf:       return "if";
-    case GroupLoop:     return "loop";
-    case GroupParallel: return "parallel";
-    case GroupSubJob:   return "subJob";
-    case GroupSequence: return "sequence";
+    case GroupKind::GroupIf:       return "if";
+    case GroupKind::GroupLoop:     return "loop";
+    case GroupKind::GroupParallel: return "parallel";
+    case GroupKind::GroupSubJob:   return "subJob";
+    case GroupKind::GroupSequence: return "sequence";
     default:            return "";
     }
 }
 
 GroupKind groupKindFromName(const std::string& name)
 {
-    if (name == "sequence") return GroupSequence;
-    if (name == "if") return GroupIf;
-    if (name == "loop") return GroupLoop;
-    if (name == "parallel") return GroupParallel;
-    if (name == "subJob") return GroupSubJob;
-    return GroupKindUndefined;
+    if (name == "sequence") return GroupKind::GroupSequence;
+    if (name == "if") return GroupKind::GroupIf;
+    if (name == "loop") return GroupKind::GroupLoop;
+    if (name == "parallel") return GroupKind::GroupParallel;
+    if (name == "subJob") return GroupKind::GroupSubJob;
+    return GroupKind::GroupKindUndefined;
 }
 
 // 失败策略显示名
 std::string failPolicyTitle(FailPolicy p)
 {
     switch (p) {
-    case FailContinue:    return Translate::tr("继续");
-    case FailStopStation: return Translate::tr("停工站");
-    case FailStopAll:     return Translate::tr("停全部");
-    case FailSkip:        return Translate::tr("跳过");
+    case FailPolicy::FailContinue:    return Translate::tr("继续");
+    case FailPolicy::FailStopStation: return Translate::tr("停工站");
+    case FailPolicy::FailStopAll:     return Translate::tr("停全部");
+    case FailPolicy::FailSkip:        return Translate::tr("跳过");
     default:              return Translate::tr("停工站");
     }
 }
@@ -128,11 +128,11 @@ std::string failPolicyTitle(FailPolicy p)
 std::string groupKindTitle(GroupKind k)
 {
     switch (k) {
-    case GroupSequence: return Translate::tr("顺序");
-    case GroupIf:       return Translate::tr("条件");
-    case GroupLoop:     return Translate::tr("循环");
-    case GroupParallel: return Translate::tr("并行");
-    case GroupSubJob:   return Translate::tr("子流程");
+    case GroupKind::GroupSequence: return Translate::tr("顺序");
+    case GroupKind::GroupIf:       return Translate::tr("条件");
+    case GroupKind::GroupLoop:     return Translate::tr("循环");
+    case GroupKind::GroupParallel: return Translate::tr("并行");
+    case GroupKind::GroupSubJob:   return Translate::tr("子流程");
     default:            return Translate::tr("顺序");
     }
 }
@@ -140,8 +140,8 @@ std::string groupKindTitle(GroupKind k)
 // 从整型解析组语义
 GroupKind groupKindFromInt(int v)
 {
-    if (v < 0 || v >= static_cast<int>(GroupKindMax)) {
-        return GroupKindUndefined;
+    if (v < 0 || v >= static_cast<int>(GroupKind::GroupKindMax)) {
+        return GroupKind::GroupKindUndefined;
     }
     return static_cast<GroupKind>(v);
 }
@@ -150,9 +150,9 @@ GroupKind groupKindFromInt(int v)
 std::string resultTermStateTitle(RstTermState s)
 {
     switch (s) {
-    case RstTermIgnore:    return Translate::tr("忽略");
-    case RstTermRequireOk: return Translate::tr("要 OK");
-    case RstTermRequireNg: return Translate::tr("要 NG");
+    case RstTermState::RstTermIgnore:    return Translate::tr("忽略");
+    case RstTermState::RstTermRequireOk: return Translate::tr("要 OK");
+    case RstTermState::RstTermRequireNg: return Translate::tr("要 NG");
     default:                  return Translate::tr("忽略");
     }
 }
@@ -161,8 +161,8 @@ std::string resultTermStateTitle(RstTermState s)
 std::string resultTermKindTitle(RstTermKind k)
 {
     switch (k) {
-    case RstTermTool: return Translate::tr("工具");
-    case RstTermRule: return Translate::tr("规则");
+    case RstTermKind::RstTermTool: return Translate::tr("工具");
+    case RstTermKind::RstTermRule: return Translate::tr("规则");
     default:             return Translate::tr("工具");
     }
 }

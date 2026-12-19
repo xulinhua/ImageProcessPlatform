@@ -1,6 +1,6 @@
 /**
  * @file ToolTreeIcons.cpp
- * @brief ToolTreeIcons实现
+ * @brief ToolTreeIcons 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -19,7 +19,7 @@ namespace Vision {
 
 namespace {
 
-const char* kIconSvgNames[ToolTreeIconCount] = {
+const char* kIconSvgNames[static_cast<int>(ToolTreeIconKey::ToolTreeIconCount)] = {
     "tools/camera.svg",
     "tools/preprocess.svg",
     "tools/locate.svg",
@@ -32,7 +32,7 @@ const char* kIconSvgNames[ToolTreeIconCount] = {
     "tools/branch.svg"
 };
 
-const QColor kIconColors[ToolTreeIconCount] = {
+const QColor kIconColors[static_cast<int>(ToolTreeIconKey::ToolTreeIconCount)] = {
     QColor(0x1E, 0x88, 0xE5),
     QColor(0x43, 0xA0, 0x47),
     QColor(0x8E, 0x24, 0xAA),
@@ -45,15 +45,15 @@ const QColor kIconColors[ToolTreeIconCount] = {
     QColor(0x54, 0x6E, 0x7A)
 };
 
-QIcon g_cache[ToolTreeIconCount];
-bool g_cacheOk[ToolTreeIconCount] = { false };
+QIcon g_cache[static_cast<int>(ToolTreeIconKey::ToolTreeIconCount)];
+bool g_cacheOk[static_cast<int>(ToolTreeIconKey::ToolTreeIconCount)] = { false };
 QHash<QString, QIcon> g_nameCache;
 
 // 磁盘缺失时：细线风格占位（接近 Lucide 线宽）
 QIcon makeFallbackIcon(int key)
 {
-    if (key < 0 || key >= ToolTreeIconCount) {
-        key = ToolTreeIconCamera;
+    if (key < 0 || key >= static_cast<int>(ToolTreeIconKey::ToolTreeIconCount)) {
+        key = static_cast<int>(ToolTreeIconKey::ToolTreeIconCamera);
     }
     const QColor c = kIconColors[key];
     QPixmap pm(20, 20);
@@ -65,35 +65,35 @@ QIcon makeFallbackIcon(int key)
     p.setBrush(Qt::NoBrush);
     // 20×20 画布上按类型画简笔图形，未列出的类型画圆角方块
     switch (key) {
-    case ToolTreeIconCamera:
+    case ToolTreeIconKey::ToolTreeIconCamera:
         p.drawRoundedRect(QRectF(3, 6, 14, 10), 2, 2);
         p.drawEllipse(QPointF(10, 11), 2.5, 2.5);
         p.drawLine(QPointF(7, 6), QPointF(8.5, 4));
         p.drawLine(QPointF(8.5, 4), QPointF(11.5, 4));
         p.drawLine(QPointF(11.5, 4), QPointF(13, 6));
         break;
-    case ToolTreeIconLocate:
+    case ToolTreeIconKey::ToolTreeIconLocate:
         p.drawEllipse(QPointF(10, 10), 5, 5);
         p.drawLine(QPointF(10, 3), QPointF(10, 7));
         p.drawLine(QPointF(10, 13), QPointF(10, 17));
         p.drawLine(QPointF(3, 10), QPointF(7, 10));
         p.drawLine(QPointF(13, 10), QPointF(17, 10));
         break;
-    case ToolTreeIconDetect:
+    case ToolTreeIconKey::ToolTreeIconDetect:
         p.drawEllipse(QPointF(9, 9), 4.5, 4.5);
         p.drawLine(QPointF(12.5, 12.5), QPointF(16.5, 16.5));
         break;
-    case ToolTreeIconParallel:
+    case ToolTreeIconKey::ToolTreeIconParallel:
         p.drawLine(QPointF(6, 4), QPointF(6, 16));
         p.drawLine(QPointF(10, 4), QPointF(10, 16));
         p.drawLine(QPointF(14, 4), QPointF(14, 16));
         break;
-    case ToolTreeIconIf:
+    case ToolTreeIconKey::ToolTreeIconIf:
         p.drawLine(QPointF(10, 3), QPointF(10, 10));
         p.drawLine(QPointF(10, 10), QPointF(5, 16));
         p.drawLine(QPointF(10, 10), QPointF(15, 16));
         break;
-    case ToolTreeIconBranch:
+    case ToolTreeIconKey::ToolTreeIconBranch:
         p.drawLine(QPointF(7, 4), QPointF(7, 16));
         p.drawLine(QPointF(7, 10), QPointF(14, 6));
         p.drawEllipse(QPointF(7, 4), 1.6, 1.6);
@@ -114,31 +114,31 @@ QIcon makeFallbackIcon(int key)
 int toolTreeIconKeyForType(ToolType type)
 {
     switch (type) {
-    case ToolType::Acquire: return ToolTreeIconCamera;
-    case ToolType::Preprocess: return ToolTreeIconPreprocess;
-    case ToolType::Locate: return ToolTreeIconLocate;
-    case ToolType::Detect: return ToolTreeIconDetect;
-    case ToolType::Logic: return ToolTreeIconLogic;
-    case ToolType::Comm: return ToolTreeIconComm;
-    case ToolType::RstProcess: return ToolTreeIconResult;
-    case ToolType::Calib: return ToolTreeIconResult;
-    case ToolType::Acquire3D: return ToolTreeIconCamera;
-    case ToolType::Prepare3D: return ToolTreeIconPreprocess;
-    case ToolType::Locate3D: return ToolTreeIconLocate;
-    case ToolType::Measure3D: return ToolTreeIconDetect;
-    case ToolType::Detect3D: return ToolTreeIconDetect;
-    case ToolType::Calib3D: return ToolTreeIconResult;
-    case ToolType::Infer: return ToolTreeIconDetect;
-    case ToolType::Identify: return ToolTreeIconDetect;
+    case ToolType::Acquire: return static_cast<int>(ToolTreeIconKey::ToolTreeIconCamera);
+    case ToolType::Preprocess: return static_cast<int>(ToolTreeIconKey::ToolTreeIconPreprocess);
+    case ToolType::Locate: return static_cast<int>(ToolTreeIconKey::ToolTreeIconLocate);
+    case ToolType::Detect: return static_cast<int>(ToolTreeIconKey::ToolTreeIconDetect);
+    case ToolType::Logic: return static_cast<int>(ToolTreeIconKey::ToolTreeIconLogic);
+    case ToolType::Comm: return static_cast<int>(ToolTreeIconKey::ToolTreeIconComm);
+    case ToolType::RstProcess: return static_cast<int>(ToolTreeIconKey::ToolTreeIconResult);
+    case ToolType::Calib: return static_cast<int>(ToolTreeIconKey::ToolTreeIconResult);
+    case ToolType::Acquire3D: return static_cast<int>(ToolTreeIconKey::ToolTreeIconCamera);
+    case ToolType::Prepare3D: return static_cast<int>(ToolTreeIconKey::ToolTreeIconPreprocess);
+    case ToolType::Locate3D: return static_cast<int>(ToolTreeIconKey::ToolTreeIconLocate);
+    case ToolType::Measure3D: return static_cast<int>(ToolTreeIconKey::ToolTreeIconDetect);
+    case ToolType::Detect3D: return static_cast<int>(ToolTreeIconKey::ToolTreeIconDetect);
+    case ToolType::Calib3D: return static_cast<int>(ToolTreeIconKey::ToolTreeIconResult);
+    case ToolType::Infer: return static_cast<int>(ToolTreeIconKey::ToolTreeIconDetect);
+    case ToolType::Identify: return static_cast<int>(ToolTreeIconKey::ToolTreeIconDetect);
     }
-    return ToolTreeIconCamera;
+    return static_cast<int>(ToolTreeIconKey::ToolTreeIconCamera);
 }
 
 // 优先 icons/tools/*.svg，缺失时细线占位
 QIcon toolTreeIcon(int key)
 {
-    if (key < 0 || key >= ToolTreeIconCount) {
-        key = ToolTreeIconCamera;
+    if (key < 0 || key >= static_cast<int>(ToolTreeIconKey::ToolTreeIconCount)) {
+        key = static_cast<int>(ToolTreeIconKey::ToolTreeIconCamera);
     }
     if (g_cacheOk[key] && !g_cache[key].isNull()) {
         return g_cache[key];
@@ -175,7 +175,7 @@ QIcon toolTreeIconForName(const QString& toolName, int typeKeyFallback)
 // 丢掉工具树图标缓存，下次从磁盘重载
 void clearToolTreeIconCache()
 {
-    for (int i = 0; i < ToolTreeIconCount; ++i) {
+    for (int i = 0; i < static_cast<int>(ToolTreeIconKey::ToolTreeIconCount); ++i) {
         g_cache[i] = QIcon();
         g_cacheOk[i] = false;
     }

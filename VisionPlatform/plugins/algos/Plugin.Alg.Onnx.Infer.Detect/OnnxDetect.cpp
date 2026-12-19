@@ -21,6 +21,7 @@ std::vector<VerNote> OnnxDetect::versionNotes() const
     return verNotesFrom(kVerNotes, static_cast<int>(sizeof(kVerNotes) / sizeof(kVerNotes[0])));
 }
 
+// 校验图像与检测参数后跑 ONNX 目标检测（ORT 未接入时返回错误）
 int OnnxDetect::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

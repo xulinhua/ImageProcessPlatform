@@ -22,15 +22,18 @@ const Vision::VerNoteRaw kNotes_CvEnhance[] = {
 };
 }
 
+// 将 shot_err_ 置 HS_OK，增强结果在流水步骤后写入 work_
 CvEnhance::CvEnhance()
 	: shot_err_(HS_OK)
 {
 }
 
+// 析构体为空
 CvEnhance::~CvEnhance()
 {
 }
 
+// 返回新建的空 CvEnhance 实例
 AlgToolBase* CvEnhance::clone() const
 {
 	return new CvEnhance();
@@ -43,7 +46,7 @@ std::string CvEnhance::tool_name() const
 
 AlgLibKind CvEnhance::alg_lib() const
 {
-	return AlgLibCv;
+	return AlgLibKind::AlgLibCv;
 }
 
 std::string CvEnhance::version() const
@@ -256,6 +259,7 @@ int CvEnhance::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
 	return HS_OK;
 }
 
+// 图像增强流水线：输入处理→算法→公差判定→写回结果与耗时
 int CvEnhance::execute(const AlgToolIn& in, AlgToolOut* out)
 {
 	if (out == nullptr) {

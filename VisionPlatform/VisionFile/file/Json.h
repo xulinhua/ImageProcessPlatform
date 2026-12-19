@@ -1,6 +1,6 @@
 /**
  * @file Json.h
- * @brief Json头文件
+ * @brief Json 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -23,7 +23,7 @@ namespace Vision {
 class VISION_FILE_API JsonValue {
 public:
     /** @brief JSON 值种类 */
-    enum Type {
+    enum class Type {
         Null = 0, ///< 空
         Bool,     ///< 布尔
         Number,   ///< 数字（内部 double）

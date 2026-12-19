@@ -1,6 +1,6 @@
 /**
  * @file ToolParaRstMerge.hpp
- * @brief ToolParaRstMerge头文件
+ * @brief Halcon 插件中结果合并的参数类型，保存合并后总面积下限和几何个数上限
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

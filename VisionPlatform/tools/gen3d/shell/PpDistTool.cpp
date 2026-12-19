@@ -1,3 +1,11 @@
+/**
+ * @file PpDistTool.cpp
+ * @brief PpDistTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "PpDistTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -34,6 +42,7 @@ std::vector<PortDesc> PpDistTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Logic));
     return p;
 }
+// 按参数两点坐标计算欧氏距离，输出元组与逻辑结果
 ToolOut PpDistTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -62,6 +71,7 @@ ToolOut PpDistTool::execute(const ToolIn& in)
     out.io.logics.push_back(logic);
     return out;
 }
+// 复制两点参数，生成新的点点距离测量工具
 ToolBase* PpDistTool::clone() const
 {
     PpDistTool* p = new PpDistTool();

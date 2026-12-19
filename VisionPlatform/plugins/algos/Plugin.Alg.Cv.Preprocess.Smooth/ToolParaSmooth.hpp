@@ -1,6 +1,6 @@
 /**
  * @file ToolParaSmooth.hpp
- * @brief ToolParaSmooth头文件
+ * @brief OpenCV 插件中图像平滑的参数类型，保存平滑步骤数以及第 0 步的算子、掩膜尺寸和双边滤波系数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file Geom3.cpp
- * @brief Geom3实现
+ * @brief Geom3 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -18,7 +18,7 @@
 namespace HsCommData {
 
 /** @brief 测量显示单位 */
-enum LengthUnit {
+enum class LengthUnit {
     UnitPx = 0, ///< 像素
     UnitMm,     ///< 毫米
     UnitUm,     ///< 微米
@@ -36,7 +36,7 @@ struct HSCOMMDATA_EXPORT UnitFactor {
     double yPerPixel;    ///< 行方向
 
     /** @brief 默认像素单位，比例 1 */
-    UnitFactor() : unit(UnitPx), xPerPixel(1.0), yPerPixel(1.0) {}
+    UnitFactor() : unit(LengthUnit::UnitPx), xPerPixel(1.0), yPerPixel(1.0) {}
 };
 
 /**

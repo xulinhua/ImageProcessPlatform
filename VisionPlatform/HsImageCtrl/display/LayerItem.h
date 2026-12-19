@@ -1,6 +1,6 @@
 /**
  * @file LayerItem.h
- * @brief LayerItem头文件
+ * @brief 声明空内容的图层节点 LayerItem，作为 Stack 和 Drawing 图层中子图元的父节点
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file Solution.cpp
- * @brief Solution实现
+ * @brief Solution 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -223,7 +223,7 @@ static void syncRoiItemsFromRois(ToolCfg* t)
     bool hasPose = false;
     for (size_t i = 0; i < t->links.size(); ++i) {
         const ToolInputLink& link = t->links[i];
-        if (link.toPort.dir == PortDir::In && link.toPort.data == PortData::Pose && !link.fromToolId.isNull()) {
+        if (link.toPort.dir == PortDir::In && link.toPort.data == PortData::Pose&& !link.fromToolId.isNull()) {
             poseId = link.fromToolId;
             hasPose = true;
         }
@@ -245,7 +245,7 @@ static void syncRoiItemsFromRois(ToolCfg* t)
         if (item.slot.empty()) {
             item.slot = slotName;
         }
-        if (t->param.rois[i].kind() == HsCommData::ObjRegion) {
+        if (t->param.rois[i].kind() == HsCommData::ObjectKind::ObjRegion) {
             item.kind = RoiItemKind::DrawRegion;
         } else if (item.kind != RoiItemKind::DrawRoi && item.kind != RoiItemKind::DrawRegion) {
             item.kind = RoiItemKind::DrawRoi;
@@ -258,10 +258,10 @@ static void syncRoiItemsFromRois(ToolCfg* t)
 // 两点轮廓收成直线
 void ToolCfg::syncRois()
 {
-        if (preferredRoiKind() == static_cast<int>(HsCommData::ObjLine)) {
+        if (preferredRoiKind() == static_cast<int>(HsCommData::ObjectKind::ObjLine)) {
     for (size_t i = 0; i < rois.size(); ++i) {
         HsCommData::HsObject& r = rois[i];
-        if (!r.isInitialized() || r.kind() != HsCommData::ObjContour) {
+        if (!r.isInitialized() || r.kind() != HsCommData::ObjectKind::ObjContour) {
             continue;
         }
         const HsCommData::HsContour* c = r.contourAt(0);
@@ -402,13 +402,13 @@ ToolCaps ToolCfg::capsFor(const std::string& toolName)
 
 
 
-// 运行画面：行与列夹到 1..3，窗格始终保持 9 格以免切换布局丢配置
 // 格子数
 int RuntimeView::slotCount() const
 {
     return rows * cols;
 }
 
+// 运行画面：行与列夹到 1..3，窗格始终保持 9 格以免切换布局丢配置
 void RuntimeView::normalize()
 {
     if (rows < 1) {
@@ -517,7 +517,7 @@ ToolCfg ToolCfg::createRegistered(const std::string& toolName, const ObjectId& d
     // 三维工具缺省算法库为 PCL（采集类无算法库，保持默认即可）
     if (config.type == ToolType::Prepare3D || config.type == ToolType::Measure3D
         || config.type == ToolType::Locate3D || config.type == ToolType::Detect3D) {
-        config.algLib = AlgLibPcl;
+        config.algLib = AlgLibKind::AlgLibPcl;
     }
     return config;
 }
@@ -639,8 +639,8 @@ Solution Solution::makeEmpty()
     HardwareDevice d;
     d.id = ObjectId::create();
     d.name = std::string(Translate::tr("文件夹"));
-    d.kind = DeviceFolder;
-    d.cameraBackend = CameraBackendFile;
+    d.kind = DeviceKind::DeviceFolder;
+    d.cameraBackend = CameraBackend::CameraBackendFile;
     d.defaultParams.insert("folder", AppPaths::exeDir() + "/samples");
     s.inventory.push_back(d);
 

@@ -1,6 +1,6 @@
 /**
  * @file Graphic.cpp
- * @brief Graphic实现
+ * @brief Graphic 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -29,8 +29,8 @@ static Box2 ellipseBounds(const Point2d& c, double ra, double rb, double phi)
 
 // 图元默认圆、Stack、可见
 Graphic::Graphic()
-    : kind(KindObject)
-    , role(RoleStack)
+    : kind(GraphicKind::KindObject)
+    , role(GraphicRole::RoleStack)
     , frameId(0)
     , visible(true)
     , markerSize(10.0)
@@ -42,31 +42,31 @@ Graphic::Graphic()
 int Graphic::geomSpan() const
 {
     switch (kind) {
-    case KindObject:
-    case KindKeypoints:
-    case KindSkeleton:
-        if (role != RoleStack) {
+    case GraphicKind::KindObject:
+    case GraphicKind::KindKeypoints:
+    case GraphicKind::KindSkeleton:
+        if (role != GraphicRole::RoleStack) {
             return 1;
         }
         return geom.isInitialized() ? geom.count() : 0;
-    case KindCross:
-        if (role != RoleStack) {
+    case GraphicKind::KindCross:
+        if (role != GraphicRole::RoleStack) {
             return cross.empty() ? 0 : 1;
         }
         return static_cast<int>(cross.size());
-    case KindArrow:
-        if (role != RoleStack) {
+    case GraphicKind::KindArrow:
+        if (role != GraphicRole::RoleStack) {
             return arrow.empty() ? 0 : 1;
         }
         return static_cast<int>(arrow.size());
-    case KindPoint:
-        if (role != RoleStack) {
+    case GraphicKind::KindPoint:
+        if (role != GraphicRole::RoleStack) {
             return point.empty() ? 0 : 1;
         }
         return static_cast<int>(point.size());
-    case KindText:
-    case KindTextBadge:
-        if (role != RoleStack) {
+    case GraphicKind::KindText:
+    case GraphicKind::KindTextBadge:
+        if (role != GraphicRole::RoleStack) {
             return text.empty() ? 0 : 1;
         }
         return static_cast<int>(text.size());
@@ -79,29 +79,29 @@ int Graphic::geomSpan() const
 static Box2 objectBox(const Graphic& g, int index)
 {
     switch (g.geom.kindAt(index)) {
-    case ObjCircle: {
+    case ObjectKind::ObjCircle: {
         const CircleP* c = g.geom.circleAt(index);
         return Box2(c->c.x - c->r, c->c.y - c->r, c->r * 2.0, c->r * 2.0);
     }
-    case ObjEllipse: {
+    case ObjectKind::ObjEllipse: {
         const EllipseP* e = g.geom.ellipseAt(index);
         return ellipseBounds(e->c, e->ra, e->rb, e->phi);
     }
-    case ObjRect1:
+    case ObjectKind::ObjRect1:
         return normalized(g.geom.rect1At(index)->r);
-    case ObjRect2: {
+    case ObjectKind::ObjRect2: {
         const Rect2P* r = g.geom.rect2At(index);
         return ellipseBounds(r->c, r->l1, r->l2, r->phi);
     }
-    case ObjLine: {
+    case ObjectKind::ObjLine: {
         const LineP* ln = g.geom.lineAt(index);
         return fromPoints(ln->a, ln->b);
     }
-    case ObjContour:
+    case ObjectKind::ObjContour:
         return g.geom.contourAt(index)->bounds();
-    case ObjPoly:
+    case ObjectKind::ObjPoly:
         return g.geom.polyAt(index)->bounds();
-    case ObjRegion: {
+    case ObjectKind::ObjRegion: {
         const IRect& b = g.geom.regionAt(index)->bounds;
         return Box2(b.x, b.y, b.width, b.height);
     }
@@ -174,34 +174,34 @@ static Box2 arrowBox(const HsArrow& a)
 static Box2 fieldBox(const Graphic& g, int index)
 {
     switch (g.kind) {
-    case KindCross: {
+    case GraphicKind::KindCross: {
         if (index < 0 || index >= static_cast<int>(g.cross.size())) {
             return Box2();
         }
         return crossBox(g.cross[static_cast<size_t>(index)]);
     }
-    case KindArrow: {
+    case GraphicKind::KindArrow: {
         if (index < 0 || index >= static_cast<int>(g.arrow.size())) {
             return Box2();
         }
         return arrowBox(g.arrow[static_cast<size_t>(index)]);
     }
-    case KindPoint: {
+    case GraphicKind::KindPoint: {
         if (index < 0 || index >= static_cast<int>(g.point.size())) {
             return Box2();
         }
         const Point2d& p = g.point[static_cast<size_t>(index)];
         return Box2(p.x - g.markerSize, p.y - g.markerSize, g.markerSize * 2.0, g.markerSize * 2.0);
     }
-    case KindText:
-    case KindTextBadge: {
+    case GraphicKind::KindText:
+    case GraphicKind::KindTextBadge: {
         if (index < 0 || index >= static_cast<int>(g.text.size())) {
             return Box2();
         }
         const HsText& t = g.text[static_cast<size_t>(index)];
         return Box2(t.anchor.x, t.anchor.y, 1.0, 1.0);
     }
-    case KindMask:
+    case GraphicKind::KindMask:
         return Box2(0, 0,
                     g.mask.isEmpty() ? 0.0 : static_cast<double>(g.mask.width),
                     g.mask.isEmpty() ? 0.0 : static_cast<double>(g.mask.height));
@@ -213,7 +213,7 @@ static Box2 fieldBox(const Graphic& g, int index)
 // 按 kind 重算图像坐标包围盒。Stack 混放时每个元素用自己的种类
 void Graphic::updateBounds()
 {
-    if (role == RoleStack && geom.isInitialized() && geom.kind() == ObjMixed) {
+    if (role == GraphicRole::RoleStack && geom.isInitialized() && geom.kind() == ObjectKind::ObjMixed) {
         Box2 acc;
         bool any = false;
         const int n = geom.count();
@@ -228,20 +228,20 @@ void Graphic::updateBounds()
         // 再并上十字、箭头、点、文字等附加字段，字段个数按 kind 取
         int fieldN = 0;
         switch (kind) {
-        case KindCross:
+        case GraphicKind::KindCross:
             fieldN = static_cast<int>(cross.size());
             break;
-        case KindArrow:
+        case GraphicKind::KindArrow:
             fieldN = static_cast<int>(arrow.size());
             break;
-        case KindPoint:
+        case GraphicKind::KindPoint:
             fieldN = static_cast<int>(point.size());
             break;
-        case KindText:
-        case KindTextBadge:
+        case GraphicKind::KindText:
+        case GraphicKind::KindTextBadge:
             fieldN = static_cast<int>(text.size());
             break;
-        case KindMask:
+        case GraphicKind::KindMask:
             fieldN = 1;
             break;
         default:
@@ -269,19 +269,19 @@ void Graphic::updateBounds()
     for (int i = 0; i < n; ++i) {
         Box2 one;
         switch (kind) {
-        case KindObject:
+        case GraphicKind::KindObject:
             one = objectBox(*this, i);
             break;
-        case KindCross:
-        case KindArrow:
-        case KindPoint:
-        case KindText:
-        case KindTextBadge:
-        case KindMask:
+        case GraphicKind::KindCross:
+        case GraphicKind::KindArrow:
+        case GraphicKind::KindPoint:
+        case GraphicKind::KindText:
+        case GraphicKind::KindTextBadge:
+        case GraphicKind::KindMask:
             one = fieldBox(*this, i);
             break;
-        case KindKeypoints:
-        case KindSkeleton:
+        case GraphicKind::KindKeypoints:
+        case GraphicKind::KindSkeleton:
             one = geom.contourAt(i)->bounds();
             break;
         default:

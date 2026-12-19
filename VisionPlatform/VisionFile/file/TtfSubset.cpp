@@ -270,6 +270,7 @@ bool TtfSubset::loadFaceAt(const std::vector<unsigned char>& bytes, uint32_t fac
     return true;
 }
 
+// 从字体字节加载单脸，TTC 则依次尝试各字体直到成功
 bool TtfSubset::load(const std::vector<unsigned char>& bytes, std::string* error)
 {
     if (bytes.size() < 12) {

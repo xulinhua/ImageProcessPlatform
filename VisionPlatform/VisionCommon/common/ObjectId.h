@@ -1,6 +1,6 @@
 /**
  * @file ObjectId.h
- * @brief ObjectId头文件
+ * @brief ObjectId 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

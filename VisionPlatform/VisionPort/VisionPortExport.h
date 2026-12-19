@@ -1,6 +1,6 @@
 /**
  * @file VisionPortExport.h
- * @brief VisionPortExport头文件
+ * @brief VisionPortExport 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

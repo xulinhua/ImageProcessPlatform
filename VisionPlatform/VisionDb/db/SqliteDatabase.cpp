@@ -90,11 +90,11 @@ bool SqliteDatabase::bindArgs(void* stmtRaw, const std::vector<DbValue>& args, s
         const int idx = static_cast<int>(i) + 1;
         const DbValue& v = args[i];
         int rc = SQLITE_OK;
-        if (v.kind == DbValue::Null) {
+        if (v.kind == DbValue::Kind::Null) {
             rc = sqlite3_bind_null(stmt, idx);
-        } else if (v.kind == DbValue::Int) {
+        } else if (v.kind == DbValue::Kind::Int) {
             rc = sqlite3_bind_int64(stmt, idx, v.i);
-        } else if (v.kind == DbValue::Blob) {
+        } else if (v.kind == DbValue::Kind::Blob) {
             const void* p = v.blob.empty() ? 0 : &v.blob[0];
             rc = sqlite3_bind_blob(stmt, idx, p, static_cast<int>(v.blob.size()), SQLITE_TRANSIENT);
         } else {
@@ -170,19 +170,19 @@ bool SqliteDatabase::query(const std::string& sql, const std::vector<DbValue>& a
             DbValue v;
             const int t = sqlite3_column_type(stmt, c);
             if (t == SQLITE_NULL) {
-                v.kind = DbValue::Null;
+                v.kind = DbValue::Kind::Null;
             } else if (t == SQLITE_INTEGER) {
-                v.kind = DbValue::Int;
+                v.kind = DbValue::Kind::Int;
                 v.i = sqlite3_column_int64(stmt, c);
             } else if (t == SQLITE_BLOB) {
-                v.kind = DbValue::Blob;
+                v.kind = DbValue::Kind::Blob;
                 const int n = sqlite3_column_bytes(stmt, c);
                 const unsigned char* p = static_cast<const unsigned char*>(sqlite3_column_blob(stmt, c));
                 if (p && n > 0) {
                     v.blob.assign(p, p + n);
                 }
             } else {
-                v.kind = DbValue::Text;
+                v.kind = DbValue::Kind::Text;
                 const unsigned char* p = sqlite3_column_text(stmt, c);
                 v.text = p ? reinterpret_cast<const char*>(p) : "";
             }
@@ -213,9 +213,9 @@ bool SqliteDatabase::queryPage(const std::string& countSql, const std::string& d
     if (!query(countSql, args, &countRows, error)) {
         return false;
     }
-    if (!countRows.empty() && !countRows[0].empty() && countRows[0][0].kind == DbValue::Int) {
+    if (!countRows.empty() && !countRows[0].empty() && countRows[0][0].kind == DbValue::Kind::Int) {
         out->total = static_cast<int>(countRows[0][0].i);
-    } else if (!countRows.empty() && !countRows[0].empty() && countRows[0][0].kind == DbValue::Text) {
+    } else if (!countRows.empty() && !countRows[0].empty() && countRows[0][0].kind == DbValue::Kind::Text) {
         out->total = atoi(countRows[0][0].text.c_str());
     }
     int pageSize = page.pageSize > 0 ? page.pageSize : 50;
@@ -368,7 +368,7 @@ int SchemaMigrator::currentVersion(std::string* error)
     if (rows.empty() || rows[0].empty()) {
         return 0;
     }
-    if (rows[0][0].kind == DbValue::Int) {
+    if (rows[0][0].kind == DbValue::Kind::Int) {
         return static_cast<int>(rows[0][0].i);
     }
     return 0;

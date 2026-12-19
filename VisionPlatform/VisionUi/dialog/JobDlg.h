@@ -1,6 +1,6 @@
 /**
  * @file JobDlg.h
- * @brief JobDlg头文件
+ * @brief JobDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclNdt.cpp
  * @brief NDT 配准定位（PCL NormalDistributionsTransform）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclNdt::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，对齐位姿在 NDT 收敛后写入
 PclNdt::PclNdt() : shot_err_(0) {}
+// 析构体为空
 PclNdt::~PclNdt() {}
 
 int PclNdt::tool_reset()
@@ -143,9 +145,9 @@ int PclNdt::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -178,6 +180,7 @@ int PclNdt::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// NDT 配准：NormalDistributionsTransform(resolution)，输出对齐云、位姿与 fitness
 int PclNdt::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

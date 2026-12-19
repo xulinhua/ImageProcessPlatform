@@ -29,6 +29,7 @@ TcpServerChannel::TcpServerChannel()
 {
 }
 
+// 析构时调用 close 停监听线程并关闭全部客户套接字
 TcpServerChannel::~TcpServerChannel()
 {
     close();
@@ -36,7 +37,7 @@ TcpServerChannel::~TcpServerChannel()
 
 CommTransport TcpServerChannel::transport() const
 {
-    return TransportTcpServer;
+    return CommTransport::TransportTcpServer;
 }
 
 /************************************************************
@@ -94,6 +95,7 @@ bool TcpServerChannel::open(const ParamMap& params, std::string* err)
     return true;
 }
 
+// 停跑标志、关监听套接字、join 线程并 closesocket 全部客户
 void TcpServerChannel::close()
 {
     {
@@ -270,6 +272,7 @@ bool TcpServerChannel::write(const std::string& peerId, const CommBytes& data, i
     return commSendAll(sock, data, timeoutMs <= 0 ? 1000 : timeoutMs, err);
 }
 
+// 从指定 peer 的接收缓冲取至多 maxBytes，可等待超时
 CommBytes TcpServerChannel::read(const std::string& peerId, int maxBytes, int timeoutMs, std::string* err)
 {
     CommBytes out;

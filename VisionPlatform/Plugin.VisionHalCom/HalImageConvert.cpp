@@ -1,6 +1,6 @@
 /**
  * @file HalImageConvert.cpp
- * @brief HalImageConvert实现
+ * @brief HalImageConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -36,13 +36,13 @@ void setErr(std::string* err, const char* msg)
 
 int channelCount(HsCommData::PixelEncoding enc)
 {
-    if (enc == HsCommData::EncodeMono) {
+    if (enc == HsCommData::PixelEncoding::EncodeMono) {
         return 1;
     }
-    if (enc == HsCommData::EncodeRgb || enc == HsCommData::EncodeBgr) {
+    if (enc == HsCommData::PixelEncoding::EncodeRgb || enc == HsCommData::PixelEncoding::EncodeBgr) {
         return 3;
     }
-    if (enc == HsCommData::EncodeRgba || enc == HsCommData::EncodeBgra) {
+    if (enc == HsCommData::PixelEncoding::EncodeRgba || enc == HsCommData::PixelEncoding::EncodeBgra) {
         return 4;
     }
     return 0;
@@ -77,30 +77,30 @@ bool byteToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, std:
     }
     const Hlong ptr = static_cast<Hlong>(reinterpret_cast<uintptr_t>(&img.pixels[0]));
     switch (img.encoding) {
-    case HsCommData::EncodeMono:
+    case HsCommData::PixelEncoding::EncodeMono:
         HalconCpp::GenImage1(out, "byte", img.width, img.height, ptr);
         return true;
-    case HsCommData::EncodeRgb:
+    case HsCommData::PixelEncoding::EncodeRgb:
         HalconCpp::GenImageInterleaved(out, ptr, "rgb", img.width, img.height, 0, "byte",
                                        img.width, img.height, 0, 0, -1, 0);
         return true;
-    case HsCommData::EncodeBgr:
+    case HsCommData::PixelEncoding::EncodeBgr:
         HalconCpp::GenImageInterleaved(out, ptr, "bgr", img.width, img.height, 0, "byte",
                                        img.width, img.height, 0, 0, -1, 0);
         return true;
-    case HsCommData::EncodeRgba:
+    case HsCommData::PixelEncoding::EncodeRgba:
         HalconCpp::GenImageInterleaved(out, ptr, "rgbx", img.width, img.height, 0, "byte",
                                        img.width, img.height, 0, 0, -1, 0);
         return true;
-    case HsCommData::EncodeBgra:
+    case HsCommData::PixelEncoding::EncodeBgra:
         HalconCpp::GenImageInterleaved(out, ptr, "bgrx", img.width, img.height, 0, "byte",
                                        img.width, img.height, 0, 0, -1, 0);
         return true;
-    case HsCommData::EncodeRgb565:
+    case HsCommData::PixelEncoding::EncodeRgb565:
         HalconCpp::GenImageInterleaved(out, ptr, "rgb565", img.width, img.height, 0, "byte",
                                        img.width, img.height, 0, 0, -1, 0);
         return true;
-    case HsCommData::EncodeBgr565:
+    case HsCommData::PixelEncoding::EncodeBgr565:
         HalconCpp::GenImageInterleaved(out, ptr, "bgr565", img.width, img.height, 0, "byte",
                                        img.width, img.height, 0, 0, -1, 0);
         return true;
@@ -113,15 +113,15 @@ bool byteToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, std:
 const char* halconTypeOf(HsCommData::PixelKind kind)
 {
     switch (kind) {
-    case HsCommData::PixelInt16:
+    case HsCommData::PixelKind::PixelInt16:
         return "int2";
-    case HsCommData::PixelUInt16:
+    case HsCommData::PixelKind::PixelUInt16:
         return "uint2";
-    case HsCommData::PixelInt32:
+    case HsCommData::PixelKind::PixelInt32:
         return "int4";
-    case HsCommData::PixelReal32:
+    case HsCommData::PixelKind::PixelReal32:
         return "real";
-    case HsCommData::PixelComplex64:
+    case HsCommData::PixelKind::PixelComplex64:
         return "complex";
     default:
         return 0;
@@ -161,7 +161,7 @@ bool real64ToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, st
     int rOff = 0;
     int gOff = 1;
     int bOff = 2;
-    if (img.encoding == HsCommData::EncodeBgr || img.encoding == HsCommData::EncodeBgra) {
+    if (img.encoding == HsCommData::PixelEncoding::EncodeBgr || img.encoding == HsCommData::PixelEncoding::EncodeBgra) {
         rOff = 2;
         bOff = 0;
     }
@@ -204,7 +204,7 @@ bool real64ToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, st
 
 bool typedToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, std::string* err)
 {
-    if (img.kind == HsCommData::PixelReal64) {
+    if (img.kind == HsCommData::PixelKind::PixelReal64) {
         return real64ToHObject(img, out, err);
     }
     const char* ht = halconTypeOf(img.kind);
@@ -213,8 +213,8 @@ bool typedToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, std
         return false;
     }
     // 复数图只支持单通道；行有填充时先压成紧凑缓冲再交给 Halcon 拷贝
-    if (img.kind == HsCommData::PixelComplex64) {
-        if (img.encoding != HsCommData::EncodeMono) {
+    if (img.kind == HsCommData::PixelKind::PixelComplex64) {
+        if (img.encoding != HsCommData::PixelEncoding::EncodeMono) {
             setErr(err, "complex image must be mono");
             return false;
         }
@@ -244,7 +244,7 @@ bool typedToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, std
         return true;
     }
     // 16 位彩色走交错接口，四通道时忽略 alpha
-    if (img.kind == HsCommData::PixelUInt16) {
+    if (img.kind == HsCommData::PixelKind::PixelUInt16) {
         const unsigned char* ptr = nullptr;
         std::vector<unsigned char> pack;
         if (!contiguousOrPack(img, img.width * ch * sb, &ptr, &pack)) {
@@ -252,11 +252,11 @@ bool typedToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, std
             return false;
         }
         const char* fmt = "rgb48";
-        if (img.encoding == HsCommData::EncodeBgr) {
+        if (img.encoding == HsCommData::PixelEncoding::EncodeBgr) {
             fmt = "bgr48";
-        } else if (img.encoding == HsCommData::EncodeRgba) {
+        } else if (img.encoding == HsCommData::PixelEncoding::EncodeRgba) {
             fmt = "rgbx64";
-        } else if (img.encoding == HsCommData::EncodeBgra) {
+        } else if (img.encoding == HsCommData::PixelEncoding::EncodeBgra) {
             fmt = "bgrx64";
         }
         HalconCpp::GenImageInterleaved(out, static_cast<Hlong>(reinterpret_cast<uintptr_t>(ptr)),
@@ -267,7 +267,7 @@ bool typedToHObject(const HsCommData::HsImage& img, HalconCpp::HObject* out, std
     // 其余彩色按 R、G、B 拆成三个平面，BGR 系交换 R/B 偏移
     int rOff = 0;
     int bOff = 2;
-    if (img.encoding == HsCommData::EncodeBgr || img.encoding == HsCommData::EncodeBgra) {
+    if (img.encoding == HsCommData::PixelEncoding::EncodeBgr || img.encoding == HsCommData::PixelEncoding::EncodeBgra) {
         rOff = 2;
         bOff = 0;
     }
@@ -291,32 +291,32 @@ bool sameType(const HalconCpp::HString& type, const char* name)
 bool kindFromHalconType(const HalconCpp::HString& type, HsCommData::PixelKind* kind, int* sb)
 {
     if (sameType(type, "byte") || sameType(type, "direction") || sameType(type, "cyclic")) {
-        *kind = HsCommData::PixelByte;
+        *kind = HsCommData::PixelKind::PixelByte;
         *sb = 1;
         return true;
     }
     if (sameType(type, "int2")) {
-        *kind = HsCommData::PixelInt16;
+        *kind = HsCommData::PixelKind::PixelInt16;
         *sb = 2;
         return true;
     }
     if (sameType(type, "uint2")) {
-        *kind = HsCommData::PixelUInt16;
+        *kind = HsCommData::PixelKind::PixelUInt16;
         *sb = 2;
         return true;
     }
     if (sameType(type, "int4")) {
-        *kind = HsCommData::PixelInt32;
+        *kind = HsCommData::PixelKind::PixelInt32;
         *sb = 4;
         return true;
     }
     if (sameType(type, "real")) {
-        *kind = HsCommData::PixelReal32;
+        *kind = HsCommData::PixelKind::PixelReal32;
         *sb = 4;
         return true;
     }
     if (sameType(type, "complex")) {
-        *kind = HsCommData::PixelComplex64;
+        *kind = HsCommData::PixelKind::PixelComplex64;
         *sb = 8;
         return true;
     }
@@ -345,7 +345,7 @@ bool hsImageToHObject(const HsCommData::HsImage& img, HalconCpp::HObject*& out, 
     }
     try {
         HalconCpp::GenEmptyObj(out);
-        if (img.kind == HsCommData::PixelByte) {
+        if (img.kind == HsCommData::PixelKind::PixelByte) {
             return byteToHObject(img, out, err);
         }
         return typedToHObject(img, out, err);
@@ -390,8 +390,8 @@ bool hObjectToHsImage(const HalconCpp::HObject& himg, int64_t frameId, HsCommDat
             const void* src = reinterpret_cast<const void*>(static_cast<uintptr_t>(pointer[0].L()));
             const char* tn = type[0].S().Text();
             if (tn && std::strcmp(tn, "int1") == 0) {
-                HsCommData::HsImage fb = HsCommData::HsImage::make(iw, ih, HsCommData::PixelInt16,
-                                                                    HsCommData::EncodeMono, frameId);
+                HsCommData::HsImage fb = HsCommData::HsImage::make(iw, ih, HsCommData::PixelKind::PixelInt16,
+                                                                    HsCommData::PixelEncoding::EncodeMono, frameId);
                 const signed char* bytes = static_cast<const signed char*>(src);
                 for (int i = 0; i < iw * ih; ++i) {
                     const int16_t v = bytes[i];
@@ -400,13 +400,13 @@ bool hObjectToHsImage(const HalconCpp::HObject& himg, int64_t frameId, HsCommDat
                 *out = fb;
                 return true;
             }
-            HsCommData::PixelKind kind = HsCommData::PixelByte;
+            HsCommData::PixelKind kind = HsCommData::PixelKind::PixelByte;
             int sb = 1;
             if (!kindFromHalconType(type[0].S(), &kind, &sb)) {
                 setErr(err, "unsupported image type");
                 return false;
             }
-            HsCommData::HsImage fb = HsCommData::HsImage::make(iw, ih, kind, HsCommData::EncodeMono, frameId);
+            HsCommData::HsImage fb = HsCommData::HsImage::make(iw, ih, kind, HsCommData::PixelEncoding::EncodeMono, frameId);
             const size_t n = static_cast<size_t>(iw) * static_cast<size_t>(ih) * static_cast<size_t>(sb);
             if (n > 0 && !fb.pixels.empty()) {
                 std::memcpy(&fb.pixels[0], src, n);
@@ -425,7 +425,7 @@ bool hObjectToHsImage(const HalconCpp::HObject& himg, int64_t frameId, HsCommDat
                 setErr(err, "empty HObject");
                 return false;
             }
-            HsCommData::PixelKind kind = HsCommData::PixelByte;
+            HsCommData::PixelKind kind = HsCommData::PixelKind::PixelByte;
             int sb = 1;
             if (!kindFromHalconType(type[0].S(), &kind, &sb)) {
                 setErr(err, "unsupported image type");
@@ -448,7 +448,7 @@ bool hObjectToHsImage(const HalconCpp::HObject& himg, int64_t frameId, HsCommDat
                 setErr(err, "empty HObject");
                 return false;
             }
-            HsCommData::HsImage fb = HsCommData::HsImage::make(iw, ih, kind, HsCommData::EncodeRgb, frameId);
+            HsCommData::HsImage fb = HsCommData::HsImage::make(iw, ih, kind, HsCommData::PixelEncoding::EncodeRgb, frameId);
             const size_t n = static_cast<size_t>(iw) * static_cast<size_t>(ih) * 3 * static_cast<size_t>(sb);
             if (n > 0 && !fb.pixels.empty()) {
                 std::memcpy(&fb.pixels[0], reinterpret_cast<const void*>(static_cast<uintptr_t>(pointer[0].L())), n);
@@ -506,7 +506,7 @@ bool inputToHObject(void* native, int algLib, const HsCommData::HsImage& img, Ha
         setErr(err, "no input image");
         return false;
     }
-    if (native != nullptr && algLib == static_cast<int>(AlgLibHal)) {
+    if (native != nullptr && algLib == static_cast<int>(AlgLibKind::AlgLibHal)) {
         try {
             *out = *static_cast<const HalconCpp::HObject*>(native);
             return true;

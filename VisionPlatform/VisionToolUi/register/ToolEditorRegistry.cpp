@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorRegistry.cpp
- * @brief ToolEditorRegistry实现
+ * @brief ToolEditorRegistry 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

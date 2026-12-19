@@ -1,7 +1,16 @@
+/**
+ * @file PlDistTool.h
+ * @brief 声明点线距离工具，计算点到三维直线的距离
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_PlDist_TOOL_H
 #define VISION_PlDist_TOOL_H
 #include "ToolBase.h"
 namespace Vision {
+/** @brief 点线距离工具：计算点到三维直线的距离 */
 class PlDistTool : public ToolBase {
 public:
     std::string toolName() const;

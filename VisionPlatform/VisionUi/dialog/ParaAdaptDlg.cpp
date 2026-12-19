@@ -1,6 +1,6 @@
 /**
  * @file ParaAdaptDlg.cpp
- * @brief ParaAdaptDlg实现
+ * @brief ParaAdaptDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -265,6 +265,7 @@ public:
     }
 };
 
+// 保存方案指针，建立参数版本表格及升级到当前、降级到指定版本、只看差异按钮，双击行打开参数对比，并载入各工具的版本状态
 ParaAdaptDlg::ParaAdaptDlg(Solution* sol, QWidget* parent)
     : QDialog(parent)
     , m_sol(sol)

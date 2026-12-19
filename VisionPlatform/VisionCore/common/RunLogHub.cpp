@@ -1,6 +1,6 @@
 /**
  * @file RunLogHub.cpp
- * @brief RunLogHub实现
+ * @brief RunLogHub 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -67,7 +67,7 @@ void RunLogHub::addSink(IRunListener* sink)
     leaveCs(m_cs);
 }
 
-// 移除 sink
+// 在临界区内从运行日志 sink 列表中删除指定的监听器
 void RunLogHub::removeSink(IRunListener* sink)
 {
     enterCs(m_cs);
@@ -75,7 +75,7 @@ void RunLogHub::removeSink(IRunListener* sink)
     leaveCs(m_cs);
 }
 
-// 清空
+// 在临界区内清空全部运行日志 sink
 void RunLogHub::clearSinks()
 {
     enterCs(m_cs);
@@ -110,13 +110,13 @@ void RunLogHub::onRunLog(const RunLogEvent& ev)
 const char* RunLogEvent::levelTag(RunLogLevel level)
 {
     switch (level) {
-    case RunLogDebug:
+    case RunLogLevel::RunLogDebug:
         return "DBG";
-    case RunLogInfo:
+    case RunLogLevel::RunLogInfo:
         return "INF";
-    case RunLogWarn:
+    case RunLogLevel::RunLogWarn:
         return "WRN";
-    case RunLogError:
+    case RunLogLevel::RunLogError:
         return "ERR";
     default:
         return "INF";

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalTexture.cpp
  * @brief 大核背景差纹理缺陷（Halcon）
  * @author Hoson
@@ -26,7 +26,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string HalTexture::tool_name() const { return kName; }
-AlgLibKind HalTexture::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalTexture::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 新建默认状态的 HalTexture 实例并返回基类指针
 AlgToolBase* HalTexture::clone() const { return new HalTexture(); }
 std::string HalTexture::version() const { return kVer; }
 std::vector<VerNote> HalTexture::version_notes() const
@@ -46,14 +47,17 @@ HalTexture::HalTexture()
     HalconCpp::GenEmptyObj(&result_region_);
 }
 
+// 空析构：图像/ROI/结果区域由 HObject 成员释放
 HalTexture::~HalTexture()
 {
 }
 
+// 接口预留：本工具暂不从路径恢复运行状态
 void HalTexture::init(const std::string&)
 {
 }
 
+// 接口预留：本工具暂不向路径持久化参数或模型
 void HalTexture::save(const std::string&)
 {
 }
@@ -269,6 +273,7 @@ int HalTexture::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 纹理缺陷检测：计时复位后依次输入处理、背景差算法、公差判定并写回步骤耗时
 int HalTexture::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

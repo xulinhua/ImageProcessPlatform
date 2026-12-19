@@ -1,6 +1,6 @@
 /**
  * @file StationDlg.cpp
- * @brief StationDlg实现
+ * @brief StationDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -70,15 +70,15 @@ Solution* solution, const QString& stationId, QWidget* parent)
     resize(860, 560);
     setMinimumSize(640, 480);
     enableDialogResize(this);
-    const bool canEdit = m_session->has(PermEditSolution);
+    const bool canEdit = m_session->has(Perm::PermEditSolution);
 
     // 基本信息表单
     m_name = new QLineEdit(this);
     m_enabled = new QCheckBox(T("启用工站"), this);
     m_code = new QLineEdit(this);
     m_schedule = new QComboBox(this);
-    m_schedule->addItem(T("串行"), ScheduleSequence);
-    m_schedule->addItem(T("并行"), ScheduleParallel);
+    m_schedule->addItem(T("串行"), static_cast<int>(JobSchedule::ScheduleSequence));
+    m_schedule->addItem(T("并行"), static_cast<int>(JobSchedule::ScheduleParallel));
     m_timeout = new QSpinBox(this);
     m_timeout->setRange(1, 600000);
     m_timeout->setSuffix(QLatin1String(" ms"));
@@ -166,7 +166,7 @@ void StationDlg::load()
     m_name->setText(qs(m_draft.name));
     m_enabled->setChecked(m_draft.enabled);
     m_code->setText(qs(m_draft.stationCode));
-    m_schedule->setCurrentIndex(m_draft.jobSchedule == ScheduleParallel ? 1 : 0);
+    m_schedule->setCurrentIndex(m_draft.jobSchedule == JobSchedule::ScheduleParallel ? 1 : 0);
     m_timeout->setValue(m_draft.timeoutMs);
     m_devices->clear();
     for (int i = 0; i < m_sol->inventory.size(); ++i) {
@@ -201,7 +201,7 @@ void StationDlg::load()
 // 表单写回 draft
 void StationDlg::flushUiToDraft()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         return;
     }
     m_draft.enabled = m_enabled->isChecked();
@@ -256,7 +256,7 @@ int StationDlg::askCloseAction()
 // 写回 formal，不关窗
 bool StationDlg::trySave()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         return true;
     }
     flushUiToDraft();
@@ -275,7 +275,7 @@ bool StationDlg::trySave()
     return true;
 }
 
-// 取消
+// 取消或关闭前询问未保存修改，按选择留在对话框、放弃修改关闭，或保存后以接受方式关闭
 void StationDlg::reject()
 {
     const int action = askCloseAction();
@@ -323,7 +323,7 @@ void StationDlg::onSave()
 // 新建空流程，不带工具
 void StationDlg::onAddJob()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         return;
     }
     flushUiToDraft();
@@ -334,8 +334,8 @@ void StationDlg::onAddJob()
     sprintf(jobBuf, "JobCfg%d", j.order);
     j.name = std::string(jobBuf);
     j.root.id = ObjectId::create();
-    j.execMode = ExecActive;
-    j.root.kind = GroupSequence;
+    j.execMode = ExecWay::ExecActive;
+    j.root.kind = GroupKind::GroupSequence;
 
     m_draft.jobs.push_back(j);
     markDraftDirty();
@@ -345,7 +345,7 @@ void StationDlg::onAddJob()
 // 删除当前行流程（draft）
 void StationDlg::onDelJob()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const int r = currentJobRow();
@@ -363,7 +363,7 @@ void StationDlg::onDelJob()
 // 切换当前选中流程的使能
 void StationDlg::onToggleJobEnabled()
 {
-    if (!m_session->has(PermEditSolution)) {
+    if (!m_session->has(Perm::PermEditSolution)) {
         return;
     }
     const int r = currentJobRow();

@@ -1,6 +1,6 @@
 /**
  * @file UiText.cpp
- * @brief UiText实现
+ * @brief UiText 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

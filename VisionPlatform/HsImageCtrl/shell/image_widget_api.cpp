@@ -611,7 +611,7 @@ ImageWidgetApi::ImageWidgetApi(QWidget * parent)
   left_layout->setSpacing(4);
   view_shell_ = new HsCtrl::HsViewShell(left_column);
   image_window_ = view_shell_->imageWindow();
-  image_window_->setWindowMode(HsCtrl::WindowRuntime);
+  image_window_->setWindowMode(HsCtrl::WindowMode::WindowRuntime);
   image_window_->setHudVisible(false);
   view_shell_->setMinimumSize(320, 240);
   view_shell_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -656,6 +656,7 @@ ImageWidgetApi::ImageWidgetApi(QWidget * parent)
   async_timer_->setSingleShot(false);
   {
     auto ok = lifetime_ok_;
+// 异步刷新定时器到期时，若对象仍存活则提交待显示帧
     QObject::connect(async_timer_, &QTimer::timeout, container, [this, ok]() {
       if (!ok || !ok->load(std::memory_order_acquire)) {
         return;
@@ -663,6 +664,7 @@ ImageWidgetApi::ImageWidgetApi(QWidget * parent)
       commitPendingFrame();
     });
   }
+// 录像边框定时器每 300ms 到期时，若边框层存在则切换其可见状态，形成闪烁
   QObject::connect(recording_border_timer_, &QTimer::timeout, recording_border_overlay_, [this]() {
     if (recording_border_overlay_ == nullptr) {
       return;
@@ -685,6 +687,7 @@ ImageWidgetApi::ImageWidgetApi(QWidget * parent)
     }, container);
   container->installEventFilter(container_geometry_filter_);
 
+// 点击录像按钮时，若已登记回调则调用该回调
   QObject::connect(record_button_, &QToolButton::clicked, container, [this]() {
     if (record_button_callback_) {
       record_button_callback_();
@@ -927,7 +930,7 @@ void ImageWidgetApi::setDepthImageU16(
   PendingDepthProbe probe;
   copyDepthRows(data, width, height, stride_bytes, &probe.u16);
   if (!probe.u16.empty()) {
-    probe.kind = PendingDepthProbe::U16;
+    probe.kind = PendingDepthProbe::Kind::U16;
     probe.w = width;
     probe.h = height;
   }
@@ -946,7 +949,7 @@ void ImageWidgetApi::setDepthImageF32(
   PendingDepthProbe probe;
   copyDepthRows(data, width, height, stride_bytes, &probe.f32);
   if (!probe.f32.empty()) {
-    probe.kind = PendingDepthProbe::F32;
+    probe.kind = PendingDepthProbe::Kind::F32;
     probe.w = width;
     probe.h = height;
   }
@@ -965,7 +968,7 @@ void ImageWidgetApi::setDepthImageF64(
   PendingDepthProbe probe;
   copyDepthRows(data, width, height, stride_bytes, &probe.f64);
   if (!probe.f64.empty()) {
-    probe.kind = PendingDepthProbe::F64;
+    probe.kind = PendingDepthProbe::Kind::F64;
     probe.w = width;
     probe.h = height;
   }
@@ -1048,15 +1051,15 @@ void ImageWidgetApi::applyDisplayImage(
     linux_->depthGray = depth_gray.isNull() ? image : depth_gray;
     pushDisplayImage(image_window_, image);
     image_window_->clearOverlays();
-    if (probe.kind == PendingDepthProbe::U16) {
+    if (probe.kind == PendingDepthProbe::Kind::U16) {
       image_window_->setDepthProbeU16(
         probe.u16.empty() ? nullptr : probe.u16.data(), probe.w, probe.h);
       image_window_->setDepthProbeGray(linux_->depthGray);
-    } else if (probe.kind == PendingDepthProbe::F32) {
+    } else if (probe.kind == PendingDepthProbe::Kind::F32) {
       image_window_->setDepthProbeF32(
         probe.f32.empty() ? nullptr : probe.f32.data(), probe.w, probe.h);
       image_window_->setDepthProbeGray(linux_->depthGray);
-    } else if (probe.kind == PendingDepthProbe::F64) {
+    } else if (probe.kind == PendingDepthProbe::Kind::F64) {
       image_window_->setDepthProbeF64(
         probe.f64.empty() ? nullptr : probe.f64.data(), probe.w, probe.h);
       image_window_->setDepthProbeGray(linux_->depthGray);
@@ -1204,26 +1207,26 @@ void ImageWidgetApi::setOverlayToolbarEnabled(bool enabled)
   image_window_->setOverlayToolbarVisible(enabled);
 }
 
-// 壳层背景风格映射为画布工具条皮肤，未知值按 Dark
+// 壳层背景风格映射为画布工具条皮肤，未知值按 OverlayToolbarBackgroundStyle::Dark
 void ImageWidgetApi::setOverlayToolbarBackgroundStyle(OverlayToolbarBackgroundStyle style)
 {
-  HsCtrl::OverlayToolbarSkin skin = HsCtrl::ToolbarSkinDark;
+  HsCtrl::OverlayToolbarSkin skin = HsCtrl::OverlayToolbarSkin::ToolbarSkinDark;
   switch (style) {
     case OverlayToolbarBackgroundStyle::Transparent:
-      skin = HsCtrl::ToolbarSkinTransparent;
+      skin = HsCtrl::OverlayToolbarSkin::ToolbarSkinTransparent;
       break;
     case OverlayToolbarBackgroundStyle::White:
-      skin = HsCtrl::ToolbarSkinLight;
+      skin = HsCtrl::OverlayToolbarSkin::ToolbarSkinLight;
       break;
     case OverlayToolbarBackgroundStyle::DarkSolid:
-      skin = HsCtrl::ToolbarSkinDarkSolid;
+      skin = HsCtrl::OverlayToolbarSkin::ToolbarSkinDarkSolid;
       break;
     case OverlayToolbarBackgroundStyle::LightSolid:
-      skin = HsCtrl::ToolbarSkinLightSolid;
+      skin = HsCtrl::OverlayToolbarSkin::ToolbarSkinLightSolid;
       break;
     case OverlayToolbarBackgroundStyle::Dark:
     default:
-      skin = HsCtrl::ToolbarSkinDark;
+      skin = HsCtrl::OverlayToolbarSkin::ToolbarSkinDark;
       break;
   }
   setOverlayToolbarSkin(skin);
@@ -1747,7 +1750,7 @@ void ImageWidgetApi::setWindowMode(HsCtrl::WindowMode mode)
 // 当前窗口模式
 HsCtrl::WindowMode ImageWidgetApi::windowMode() const
 {
-  return image_window_ != nullptr ? image_window_->windowMode() : HsCtrl::WindowRuntime;
+  return image_window_ != nullptr ? image_window_->windowMode() : HsCtrl::WindowMode::WindowRuntime;
 }
 
 // 设置当前绘制工具
@@ -1761,7 +1764,7 @@ void ImageWidgetApi::setDrawTool(HsCtrl::DrawTool tool)
 // 当前绘制工具
 HsCtrl::DrawTool ImageWidgetApi::drawTool() const
 {
-  return image_window_ != nullptr ? image_window_->drawTool() : HsCtrl::ToolBrowse;
+  return image_window_ != nullptr ? image_window_->drawTool() : HsCtrl::DrawTool::ToolBrowse;
 }
 
 // 开始一次绘制会话
@@ -1831,7 +1834,7 @@ void ImageWidgetApi::setTextToolSpace(HsCtrl::DrawInfoSpace space)
 // 文本工具当前坐标系
 HsCtrl::DrawInfoSpace ImageWidgetApi::textToolSpace() const
 {
-  return image_window_ != nullptr ? image_window_->textToolSpace() : HsCtrl::DrawInfoImage;
+  return image_window_ != nullptr ? image_window_->textToolSpace() : HsCtrl::DrawInfoSpace::DrawInfoImage;
 }
 
 // 文本工具字号
@@ -1987,7 +1990,7 @@ void ImageWidgetApi::setViewportBackground(HsCtrl::ViewportBackground mode)
 // 当前视口背景风格
 HsCtrl::ViewportBackground ImageWidgetApi::viewportBackground() const
 {
-  return image_window_ != nullptr ? image_window_->viewportBackground() : HsCtrl::ViewportDark;
+  return image_window_ != nullptr ? image_window_->viewportBackground() : HsCtrl::ViewportBackground::ViewportDark;
 }
 
 // 切到 Custom 并设填充色
@@ -2029,7 +2032,7 @@ void ImageWidgetApi::setOverlayToolbarSkin(HsCtrl::OverlayToolbarSkin skin)
 // 当前工具条皮肤
 HsCtrl::OverlayToolbarSkin ImageWidgetApi::overlayToolbarSkin() const
 {
-  return image_window_ != nullptr ? image_window_->overlayToolbarSkin() : HsCtrl::ToolbarSkinDark;
+  return image_window_ != nullptr ? image_window_->overlayToolbarSkin() : HsCtrl::OverlayToolbarSkin::ToolbarSkinDark;
 }
 
 // 同 setOverlayToolbarEnabled

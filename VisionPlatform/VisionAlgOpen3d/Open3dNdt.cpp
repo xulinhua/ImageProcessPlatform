@@ -1,4 +1,12 @@
-﻿#include "Open3dNdt.h"
+/**
+ * @file Open3dNdt.cpp
+ * @brief Open3dNdt 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#include "Open3dNdt.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
 #include <HsCommData/HsTuple.h>
@@ -14,7 +22,9 @@ namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "locate3d.ndt pipeline" } };
 }
 std::vector<VerNote> Open3dNdt::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 清零 shot_err_，双点云缓存待配准时再装入
 Open3dNdt::Open3dNdt() : shot_err_(0) {}
+// 无常驻配准句柄需要关闭
 Open3dNdt::~Open3dNdt() {}
 int Open3dNdt::tool_reset() { tol_.reset(); result_=AlgToolOut(); shot_err_=0; shot_msg_.clear(); cloud_=HsCommData::Cloud3(); cloud2_=HsCommData::Cloud3(); return HS_OK; }
 int Open3dNdt::proc_input(const AlgToolIn& in) {
@@ -54,8 +64,8 @@ int Open3dNdt::judge_tol(const AlgToolIn& in) {
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     if (result_.values.contains("fitness")) {
         const double fitness = result_.values.value("fitness").toDouble(0.0);
@@ -73,6 +83,7 @@ int Open3dNdt::alg_rst_proc(const AlgToolIn&, AlgToolOut* out) {
     else { result_.runOk=true; if(!result_.ok && result_.errCode==HS_OK) result_.ok = tol_.ok; if(result_.ok) result_.ok = tol_.ok; tol_.apply(&result_); }
     *out = result_; return shot_err_;
 }
+// 当前实现走 RegistrationICP 点对点配准，输出位姿与 fitness（非 NDT）
 int Open3dNdt::execute(const AlgToolIn& in, AlgToolOut* out) {
     if (!out) return HS_ERR_NULL;
     run_timer_.start(); tool_reset(); run_timer_.mark("tool_reset");

@@ -1,6 +1,6 @@
 /**
  * @file VisionWidgetsExport.h
- * @brief VisionWidgetsExport头文件
+ * @brief VisionWidgetsExport 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

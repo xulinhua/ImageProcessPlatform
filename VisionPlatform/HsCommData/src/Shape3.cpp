@@ -1,6 +1,6 @@
 /**
  * @file Shape3.cpp
- * @brief Shape3实现
+ * @brief Shape3 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

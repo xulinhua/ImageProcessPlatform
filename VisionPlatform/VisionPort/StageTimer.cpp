@@ -1,6 +1,6 @@
 /**
  * @file StageTimer.cpp
- * @brief StageTimer实现
+ * @brief StageTimer 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -55,12 +55,12 @@ void appendLine(std::string* out, const std::string& name, double ms)
 
 } // namespace
 
-// 构造
+// 构造体为空，未结束段与已完成跨度在 clear/start 时维护
 StageTimer::StageTimer()
 {
 }
 
-// 清空
+// 清空未结束段 m_open 与已完成跨度 m_spans
 void StageTimer::clear()
 {
     m_open.clear();

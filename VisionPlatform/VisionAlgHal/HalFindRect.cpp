@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalFindRect.cpp
  * @brief 找旋转矩形（Halcon）
  * @author Hoson
@@ -26,7 +26,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string HalFindRect::tool_name() const { return kName; }
-AlgLibKind HalFindRect::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalFindRect::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 返回未找到矩形状态的新找矩形工具
 AlgToolBase* HalFindRect::clone() const { return new HalFindRect(); }
 std::string HalFindRect::version() const { return kVer; }
 std::vector<VerNote> HalFindRect::version_notes() const
@@ -34,6 +35,7 @@ std::vector<VerNote> HalFindRect::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 置 found_ 为假并清零尺寸/错误码，生成空图像与搜索区
 HalFindRect::HalFindRect()
     : found_(false)
     , img_w_(0)
@@ -44,6 +46,7 @@ HalFindRect::HalFindRect()
     HalconCpp::GenEmptyObj(&search_region_);
 }
 
+// 无额外资源；矩形几何结果存于普通成员，随对象销毁
 HalFindRect::~HalFindRect()
 {
 }
@@ -286,6 +289,7 @@ int HalFindRect::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 找旋转矩形：复位、读入图像与 ROI、算法定位矩形、公差判定后写回
 int HalFindRect::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

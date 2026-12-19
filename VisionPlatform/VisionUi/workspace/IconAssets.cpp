@@ -1,6 +1,6 @@
 /**
  * @file IconAssets.cpp
- * @brief IconAssets实现
+ * @brief IconAssets 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

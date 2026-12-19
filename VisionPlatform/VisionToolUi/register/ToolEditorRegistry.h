@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorRegistry.h
- * @brief ToolEditorRegistry头文件
+ * @brief ToolEditorRegistry 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

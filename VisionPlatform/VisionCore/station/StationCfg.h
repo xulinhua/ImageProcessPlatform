@@ -1,6 +1,6 @@
 /**
  * @file StationCfg.h
- * @brief StationCfg头文件
+ * @brief StationCfg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -72,9 +72,9 @@ struct StationCfg {
     /** @brief 使能、流程串行、超时 500ms、失败停工站 */
     StationCfg()
         : enabled(true)
-        , jobSchedule(ScheduleSequence)
+        , jobSchedule(JobSchedule::ScheduleSequence)
         , timeoutMs(500)
-        , failPolicy(FailStopStation)
+        , failPolicy(FailPolicy::FailStopStation)
     {}
 };
 

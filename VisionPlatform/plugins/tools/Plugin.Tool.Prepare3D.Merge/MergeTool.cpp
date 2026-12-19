@@ -1,3 +1,11 @@
+/**
+ * @file MergeTool.cpp
+ * @brief MergeTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "MergeTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -25,6 +33,7 @@ std::vector<PortDesc> MergeTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Cloud));
     return p;
 }
+// 拼接多路输入点云（含法向）为一份输出
 ToolOut MergeTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -61,6 +70,7 @@ ToolOut MergeTool::execute(const ToolIn& in)
     out.message = msg;
     return out;
 }
+// 新建 MergeTool，并从本实例复制工具实例数据后返回
 ToolBase* MergeTool::clone() const
 {
     MergeTool* p = new MergeTool();

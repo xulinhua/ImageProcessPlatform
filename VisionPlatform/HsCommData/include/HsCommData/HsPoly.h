@@ -1,6 +1,6 @@
 /**
  * @file HsPoly.h
- * @brief HsPoly头文件
+ * @brief 声明轮廓折线逼近 HsPoly 及其逼近段 PolySeg，保存各段控制点和对应的原轮廓点下标范围，并提供段的读写、追加、包围盒和与原轮廓的匹配校验
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

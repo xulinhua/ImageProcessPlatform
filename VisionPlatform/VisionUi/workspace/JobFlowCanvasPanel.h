@@ -1,6 +1,6 @@
 /**
  * @file JobFlowCanvasPanel.h
- * @brief JobFlowCanvasPanel头文件
+ * @brief JobFlowCanvasPanel 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file DeviceControl.h
- * @brief DeviceControl头文件
+ * @brief 设备控制抽象与相机/控制卡/PLC 控制实现（VisionCore）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -11,6 +11,7 @@
 #include "VisionCoreExport.h"
 
 #include "HardwareDevice.h"
+#include <HsCommData/HsImage.h>
 #include <string>
 #include <vector>
 
@@ -43,26 +44,37 @@ public:
     virtual std::string lastError() const = 0;
 };
 
-/** @class CamDeviceControl @brief 相机控制（文件源校验；SDK 占位） */
+/** @class CamDeviceControl @brief 相机控制：文件源与真相机 SDK（经 CameraLibMgr） */
 class VISIONCORE_API CamDeviceControl : public IDeviceControl {
 public:
     /** @brief 构造未打开的相机控制 */
     CamDeviceControl();
-    /** @brief 枚举 samples 与各盘根目录，作为文件源候选 */
+    /** @brief 枚举文件源候选 + SDK 相机（兼容旧调用） */
     std::vector<DeviceProbeInfo> enumerate();
-    /** @brief 打开文件源并校验目录；真相机暂拒绝 */
+    /** @brief 仅枚举文件夹/盘符等文件源 */
+    std::vector<DeviceProbeInfo> enumerateFileSources();
+    /** @brief 仅枚举已加载厂商插件发现的真相机 */
+    std::vector<DeviceProbeInfo> enumerateSdkCameras();
+    /** @brief 打开文件源或经 CameraLibMgr 打开真相机 */
     bool open(const HardwareDevice& device);
-    /** @brief 关闭并清掉当前文件源目录 */
+    /** @brief 关闭文件源或关闭缓存的真相机 */
     void close();
     /** @brief 是否已打开 */
     bool isOpen() const;
     /** @brief 最近一次失败原因 */
     std::string lastError() const;
+    /**
+     * @brief 采一帧用于连接测试/预览
+     * SDK：open + Continuous + startGrabbing + grab；黑图也算成功
+     */
+    bool grabOne(const HardwareDevice& device, HsCommData::HsImage* outImage, std::string* err = 0);
 
 private:
     bool m_open;           ///< 打开状态
     std::string m_error;   ///< 最近错误
     std::string m_folder;  ///< 当前文件源目录
+    std::string m_vendor;  ///< 当前 SDK 厂商
+    std::string m_serial;  ///< 当前 SDK 序列号
 };
 
 /** @class ControlCardDeviceControl @brief 控制卡控制（首版壳） */

@@ -1,6 +1,6 @@
 /**
  * @file CompositeMgr.h
- * @brief CompositeMgr头文件
+ * @brief 声明组合工具目录单例，管理独立组合和方案内组合的加载、保存、新建、查找和删除
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

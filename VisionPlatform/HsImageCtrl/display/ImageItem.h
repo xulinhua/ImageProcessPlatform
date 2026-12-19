@@ -1,6 +1,6 @@
 /**
  * @file ImageItem.h
- * @brief ImageItem头文件
+ * @brief 声明底图场景图元 ImageItem，保存并绘制底图，按视图缩放和像素检验切换缓存模式
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

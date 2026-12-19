@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclOutlier.cpp
  * @brief 点云统计离群点去除（PCL StatisticalOutlierRemoval）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclOutlier::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，滤波结果在 StatisticalOutlierRemoval 后写入
 PclOutlier::PclOutlier() : shot_err_(0) {}
+// 析构体为空
 PclOutlier::~PclOutlier() {}
 
 int PclOutlier::tool_reset()
@@ -111,9 +113,9 @@ int PclOutlier::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -139,6 +141,7 @@ int PclOutlier::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 统计离群：StatisticalOutlierRemoval(meanK,stddev)，输出保留点与剔除数
 int PclOutlier::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

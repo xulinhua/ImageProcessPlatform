@@ -29,11 +29,13 @@ StationLoop::StationLoop()
 {
 }
 
+// 调用 stop，等待循环线程结束并执行一次卸载
 StationLoop::~StationLoop()
 {
     stop();
 }
 
+// 先停止旧循环，再保存工站参数并启动循环线程
 void StationLoop::start(Station* station, Solution* sol, ThreadPool* pool, CycleFn onCycle, void* user)
 {
     stop();
@@ -58,6 +60,7 @@ void StationLoop::requestStop()
     m_cv.notify_all();
 }
 
+// 请求停止并等待循环线程结束，再执行一次卸载并清空引用
 void StationLoop::stop()
 {
     requestStop();
@@ -120,7 +123,7 @@ bool StationLoop::resolveContinuous() const
         if (jobHasFolderGrab(job)) {
             anyFolder = true;
         }
-        if (job.execMode == ExecActive) {
+        if (job.execMode == ExecWay::ExecActive) {
             anyLoop = true;
         } else {
             anyWait = true;

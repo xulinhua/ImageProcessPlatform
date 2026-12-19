@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalCaliper.cpp
  * @brief 沿卡尺采样找边（Halcon）
  * @author Hoson
@@ -28,7 +28,8 @@ constexpr const char kPortRoi[] = "roi";
 }
 
 std::string HalCaliper::tool_name() const { return kName; }
-AlgLibKind HalCaliper::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalCaliper::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 新建卡尺找边工具副本（不含上次采样结果）
 AlgToolBase* HalCaliper::clone() const { return new HalCaliper(); }
 std::string HalCaliper::version() const { return kVer; }
 std::vector<VerNote> HalCaliper::version_notes() const
@@ -36,6 +37,7 @@ std::vector<VerNote> HalCaliper::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 清零宽高、找到边数与错误码，并生成空输入图
 HalCaliper::HalCaliper()
     : img_w_(0)
     , img_h_(0)
@@ -45,6 +47,7 @@ HalCaliper::HalCaliper()
     HalconCpp::GenEmptyObj(&image_);
 }
 
+// 空实现；输入图由 image_ 成员自动释放
 HalCaliper::~HalCaliper()
 {
 }
@@ -70,7 +73,7 @@ bool HalCaliper::caliper_rect(const HsCommData::HsObject& roi, double* row, doub
         return false;
     }
     const HsCommData::ObjectKind k = roi.kind();
-    if (k == HsCommData::ObjRect2) {
+    if (k == HsCommData::ObjectKind::ObjRect2) {
         const HsCommData::Rect2P* rc = roi.rect2At(0);
         *row = rc->c.y;
         *col = rc->c.x;
@@ -79,7 +82,7 @@ bool HalCaliper::caliper_rect(const HsCommData::HsObject& roi, double* row, doub
         *l2 = rc->l2;
         return *l1 > 1.0 && *l2 > 0.5;
     }
-    if (k == HsCommData::ObjEllipse) {
+    if (k == HsCommData::ObjectKind::ObjEllipse) {
         const HsCommData::EllipseP* e = roi.ellipseAt(0);
         *row = e->c.y;
         *col = e->c.x;
@@ -88,7 +91,7 @@ bool HalCaliper::caliper_rect(const HsCommData::HsObject& roi, double* row, doub
         *l2 = e->rb;
         return *l1 > 1.0 && *l2 > 0.5;
     }
-    if (k == HsCommData::ObjRect1) {
+    if (k == HsCommData::ObjectKind::ObjRect1) {
         const HsCommData::Rect1P* rc = roi.rect1At(0);
         *col = rc->r.x + rc->r.w * 0.5;
         *row = rc->r.y + rc->r.h * 0.5;
@@ -97,7 +100,7 @@ bool HalCaliper::caliper_rect(const HsCommData::HsObject& roi, double* row, doub
         *l2 = rc->r.h * 0.5;
         return *l1 > 1.0 && *l2 > 0.5;
     }
-    if (k == HsCommData::ObjLine) {
+    if (k == HsCommData::ObjectKind::ObjLine) {
         const HsCommData::LineP* ln = roi.lineAt(0);
         *col = (ln->a.x + ln->b.x) * 0.5;
         *row = (ln->a.y + ln->b.y) * 0.5;
@@ -262,6 +265,7 @@ int HalCaliper::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 卡尺找边：复位后采样输入、沿卡尺找边、公差判定并写回边点与耗时
 int HalCaliper::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

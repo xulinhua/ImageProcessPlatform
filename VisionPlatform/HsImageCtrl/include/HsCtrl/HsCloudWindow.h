@@ -28,10 +28,10 @@ class QPaintEvent;
 namespace HsCtrl {
 
 /** @brief 底点云着色 */
-enum CloudColorMode {
+enum class CloudColorMode {
     CloudColorHeight = 0, ///< 按包围盒 Z 映射伪彩
-    CloudColorGray,       ///< Cloud3::gray，非法则退回高度
-    CloudColorRgb         ///< Cloud3::rgb，非法则退回高度
+    CloudColorGray,       ///< gray，非法则退回高度
+    CloudColorRgb         ///< rgb，非法则退回高度
 };
 
 /**
@@ -39,7 +39,7 @@ enum CloudColorMode {
  * @brief 点云窗叠加形状（不依赖 VisionCommon 端口类型）
  */
 struct HSCTRL_EXPORT HsCloudShape {
-    enum Kind {
+    enum class Kind {
         Plane = 0,
         Box,
         Sphere,
@@ -53,7 +53,7 @@ struct HSCTRL_EXPORT HsCloudShape {
     HsCommData::Line3 line;    ///< Line
     HsCommData::Circle3 circle;///< Circle
     /** @brief 缺省平面 */
-    HsCloudShape() : kind(Plane) {}
+    HsCloudShape() : kind(Kind::Plane) {}
 };
 
 /**

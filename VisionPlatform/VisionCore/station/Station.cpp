@@ -1,6 +1,6 @@
 /**
  * @file Station.cpp
- * @brief Station实现
+ * @brief Station 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -48,7 +48,7 @@ Station::~Station()
 // 写日志（Info）
 void Station::log(const std::string& line)
 {
-    log(RunLogInfo, line);
+    log(RunLogLevel::RunLogInfo, line);
 }
 
 // 结构化工站日志
@@ -241,13 +241,13 @@ StationRunRst Station::tick(Solution* sol, ThreadPool* pool, bool includeCalled)
             continue;
         }
         const ExecWay way = job->config()->execMode;
-        if (way == ExecStopped || way == ExecUnloadOnce) {
+        if (way == ExecWay::ExecStopped || way == ExecWay::ExecUnloadOnce) {
             continue;
         }
-        if (way == ExecCalled && !includeCalled) {
+        if (way == ExecWay::ExecCalled && !includeCalled) {
             continue;
         }
-        if (way == ExecLoadOnce) {
+        if (way == ExecWay::ExecLoadOnce) {
             const std::string id = job->config()->id.toString();
             bool seen = false;
             for (size_t k = 0; k < m_loadOnce.size(); ++k) {
@@ -265,7 +265,7 @@ StationRunRst Station::tick(Solution* sol, ThreadPool* pool, bool includeCalled)
     }
 
     // 各 Job 已持独立 Tool/Alg 实例；ScheduleParallel 时线程池并行跑流程
-    const bool parallel = (m_config->jobSchedule == ScheduleParallel && pool && enabled.size() > 1);
+    const bool parallel = (m_config->jobSchedule == JobSchedule::ScheduleParallel && pool && enabled.size() > 1);
     std::vector<ToolOut> outs(enabled.size());
 
     if (parallel) {
@@ -297,8 +297,8 @@ StationRunRst Station::tick(Solution* sol, ThreadPool* pool, bool includeCalled)
             bus.insert(job->config()->id.toString() + ".fromJobId", job->config()->id.toString());
             if (!r.ok) {
                 sr.ok = false;
-                if (sol && (m_config->failPolicy == FailStopAll
-                            || job->config()->failPolicy == FailStopAll)) {
+                if (sol && (m_config->failPolicy == FailPolicy::FailStopAll
+                            || job->config()->failPolicy == FailPolicy::FailStopAll)) {
                     sol->haltAll = true;
                 }
             }
@@ -318,13 +318,13 @@ StationRunRst Station::tick(Solution* sol, ThreadPool* pool, bool includeCalled)
             bus.insert(job->config()->id.toString() + ".fromJobId", job->config()->id.toString());
             if (!r.ok) {
                 sr.ok = false;
-                const bool stopAll = m_config->failPolicy == FailStopAll
-                    || job->config()->failPolicy == FailStopAll;
+                const bool stopAll = m_config->failPolicy == FailPolicy::FailStopAll
+                    || job->config()->failPolicy == FailPolicy::FailStopAll;
                 if (stopAll && sol) {
                     sol->haltAll = true;
                 }
-                if (stopAll || (m_config->failPolicy != FailContinue
-                                && m_config->jobSchedule == ScheduleSequence)) {
+                if (stopAll || (m_config->failPolicy != FailPolicy::FailContinue
+                                && m_config->jobSchedule == JobSchedule::ScheduleSequence)) {
                     break;
                 }
             }
@@ -340,11 +340,12 @@ StationRunRst Station::tick(Solution* sol, ThreadPool* pool, bool includeCalled)
     m_runtime.lastOk = sr.ok;
     m_runtime.lastCycleMs = sr.cycleMs;
     m_runtime.lastSummary = sr.summary;
-    log(sr.ok ? RunLogInfo : RunLogWarn,
+    log(sr.ok ? RunLogLevel::RunLogInfo : RunLogLevel::RunLogWarn,
         Translate::format("工站结束 {0}  {1}", m_config->name, sr.summary));
     return sr;
 }
 
+// 按流程 id 运行一个流程，记录结果，失败策略为停全部时置 haltAll
 StationRunRst Station::run(ExecMode mode, const ObjectId& jobId, Solution* sol)
 {
     (void)mode;
@@ -378,7 +379,7 @@ StationRunRst Station::run(ExecMode mode, const ObjectId& jobId, Solution* sol)
     sr.source = r.source;
     sr.ok = r.ok;
     bus.insert(job->config()->id.toString() + ".ok", r.ok);
-    if (!r.ok && sol && (m_config->failPolicy == FailStopAll || job->config()->failPolicy == FailStopAll)) {
+    if (!r.ok && sol && (m_config->failPolicy == FailPolicy::FailStopAll || job->config()->failPolicy == FailPolicy::FailStopAll)) {
         sol->haltAll = true;
     }
     sr.summary = sr.ok ? std::string("OK") : std::string("NG");
@@ -395,7 +396,7 @@ void Station::runUnloadOnce(Solution* sol)
         if (!job || !job->config() || !job->config()->enabled) {
             continue;
         }
-        if (job->config()->execMode != ExecUnloadOnce && !job->config()->runOnUnloadOnce) {
+        if (job->config()->execMode != ExecWay::ExecUnloadOnce && !job->config()->runOnUnloadOnce) {
             continue;
         }
         job->initAutoParas();

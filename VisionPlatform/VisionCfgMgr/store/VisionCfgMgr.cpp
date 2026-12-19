@@ -1,6 +1,6 @@
 /**
  * @file VisionCfgMgr.cpp
- * @brief VisionCfgMgr实现
+ * @brief VisionCfgMgr 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -32,7 +32,7 @@ CompositeDef compositeFromJson(const JsonValue& o);
 static bool readFileUtf8(const std::string& path, std::string* out)
 {
     const CfgBytes got = CfgStore().read(path);
-    if (got.kind != CfgFilePlain && got.kind != CfgFileSealed) {
+    if (got.kind != CfgFileKind::CfgFilePlain && got.kind != CfgFileKind::CfgFileSealed) {
         return false;
     }
     if (out) {
@@ -54,13 +54,13 @@ static JsonValue paramsToJson(const ParamMap& p)
     const std::vector<std::string> keys = p.keys();
     for (int i = 0; i < static_cast<int>(keys.size()); ++i) {
         const ParamValue v = p.value(keys[static_cast<size_t>(i)]);
-        if (v.kind() == ParamValue::KindBool) {
+        if (v.kind() == ParamValue::Kind::KindBool) {
             o.set(keys[static_cast<size_t>(i)], JsonValue(v.toBool()));
-        } else if (v.kind() == ParamValue::KindInt) {
+        } else if (v.kind() == ParamValue::Kind::KindInt) {
             o.set(keys[static_cast<size_t>(i)], JsonValue(v.toInt()));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             o.set(keys[static_cast<size_t>(i)], JsonValue(v.toDouble()));
-        } else if (v.kind() == ParamValue::KindString) {
+        } else if (v.kind() == ParamValue::Kind::KindString) {
             o.set(keys[static_cast<size_t>(i)], JsonValue(v.toString()));
         }
     }
@@ -273,32 +273,32 @@ static JsonValue roiShapeToJson(const HsCommData::HsObject& roi)
     r.set("objectKind", JsonValue(static_cast<int>(roi.kind())));
     using namespace HsCommData;
     const ObjectKind k = roi.kind();
-    if (k == ObjCircle) {
+    if (k == ObjectKind::ObjCircle) {
         const CircleP* c = roi.circleAt(0);
         r.set("x", JsonValue(c->c.x));
         r.set("y", JsonValue(c->c.y));
         r.set("r", JsonValue(c->r));
-    } else if (k == ObjEllipse) {
+    } else if (k == ObjectKind::ObjEllipse) {
         const EllipseP* e = roi.ellipseAt(0);
         r.set("x", JsonValue(e->c.x));
         r.set("y", JsonValue(e->c.y));
         r.set("a", JsonValue(e->ra));
         r.set("b", JsonValue(e->rb));
         r.set("phi", JsonValue(e->phi));
-    } else if (k == ObjRect1) {
+    } else if (k == ObjectKind::ObjRect1) {
         const Rect1P* rc = roi.rect1At(0);
         r.set("x", JsonValue(rc->r.x));
         r.set("y", JsonValue(rc->r.y));
         r.set("a", JsonValue(rc->r.w));
         r.set("b", JsonValue(rc->r.h));
-    } else if (k == ObjRect2) {
+    } else if (k == ObjectKind::ObjRect2) {
         const Rect2P* rc = roi.rect2At(0);
         r.set("x", JsonValue(rc->c.x));
         r.set("y", JsonValue(rc->c.y));
         r.set("a", JsonValue(rc->l1));
         r.set("b", JsonValue(rc->l2));
         r.set("phi", JsonValue(rc->phi));
-    } else if (k == ObjLine) {
+    } else if (k == ObjectKind::ObjLine) {
         const LineP* ln = roi.lineAt(0);
         r.set("x", JsonValue(ln->a.x));
         r.set("y", JsonValue(ln->a.y));
@@ -315,31 +315,31 @@ static HsCommData::HsObject roiFromJson(const JsonValue& r)
         using namespace HsCommData;
         HsCommData::HsObject roi;
         const ObjectKind k = static_cast<ObjectKind>(r.value("objectKind").toInt(-1));
-        if (k == ObjCircle) {
+        if (k == ObjectKind::ObjCircle) {
             CircleP c;
             c.c = Point2d(r.value("x").toDouble(), r.value("y").toDouble());
             c.r = r.value("r").toDouble();
             roi = c;
-        } else if (k == ObjEllipse) {
+        } else if (k == ObjectKind::ObjEllipse) {
             EllipseP e;
             e.c = Point2d(r.value("x").toDouble(), r.value("y").toDouble());
             e.ra = r.value("a").toDouble();
             e.rb = r.value("b").toDouble();
             e.phi = r.value("phi").toDouble();
             roi = e;
-        } else if (k == ObjRect1) {
+        } else if (k == ObjectKind::ObjRect1) {
             Rect1P rc;
             rc.r = Box2(r.value("x").toDouble(), r.value("y").toDouble(),
                         r.value("a").toDouble(), r.value("b").toDouble());
             roi = rc;
-        } else if (k == ObjRect2) {
+        } else if (k == ObjectKind::ObjRect2) {
             Rect2P rc;
             rc.c = Point2d(r.value("x").toDouble(), r.value("y").toDouble());
             rc.l1 = r.value("a").toDouble();
             rc.l2 = r.value("b").toDouble();
             rc.phi = r.value("phi").toDouble();
             roi = rc;
-        } else if (k == ObjLine) {
+        } else if (k == ObjectKind::ObjLine) {
             LineP ln;
             ln.a = Point2d(r.value("x").toDouble(), r.value("y").toDouble());
             ln.b = Point2d(r.value("x2").toDouble(), r.value("y2").toDouble());
@@ -414,7 +414,7 @@ static ToolCfg toolFromJson(const JsonValue& o)
         t.param.paraVersion.clear();
     }
     t.param.algVersion = paraSrc.value("algVersion").toString();
-    t.param.algLib = static_cast<AlgLibKind>(paraSrc.value("algLib").toInt(static_cast<int>(AlgLibHal)));
+    t.param.algLib = static_cast<AlgLibKind>(paraSrc.value("algLib").toInt(static_cast<int>(AlgLibKind::AlgLibHal)));
     t.param.deviceId = ObjectId::fromString(paraSrc.value("deviceId").toString());
     t.param.backendOverride = paraSrc.value("backendOverride").toString();
     const JsonValue teach = paraSrc.value("teachPar");
@@ -559,7 +559,7 @@ static ToolCfg toolFromJson(const JsonValue& o)
             in.toPort.name = lo.value("toPortName").toString();
             in.index = lo.value("index").toInt(-1);
             in.use = regionUseFromInt(lo.value("use").toInt(0));
-            in.origin = static_cast<ToolLinkOrigin>(lo.value("origin").toInt(LinkOriginManual));
+            in.origin = static_cast<ToolLinkOrigin>(lo.value("origin").toInt(static_cast<int>(ToolLinkOrigin::LinkOriginManual)));
             t.links.push_back(in);
         }
     }
@@ -584,7 +584,7 @@ static JsonValue groupToJson(const ToolGroup& g)
     JsonValue o;
     o.makeObject();
     o.set("id", g.id.toString());
-    o.set("kind", g.kind);
+    o.set("kind", static_cast<int>(g.kind));
     o.set("kindName", groupKindName(g.kind));
     o.set("name", g.name);
     o.set("toolId", g.toolId.toString());
@@ -624,7 +624,7 @@ static ToolGroup groupFromJson(const JsonValue& o)
     g.name = o.value("name").toString();
     g.toolId = ObjectId(o.value("toolId").toString());
     g.condSourceId = ObjectId(o.value("condSourceId").toString());
-    g.condWant = o.value("condWant").toInt(CondThenOnOk);
+    g.condWant = o.value("condWant").toInt(static_cast<int>(CondWant::CondThenOnOk));
     g.loopCount = o.value("loopCount").toInt(1);
     g.subJobRef = o.value("subJobRef").toString();
     g.parallelLimit = static_cast<unsigned>(o.value("parallelLimit").toInt(0));
@@ -641,7 +641,6 @@ static ToolGroup groupFromJson(const JsonValue& o)
     return g;
 }
 
-// 流程布局表转 JSON
 // 折线拐点写入 JSON 数组
 static JsonValue routePointsToJson(const std::vector<RoutePoint>& pts)
 {
@@ -851,7 +850,7 @@ static JsonValue jobToJson(const JobCfg& j)
         L.set("toPortName", linkView[static_cast<size_t>(i)].toPort.name);
         L.set("index", linkView[static_cast<size_t>(i)].index);
         L.set("use", static_cast<int>(linkView[static_cast<size_t>(i)].use));
-        L.set("origin", linkView[static_cast<size_t>(i)].origin);
+        L.set("origin", static_cast<int>(linkView[static_cast<size_t>(i)].origin));
         if (linkView[static_cast<size_t>(i)].routeCustom) {
             L.set("routeCustom", true);
             L.set("routePoints", routePointsToJson(linkView[static_cast<size_t>(i)].routePoints));
@@ -963,7 +962,7 @@ static JobCfg jobFromJson(const JsonValue& o)
         L.toPort.name = lo.value("toPortName").toString();
         L.index = lo.value("index").toInt(-1);
         L.use = regionUseFromInt(lo.value("use").toInt(0));
-        L.origin = static_cast<ToolLinkOrigin>(lo.value("origin").toInt(LinkOriginManual));
+        L.origin = static_cast<ToolLinkOrigin>(lo.value("origin").toInt(static_cast<int>(ToolLinkOrigin::LinkOriginManual)));
         routePointsFromJson(lo, &L.routeCustom, &L.routePoints);
         j.links.push_back(L);
     }
@@ -1308,7 +1307,7 @@ std::string VisionCfgMgr::persistFingerprint(const Solution& s)
 // 存盘枚举必须已是具体值
 static bool groupEnumsOk(const ToolGroup& g)
 {
-    if (g.kind <= GroupKindUndefined || g.kind >= GroupKindMax) {
+    if (g.kind <= GroupKind::GroupKindUndefined || g.kind >= GroupKind::GroupKindMax) {
         return false;
     }
     for (size_t i = 0; i < g.children.size(); ++i) {
@@ -1321,7 +1320,7 @@ static bool groupEnumsOk(const ToolGroup& g)
 
 static bool jobEnumsOk(const JobCfg& job)
 {
-    if (job.execMode < ExecActive || job.execMode >= ExecWayMax) {
+    if (job.execMode < ExecWay::ExecActive || job.execMode >= ExecWay::ExecWayMax) {
         return false;
     }
     if (!groupEnumsOk(job.root)) {
@@ -1346,14 +1345,14 @@ static bool persistEnumsOk(const Solution& s, std::string* error)
 {
     for (size_t i = 0; i < s.inventory.size(); ++i) {
         const HardwareDevice& d = s.inventory[i];
-        if (d.kind <= DeviceKindUndefined || d.kind >= DeviceKindMax) {
+        if (d.kind <= DeviceKind::DeviceKindUndefined || d.kind >= DeviceKind::DeviceKindMax) {
             if (error) {
                 *error = std::string(Translate::tr("类型未定义，不能保存"));
             }
             return false;
         }
-        if (d.kind == DeviceCamera
-            && (d.cameraBackend <= CameraBackendUndefined || d.cameraBackend > CameraBackendSdk)) {
+        if (d.kind == DeviceKind::DeviceCamera
+            && (d.cameraBackend <= CameraBackend::CameraBackendUndefined || d.cameraBackend > CameraBackend::CameraBackendSdk)) {
             if (error) {
                 *error = std::string(Translate::tr("类型未定义，不能保存"));
             }
@@ -1362,7 +1361,7 @@ static bool persistEnumsOk(const Solution& s, std::string* error)
     }
     for (size_t i = 0; i < s.commChannels.size(); ++i) {
         const CommChannelType ct = s.commChannels[i].type;
-        if (ct <= CommChannelTypeUndefined || ct >= CommChannelTypeMax) {
+        if (ct <= CommChannelType::CommChannelTypeUndefined || ct >= CommChannelType::CommChannelTypeMax) {
             if (error) {
                 *error = std::string(Translate::tr("类型未定义，不能保存"));
             }
@@ -1493,21 +1492,21 @@ bool VisionCfgMgr::loadSolution(const std::string& path, Solution* s, std::strin
         if (format < 2) {
             migrateLegacyDeviceKind(kindInt, &d.kind, &d.cameraBackend);
         } else {
-            if (kindInt < 0 || kindInt >= static_cast<int>(DeviceKindMax)) {
-                d.kind = DeviceKindUndefined;
+            if (kindInt < 0 || kindInt >= static_cast<int>(DeviceKind::DeviceKindMax)) {
+                d.kind = DeviceKind::DeviceKindUndefined;
             } else {
                 d.kind = static_cast<DeviceKind>(kindInt);
             }
             if (o.contains("cameraBackend")) {
                 const int back = o.value("cameraBackend").toInt(-1);
-                if (back == static_cast<int>(CameraBackendFile) || back == static_cast<int>(CameraBackendSdk)) {
+                if (back == static_cast<int>(CameraBackend::CameraBackendFile) || back == static_cast<int>(CameraBackend::CameraBackendSdk)) {
                     d.cameraBackend = static_cast<CameraBackend>(back);
                 } else {
-                    d.cameraBackend = CameraBackendUndefined;
+                    d.cameraBackend = CameraBackend::CameraBackendUndefined;
                 }
             }
-            if (d.kind == DeviceCamera && d.cameraBackend == CameraBackendFile) {
-                d.kind = DeviceFolder;
+            if (d.kind == DeviceKind::DeviceCamera && d.cameraBackend == CameraBackend::CameraBackendFile) {
+                d.kind = DeviceKind::DeviceFolder;
             }
         }
         d.defaultParams = paramsFromJson(o.value("params"));
@@ -1553,7 +1552,7 @@ bool VisionCfgMgr::loadSolution(const std::string& path, Solution* s, std::strin
             g.name = o.value("name").toString();
             const int ty = o.value("type").toInt(0);
             if (ty < 0 || ty > 3) {
-                g.type = GlobalVarInt;
+                g.type = GlobalVarType::GlobalVarInt;
             } else {
                 g.type = static_cast<GlobalVarType>(ty);
             }
@@ -1651,7 +1650,7 @@ FileLoadStatus VisionCfgMgr::loadSettings(AppSettings* s, std::string* error)
         if (error) {
             *error = "settings is null";
         }
-        return FileLoadCorrupt;
+        return FileLoadStatus::FileLoadCorrupt;
     }
     AppSettings def;
     *s = def;
@@ -1659,14 +1658,14 @@ FileLoadStatus VisionCfgMgr::loadSettings(AppSettings* s, std::string* error)
         if (error) {
             *error = std::string(Translate::tr("无法读取本机设置"));
         }
-        return FileLoadMissing;
+        return FileLoadStatus::FileLoadMissing;
     }
     std::string text;
     if (!readFileUtf8(AppPaths::settingsFile(), &text)) {
         if (error) {
             *error = std::string(Translate::tr("无法读取本机设置"));
         }
-        return FileLoadCorrupt;
+        return FileLoadStatus::FileLoadCorrupt;
     }
     std::string perr;
     const JsonValue o = JsonValue::parse(text, &perr);
@@ -1674,7 +1673,7 @@ FileLoadStatus VisionCfgMgr::loadSettings(AppSettings* s, std::string* error)
         if (error) {
             *error = perr.empty() ? std::string(Translate::tr("本机设置不是 JSON 对象")) : perr;
         }
-        return FileLoadCorrupt;
+        return FileLoadStatus::FileLoadCorrupt;
     }
     s->autoLoginOperator = o.value("autoLoginOperator").toBool(false);
     s->lastLoginName = o.value("lastLoginName").toString();
@@ -1687,18 +1686,18 @@ FileLoadStatus VisionCfgMgr::loadSettings(AppSettings* s, std::string* error)
     if (s->language.empty()) {
         s->language = "zh-CN";
     }
-    s->startupMode = startupAppModeFromInt(o.value("startupMode").toInt(static_cast<int>(StartupModeDesign)));
-    s->closeAction = closeMainWindowActionFromInt(o.value("closeAction").toInt(static_cast<int>(CloseActionExit)));
+    s->startupMode = startupAppModeFromInt(o.value("startupMode").toInt(static_cast<int>(StartupAppMode::StartupModeDesign)));
+    s->closeAction = closeMainWindowActionFromInt(o.value("closeAction").toInt(static_cast<int>(CloseMainWindowAction::CloseActionExit)));
     s->popupJobOk = o.value("popupJobOk").toBool(false);
     s->popupJobNg = o.value("popupJobNg").toBool(false);
     s->popupJobException = o.value("popupJobException").toBool(false);
     // tray not implemented: force exit
-    if (s->closeAction == CloseActionMinimizeTray) {
-        s->closeAction = CloseActionExit;
+    if (s->closeAction == CloseMainWindowAction::CloseActionMinimizeTray) {
+        s->closeAction = CloseMainWindowAction::CloseActionExit;
     }
-    s->permScope = o.value("permScope").toInt(PermScopeUnified);
-    if (s->permScope != PermScopeInstance) {
-        s->permScope = PermScopeUnified;
+    s->permScope = o.value("permScope").toInt(static_cast<int>(PermScope::PermScopeUnified));
+    if (s->permScope != static_cast<int>(PermScope::PermScopeInstance)) {
+        s->permScope = static_cast<int>(PermScope::PermScopeUnified);
     }
     s->permNodes.clear();
     const JsonValue nodes = o.value("permNodes");
@@ -1723,19 +1722,19 @@ FileLoadStatus VisionCfgMgr::loadSettings(AppSettings* s, std::string* error)
         uint32_t eng = static_cast<uint32_t>(o.value("permEngineer").toDouble());
         uint32_t admin = static_cast<uint32_t>(o.value("permAdmin").toDouble());
         if (!o.contains("permOperator")) {
-            op = permissionsForRole(RoleOperator,
+            op = permissionsForRole(UserRole::RoleOperator,
                                     o.value("operatorCanResetCount").toBool(false),
                                     o.value("operatorCanSwitchSolution").toBool(false));
-            eng = defaultPerms(RoleEngineer);
-            admin = defaultPerms(RoleAdmin);
+            eng = defaultPerms(UserRole::RoleEngineer);
+            admin = defaultPerms(UserRole::RoleAdmin);
         }
         migrateLogPermBits(&op, &eng, &admin);
-        op |= lockedPerms(RoleOperator);
-        eng |= lockedPerms(RoleEngineer);
-        admin |= lockedPerms(RoleAdmin);
+        op |= lockedPerms(UserRole::RoleOperator);
+        eng |= lockedPerms(UserRole::RoleEngineer);
+        admin |= lockedPerms(UserRole::RoleAdmin);
         s->importLegacyMasks(op, eng, admin);
     }
-    return FileLoadOk;
+    return FileLoadStatus::FileLoadOk;
 }
 
 // load settings; on failure still return factory defaults

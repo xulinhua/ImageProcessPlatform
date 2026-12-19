@@ -1,6 +1,6 @@
 /**
  * @file JudgeTool.h
- * @brief JudgeTool头文件
+ * @brief 声明判定工具，汇总上游 OK/NG 或按引用字段做数值判定
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

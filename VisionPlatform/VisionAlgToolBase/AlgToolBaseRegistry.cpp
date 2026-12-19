@@ -2,7 +2,7 @@
 
 /**
  * @file AlgToolBaseRegistry.cpp
- * @brief AlgToolBaseRegistry实现
+ * @brief AlgToolBaseRegistry 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -80,14 +80,17 @@ int AlgToolBase::action(const std::string&, const AlgToolIn&, AlgToolOut* out)
     return fail(HS_ERR_OPERATOR, "unknown action", out);
 }
 
+// 基类默认 init 为空实现，子类按需覆盖做算法侧初始化
 void AlgToolBase::init(const std::string&)
 {
 }
 
+// 基类默认 save 为空实现，子类按需覆盖持久化算法侧状态
 void AlgToolBase::save(const std::string&)
 {
 }
 
+// 基类默认 clear 为空实现，子类按需覆盖释放算法侧资源
 void AlgToolBase::clear(const std::string&)
 {
 }
@@ -115,6 +118,7 @@ void AlgToolBase::write_alg_steps(AlgToolOut* out, const std::vector<Section>& s
     out->traces.push_back(shown);
 }
 
+// 调用 execute，汇总运行结果并在成功时做公差判定
 int AlgToolBase::run(ExecMode, const AlgToolIn& in, AlgToolOut* out)
 {
     const int code = execute(in, out);
@@ -147,12 +151,13 @@ AlgToolBaseRegistry& AlgToolBaseRegistry::instance()
     return g;
 }
 
+// 按 toolName 和算法库登记算法实例，非法库或被替换的旧实例销毁
 void AlgToolBaseRegistry::add(AlgToolBase* det)
 {
     if (!det) {
         return;
     }
-    if (!algLibKindValid(det->algLib())) {
+    if (!algLibKindValid(static_cast<int>(det->algLib()))) {
         det->destroy();
         return;
     }
@@ -164,11 +169,13 @@ void AlgToolBaseRegistry::add(AlgToolBase* det)
     slot[det->algLib()] = det;
 }
 
+// 按 toolName+algLib 注册算法实现指针
 void AlgToolBaseRegistry::set(AlgToolBase* det)
 {
     add(det);
 }
 
+// 按 toolName 与算法库种类查找实现
 AlgToolBase* AlgToolBaseRegistry::get(const std::string& toolName, AlgLibKind algLib) const
 {
     std::map<std::string, std::map<AlgLibKind, AlgToolBase*> >::const_iterator it = m_dets.find(toolName);
@@ -187,16 +194,16 @@ AlgToolBase* AlgToolBaseRegistry::getPreferred(const std::string& toolName, AlgL
     if (AlgToolBase* d = get(toolName, prefer)) {
         return d;
     }
-    if (AlgToolBase* d = get(toolName, AlgLibHal)) {
+    if (AlgToolBase* d = get(toolName, AlgLibKind::AlgLibHal)) {
         return d;
     }
-    if (AlgToolBase* d = get(toolName, AlgLibCv)) {
+    if (AlgToolBase* d = get(toolName, AlgLibKind::AlgLibCv)) {
         return d;
     }
-    if (AlgToolBase* d = get(toolName, AlgLibPcl)) {
+    if (AlgToolBase* d = get(toolName, AlgLibKind::AlgLibPcl)) {
         return d;
     }
-    if (AlgToolBase* d = get(toolName, AlgLibOpen3d)) {
+    if (AlgToolBase* d = get(toolName, AlgLibKind::AlgLibOpen3d)) {
         return d;
     }
     std::map<std::string, std::map<AlgLibKind, AlgToolBase*> >::const_iterator it = m_dets.find(toolName);
@@ -206,9 +213,10 @@ AlgToolBase* AlgToolBaseRegistry::getPreferred(const std::string& toolName, AlgL
     return it->second.begin()->second;
 }
 
+// 按 toolName 查找任一已注册算法实现
 AlgToolBase* AlgToolBaseRegistry::get(const std::string& toolName) const
 {
-    return getPreferred(toolName, AlgLibHal);
+    return getPreferred(toolName, AlgLibKind::AlgLibHal);
 }
 
 std::vector<AlgLibKind> AlgToolBaseRegistry::libs(const std::string& toolName) const
@@ -224,6 +232,7 @@ std::vector<AlgLibKind> AlgToolBaseRegistry::libs(const std::string& toolName) c
     return out;
 }
 
+// 销毁登记表中全部算法实例，并清空登记表
 AlgToolBaseRegistry::~AlgToolBaseRegistry()
 {
     for (std::map<std::string, std::map<AlgLibKind, AlgToolBase*> >::iterator it = m_dets.begin();

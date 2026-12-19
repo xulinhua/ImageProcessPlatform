@@ -1,6 +1,6 @@
 /**
  * @file ParaAdaptDlg.h
- * @brief ParaAdaptDlg头文件
+ * @brief ParaAdaptDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

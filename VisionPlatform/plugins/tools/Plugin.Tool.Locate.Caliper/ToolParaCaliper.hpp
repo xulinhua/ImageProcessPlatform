@@ -1,6 +1,6 @@
 /**
  * @file ToolParaCaliper.hpp
- * @brief ToolParaCaliper头文件
+ * @brief 工具中卡尺测量的参数类型，保存测量模式、平滑 sigma、边缘幅值、极性和选择方式以及每块搜索区的结果数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

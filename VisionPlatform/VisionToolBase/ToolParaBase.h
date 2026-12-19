@@ -1,6 +1,6 @@
 /**
  * @file ToolParaBase.h
- * @brief ToolParaBase头文件
+ * @brief 工具参数基类 ToolParaBase 的声明，负责从 ToolParam 加载参数、记录判定参数，并提供参数布局的版本适配、预览和版本比较，以及参数适配方向和适配步进类型
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@
 namespace Vision {
 
 /** @brief 参数适配方向 */
-enum AdaptDir {
+enum class AdaptDir {
     AdaptUpgrade = 0,  ///< 旧版本升到新版本，按 fromVer→toVer 执行步进
     AdaptDowngrade = 1 ///< 新版本退回旧版本，按 toVer→fromVer 反向执行步进
 };

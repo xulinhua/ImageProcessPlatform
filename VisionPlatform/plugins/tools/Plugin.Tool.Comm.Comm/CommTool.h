@@ -1,6 +1,6 @@
 /**
  * @file CommTool.h
- * @brief CommTool头文件
+ * @brief 声明通信工具，用于写寄存器、等到位或写位姿到寄存器
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file ToolInstanceData.h
- * @brief ToolInstanceData头文件
+ * @brief ToolInstanceData 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@
 namespace Vision {
 
 /** @brief 连线来源：自动补边或用户手连 */
-enum ToolLinkOrigin {
+enum class ToolLinkOrigin {
     LinkOriginAuto = 0,   ///< 按执行树等自动生成
     LinkOriginManual = 1  ///< 用户拖线或改过
 };
@@ -40,7 +40,7 @@ struct ToolInputLink {
         , toPort(portSlotIn(PortData::Image))
         , index(-1)
         , use(RegionUse::Normal)
-        , origin(LinkOriginManual)
+        , origin(ToolLinkOrigin::LinkOriginManual)
     {}
 };
 

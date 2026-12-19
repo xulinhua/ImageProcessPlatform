@@ -1,6 +1,6 @@
-﻿/**
+/**
  * @file PermDlg.cpp
- * @brief PermDlg实现
+ * @brief PermDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -114,11 +114,11 @@ QTreeWidgetItem* PermDlg::addCheckRow(QTreeWidgetItem* parent, const QString& ti
         const UserRole role = static_cast<UserRole>(c);
         bool on = true;
         if (m_resetNodes) {
-            on = perm != PermNone ? permDefaultOn(role, perm) : true;
+            on = perm != Perm::PermNone ? permDefaultOn(role, perm) : true;
         } else if (!nodeKey.isEmpty()) {
             on = settings.nodeGranted(role, ss(nodeKey), 0);
         }
-        const bool locked = perm != PermNone && permNodeLocked(role, perm);
+        const bool locked = perm != Perm::PermNone && permNodeLocked(role, perm);
         if (locked) {
             on = true;
             locks |= (1 << c);
@@ -163,7 +163,7 @@ void PermDlg::loadTree(bool useDefaults)
     }
 
     // 参数权限：共享模式按工具种类列字段；实例模式按工站/流程/工具实例列字段
-    const bool instance = !useDefaults && m_session->settings().permScope == PermScopeInstance;
+    const bool instance = !useDefaults && m_session->settings().permScope == static_cast<int>(PermScope::PermScopeInstance);
     QTreeWidgetItem* tools = new QTreeWidgetItem(m_tree);
     tools->setText(0, instance ? T("流程实例") : T("流程工具"));
     tools->setToolTip(0, instance
@@ -190,11 +190,11 @@ void PermDlg::loadTree(bool useDefaults)
             }
             QTreeWidgetItem* tool = addCheckRow(tools, QString::fromUtf8(proto->displayName().c_str()),
                                                  QString::fromUtf8(proto->toolName().c_str()),
-                                                 PermNone, qs(PermGate::toolNode(proto->toolName())));
+                                                 Perm::PermNone, qs(PermGate::toolNode(proto->toolName())));
             const std::vector<ParamField> fields = proto->paramFields();
             for (size_t f = 0; f < fields.size(); ++f) {
                 addCheckRow(tool, T(fields[f].title.c_str()), qs(fields[f].key),
-                            PermNone, qs(PermGate::toolField(proto->toolName(), fields[f].key)));
+                            Perm::PermNone, qs(PermGate::toolField(proto->toolName(), fields[f].key)));
             }
             if (tool->childCount() > 0) {
                 for (int c = 1; c <= 3; ++c) {
@@ -209,11 +209,11 @@ void PermDlg::loadTree(bool useDefaults)
                 const JobCfg& job = st.jobs[j];
                 QTreeWidgetItem* flow = addCheckRow(
                     tools, QString::fromUtf8(st.name.c_str()) + QLatin1String(" / ") + QString::fromUtf8(job.name.c_str()),
-                    qs(job.id.toString()), PermNone, QString());
+                    qs(job.id.toString()), Perm::PermNone, QString());
                 for (size_t t = 0; t < job.tools.size(); ++t) {
                     const ToolCfg& tool = job.tools[t];
                     QTreeWidgetItem* row = addCheckRow(flow, QString::fromUtf8(tool.name.c_str()),
-                                                       qs(tool.toolName), PermNone,
+                                                       qs(tool.toolName), Perm::PermNone,
                                                        qs(PermGate::instNode(job.id.toString(), tool.id.toString())));
                     ToolBase* proto = ToolRegistry::instance().find(tool.toolName);
                     if (!proto) {
@@ -221,7 +221,7 @@ void PermDlg::loadTree(bool useDefaults)
                     }
                     const std::vector<ParamField> fields = proto->paramFields();
                     for (size_t f = 0; f < fields.size(); ++f) {
-                        addCheckRow(row, T(fields[f].title.c_str()), qs(fields[f].key), PermNone,
+                        addCheckRow(row, T(fields[f].title.c_str()), qs(fields[f].key), Perm::PermNone,
                                     qs(PermGate::instField(job.id.toString(), tool.id.toString(), fields[f].key)));
                     }
                     if (row->childCount() > 0) {

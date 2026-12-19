@@ -1,4 +1,12 @@
-﻿#include "Open3dFitSphere.h"
+/**
+ * @file Open3dFitSphere.cpp
+ * @brief Open3dFitSphere 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#include "Open3dFitSphere.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
 #include <HsCommData/HsTuple.h>
@@ -13,7 +21,9 @@ namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "measure3d.fit_sphere pipeline" } };
 }
 std::vector<VerNote> Open3dFitSphere::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 shot_err_ 置 0，球心半径等结果在拟合时写入
 Open3dFitSphere::Open3dFitSphere() : shot_err_(0) {}
+// 析构为空，无额外资源需要释放
 Open3dFitSphere::~Open3dFitSphere() {}
 int Open3dFitSphere::tool_reset() { tol_.reset(); result_=AlgToolOut(); shot_err_=0; shot_msg_.clear(); cloud_=HsCommData::Cloud3(); cloud2_=HsCommData::Cloud3(); return HS_OK; }
 int Open3dFitSphere::proc_input(const AlgToolIn& in) {
@@ -49,8 +59,8 @@ int Open3dFitSphere::judge_tol(const AlgToolIn& in) {
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -61,6 +71,7 @@ int Open3dFitSphere::alg_rst_proc(const AlgToolIn&, AlgToolOut* out) {
     else { result_.runOk=true; if(!result_.ok && result_.errCode==HS_OK) result_.ok = tol_.ok; if(result_.ok) result_.ok = tol_.ok; tol_.apply(&result_); }
     *out = result_; return shot_err_;
 }
+// 球面拟合流水线：复位读点后最小二乘求球心半径，再公差判定写回
 int Open3dFitSphere::execute(const AlgToolIn& in, AlgToolOut* out) {
     if (!out) return HS_ERR_NULL;
     run_timer_.start(); tool_reset(); run_timer_.mark("tool_reset");

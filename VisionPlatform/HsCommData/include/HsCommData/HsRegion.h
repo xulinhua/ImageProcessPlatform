@@ -1,6 +1,6 @@
 /**
  * @file HsRegion.h
- * @brief HsRegion头文件
+ * @brief 声明行程编码区域 HsRegion 和一行游程 Chord，保存游程、补区域标志和外接框，并提供游程读写、面积、包含判断、边界以及由矩形或多边形生成区域
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

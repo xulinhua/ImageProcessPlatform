@@ -1,6 +1,6 @@
 /**
  * @file HalObjectConvert.h
- * @brief HalObjectConvert头文件
+ * @brief 声明 Halcon 插件中 HsObject、HsRegion、ROI 与 Halcon 区域对象之间的转换函数，以及区域判空、整幅区域和结果圆、线段、十字的构造函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

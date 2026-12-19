@@ -1,6 +1,6 @@
 /**
  * @file AppPaths.h
- * @brief AppPaths头文件
+ * @brief AppPaths 头文件
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -56,6 +56,8 @@ public:
     static std::string pluginsToolsDir();
     /** @brief 算法后端：plugins\algos */
     static std::string pluginsAlgosDir();
+    /** @brief 相机厂商插件：plugins\\cameras */
+    static std::string pluginsCamerasDir();
     /** @brief 确保 data、logs、solutions、plugins 存在 */
     static void ensureDirs();
 };

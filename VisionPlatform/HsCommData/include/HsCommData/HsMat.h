@@ -1,6 +1,6 @@
 /**
  * @file HsMat.h
- * @brief HsMat头文件
+ * @brief HsMat 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

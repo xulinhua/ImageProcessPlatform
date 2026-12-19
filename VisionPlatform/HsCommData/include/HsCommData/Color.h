@@ -14,7 +14,7 @@
 namespace HsCommData {
 
 /** @brief 常用纯色。与 Halcon set_color 的建议色一致。通过与不通过的颜色在显示配置里 */
-enum ColorId {
+enum class ColorId {
     ColorBlack = 0,       ///< 00 00 00
     ColorWhite,           ///< FF FF FF
     ColorRed,             ///< FF 00 00
@@ -59,26 +59,26 @@ struct HSCOMMDATA_EXPORT Color4 {
     static Color4 of(ColorId id, unsigned char a = 255)
     {
         switch (id) {
-        case ColorBlack:           return Color4(0x00, 0x00, 0x00, a);
-        case ColorWhite:           return Color4(0xFF, 0xFF, 0xFF, a);
-        case ColorRed:             return Color4(0xFF, 0x00, 0x00, a);
-        case ColorGreen:           return Color4(0x00, 0xFF, 0x00, a);
-        case ColorBlue:            return Color4(0x00, 0x00, 0xFF, a);
-        case ColorCyan:            return Color4(0x00, 0xFF, 0xFF, a);
-        case ColorMagenta:         return Color4(0xFF, 0x00, 0xFF, a);
-        case ColorYellow:          return Color4(0xFF, 0xFF, 0x00, a);
-        case ColorDimGray:         return Color4(0x69, 0x69, 0x69, a);
-        case ColorGray:            return Color4(0xBE, 0xBE, 0xBE, a);
-        case ColorLightGray:       return Color4(0xD3, 0xD3, 0xD3, a);
-        case ColorOrange:          return Color4(0xFF, 0xA5, 0x00, a);
-        case ColorOrangeRed:       return Color4(0xFF, 0x45, 0x00, a);
-        case ColorCoral:           return Color4(0xFF, 0x7F, 0x50, a);
-        case ColorPink:            return Color4(0xFF, 0xC0, 0xCB, a);
-        case ColorSpringGreen:     return Color4(0x00, 0xFF, 0x7F, a);
-        case ColorCadetBlue:       return Color4(0x5F, 0x9E, 0xA0, a);
-        case ColorSlateBlue:       return Color4(0x6A, 0x5A, 0xCD, a);
-        case ColorMediumSlateBlue: return Color4(0x7B, 0x68, 0xEE, a);
-        case ColorDarkOliveGreen:  return Color4(0x55, 0x6B, 0x2F, a);
+        case ColorId::ColorBlack:           return Color4(0x00, 0x00, 0x00, a);
+        case ColorId::ColorWhite:           return Color4(0xFF, 0xFF, 0xFF, a);
+        case ColorId::ColorRed:             return Color4(0xFF, 0x00, 0x00, a);
+        case ColorId::ColorGreen:           return Color4(0x00, 0xFF, 0x00, a);
+        case ColorId::ColorBlue:            return Color4(0x00, 0x00, 0xFF, a);
+        case ColorId::ColorCyan:            return Color4(0x00, 0xFF, 0xFF, a);
+        case ColorId::ColorMagenta:         return Color4(0xFF, 0x00, 0xFF, a);
+        case ColorId::ColorYellow:          return Color4(0xFF, 0xFF, 0x00, a);
+        case ColorId::ColorDimGray:         return Color4(0x69, 0x69, 0x69, a);
+        case ColorId::ColorGray:            return Color4(0xBE, 0xBE, 0xBE, a);
+        case ColorId::ColorLightGray:       return Color4(0xD3, 0xD3, 0xD3, a);
+        case ColorId::ColorOrange:          return Color4(0xFF, 0xA5, 0x00, a);
+        case ColorId::ColorOrangeRed:       return Color4(0xFF, 0x45, 0x00, a);
+        case ColorId::ColorCoral:           return Color4(0xFF, 0x7F, 0x50, a);
+        case ColorId::ColorPink:            return Color4(0xFF, 0xC0, 0xCB, a);
+        case ColorId::ColorSpringGreen:     return Color4(0x00, 0xFF, 0x7F, a);
+        case ColorId::ColorCadetBlue:       return Color4(0x5F, 0x9E, 0xA0, a);
+        case ColorId::ColorSlateBlue:       return Color4(0x6A, 0x5A, 0xCD, a);
+        case ColorId::ColorMediumSlateBlue: return Color4(0x7B, 0x68, 0xEE, a);
+        case ColorId::ColorDarkOliveGreen:  return Color4(0x55, 0x6B, 0x2F, a);
         }
         return Color4();
     }

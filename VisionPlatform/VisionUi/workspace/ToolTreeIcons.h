@@ -1,6 +1,6 @@
 /**
  * @file ToolTreeIcons.h
- * @brief ToolTreeIcons头文件
+ * @brief ToolTreeIcons 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -19,7 +19,7 @@ namespace Vision {
 /**
  * @brief 本流程工具树图标键（与 icons/tools/*.svg 文件名对应）
  */
-enum ToolTreeIconKey {
+enum class ToolTreeIconKey {
     ToolTreeIconCamera = 0,     ///< camera.svg
     ToolTreeIconPreprocess,     ///< preprocess.svg
     ToolTreeIconLocate,         ///< locate.svg

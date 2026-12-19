@@ -258,7 +258,7 @@ connect(w, &HsCtrl::HsImageWindow::roiCommitted, …);
         setDrawTool / beginDrawSession
                     │
                     ▼
-              StateBrowse ?──── Esc / 取消 / 会话结束
+              StateBrowse ◀──── Esc / 取消 / 会话结束
                  │    ▲
         中键拖    │    │ 松开
                  ▼    │
@@ -266,12 +266,12 @@ connect(w, &HsCtrl::HsImageWindow::roiCommitted, …);
                  │
         落笔画 ROI（非折线）
                  ▼
-              StateDraw ──松开──?（非会话）commitGraphic
+              StateDraw ──松开──▶（非会话）commitGraphic
                  │                 （会话）sessionDraft，可再拖手柄
                  │
         点中手柄/本体
                  ▼
-           StateEditHandle ──松开──? roiCommitted（非会话）
+           StateEditHandle ──松开──▶ roiCommitted（非会话）
 
 折线/多边形：多点 → 右键或 Enter 结束；Backspace 退点
 画笔：仅会话；左涂右擦；确认后 Region 进 Drawing

@@ -1,4 +1,12 @@
-﻿#include "Open3dIcp.h"
+/**
+ * @file Open3dIcp.cpp
+ * @brief Open3dIcp 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#include "Open3dIcp.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
 #include <HsCommData/HsTuple.h>
@@ -14,7 +22,9 @@ namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "align3d.icp pipeline" } };
 }
 std::vector<VerNote> Open3dIcp::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 初始化错误码；源/目标点云在 proc_input 填入
 Open3dIcp::Open3dIcp() : shot_err_(0) {}
+// ICP 无持久配准对象，析构为空
 Open3dIcp::~Open3dIcp() {}
 int Open3dIcp::tool_reset() { tol_.reset(); result_=AlgToolOut(); shot_err_=0; shot_msg_.clear(); cloud_=HsCommData::Cloud3(); cloud2_=HsCommData::Cloud3(); return HS_OK; }
 int Open3dIcp::proc_input(const AlgToolIn& in) {
@@ -54,8 +64,8 @@ int Open3dIcp::judge_tol(const AlgToolIn& in) {
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     // fitness 上限：与 PclTmpl / TemplateTool 一致
     if (result_.values.contains("fitness")) {
@@ -74,6 +84,7 @@ int Open3dIcp::alg_rst_proc(const AlgToolIn&, AlgToolOut* out) {
     else { result_.runOk=true; if(!result_.ok && result_.errCode==HS_OK) result_.ok = tol_.ok; if(result_.ok) result_.ok = tol_.ok; tol_.apply(&result_); }
     *out = result_; return shot_err_;
 }
+// 点对点 ICP：双点云 RegistrationICP，输出变换位姿与 fitness
 int Open3dIcp::execute(const AlgToolIn& in, AlgToolOut* out) {
     if (!out) return HS_ERR_NULL;
     run_timer_.start(); tool_reset(); run_timer_.mark("tool_reset");

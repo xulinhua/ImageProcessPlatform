@@ -1,6 +1,6 @@
 /**
  * @file FrameConvert.h
- * @brief FrameConvert头文件
+ * @brief 声明 QImage 与显示缓冲 HsImage 之间的互相转换函数，以及取缓冲像素尺寸的辅助函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

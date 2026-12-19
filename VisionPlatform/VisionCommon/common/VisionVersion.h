@@ -1,6 +1,6 @@
 /**
  * @file VisionVersion.h
- * @brief VisionVersion头文件
+ * @brief VisionVersion 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -22,7 +22,7 @@
 #define VISION_MODULE_COMM_VERSION       "1.0.0"
 #define VISION_MODULE_ALGOBASE_VERSION   "1.0.0"
 #define VISION_MODULE_HALCON_VERSION     "1.0.0"
-#define VISION_MODULE_GRABFILE_VERSION   "1.0.0"
+#define VISION_MODULE_CAMVIRTUAL_VERSION   "1.0.0"
 #define VISION_MODULE_HSIMAGE_VERSION    "1.0.0"
 
 namespace Vision {
@@ -56,12 +56,12 @@ struct VersionInfo {
     std::string version;  ///< major.minor.patch
     std::string modified; ///< 工具 DLL 修改时间（本地）
     bool algoTool;        ///< 是否算法工具
-    bool hasAlgLib[AlgLibKindMax]; ///< 各算法库是否已登记（Hal/Hik/Hray/CV）
+    bool hasAlgLib[AlgLibKind::AlgLibKindMax]; ///< 各算法库是否已登记（Hal/Hik/Hray/CV）
     /** @brief 非算法工具，各算法库均未登记 */
     VersionInfo()
         : algoTool(false)
     {
-        for (int i = 0; i < AlgLibKindMax; ++i) {
+        for (int i = 0; static_cast<int>(i) < static_cast<int>(AlgLibKind::AlgLibKindMax); ++i) {
             hasAlgLib[i] = false;
         }
     }

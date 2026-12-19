@@ -1,6 +1,6 @@
 /**
  * @file CommTypes.h
- * @brief CommTypes头文件
+ * @brief CommTypes 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -30,7 +30,7 @@ namespace Vision {
  * HTTP：url、timeoutMs、token
  * WebSocket：url、timeoutMs、token
  */
-enum CommChannelType {
+enum class CommChannelType {
     CommChannelTypeUndefined = -1, ///< 未定义
     CommSerial = 0,    ///< 串口
     CommTcpClient = 1, ///< TCP 客户端
@@ -50,7 +50,7 @@ struct CommChannel {
     ParamMap params;        ///< 类型相关参数
     /** @brief 类型未定、启用 */
     CommChannel()
-        : type(CommChannelTypeUndefined)
+        : type(CommChannelType::CommChannelTypeUndefined)
         , enabled(true)
     {}
 };

@@ -1,3 +1,11 @@
+/**
+ * @file DepthToCloud.cpp
+ * @brief DepthToCloud 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dDepthToCloud.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dDepthToCloud::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 深度转点云入口：当前实现为可选体素下采样后输出点云
 int Open3dDepthToCloud::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

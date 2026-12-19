@@ -563,6 +563,7 @@ MainWindow::MainWindow(QWidget* parent)
     m_timer->start(50);
 }
 
+// 保存发送历史、多条预设和寄存器名称，停止定时发送、循环多条和轮询定时器，结束文件发送，请求通道会话关闭，并释放接收另存文件和通道会话
 MainWindow::~MainWindow()
 {
     saveDesk();

@@ -1,6 +1,6 @@
 /**
  * @file VisionCalibExport.h
- * @brief VisionCalibExport头文件
+ * @brief 声明标定模块导出宏 VISION_CALIB_API，按是否编译本库选择导出或导入
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

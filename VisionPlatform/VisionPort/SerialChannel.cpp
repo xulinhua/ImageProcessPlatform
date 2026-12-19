@@ -1,6 +1,6 @@
 /**
  * @file SerialChannel.cpp
- * @brief SerialChannel实现
+ * @brief SerialChannel 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -281,7 +281,7 @@ std::string SerialChannel::waitIncoming(int)
 // 传输类型
 CommTransport SerialChannel::transport() const
 {
-    return TransportSerial;
+    return CommTransport::TransportSerial;
 }
 
 

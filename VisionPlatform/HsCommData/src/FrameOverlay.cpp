@@ -1,6 +1,6 @@
 /**
  * @file FrameOverlay.cpp
- * @brief FrameOverlay实现
+ * @brief FrameOverlay 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

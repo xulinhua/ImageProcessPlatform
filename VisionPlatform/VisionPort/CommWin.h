@@ -1,6 +1,6 @@
 /**
  * @file CommWin.h
- * @brief CommWin头文件
+ * @brief CommWin 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

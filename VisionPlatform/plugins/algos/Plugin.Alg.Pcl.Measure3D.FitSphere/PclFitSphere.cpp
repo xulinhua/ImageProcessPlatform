@@ -1,1 +1,9 @@
-﻿// moved to /PclFitSphere.cpp
+/**
+ * @file PclFitSphere.cpp
+ * @brief PclFitSphere 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+// moved to /PclFitSphere.cpp

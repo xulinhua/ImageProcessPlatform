@@ -1,6 +1,6 @@
 /**
  * @file HsCloud.h
- * @brief HsCloud头文件
+ * @brief 声明点云 Cloud3 和点颜色 Rgb8，点云保存点坐标及可选的法向、灰度、颜色，并提供判空、有序判断、属性校验和包围盒计算
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

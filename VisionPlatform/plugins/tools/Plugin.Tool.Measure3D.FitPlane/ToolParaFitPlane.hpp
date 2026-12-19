@@ -1,16 +1,27 @@
-﻿#ifndef VISION_TOOLPARAFITPLANE_H
+/**
+ * @file ToolParaFitPlane.hpp
+ * @brief 工具中平面拟合的参数类型，保存距离阈值 distance，默认 0.5
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#ifndef VISION_TOOLPARAFITPLANE_H
 #define VISION_TOOLPARAFITPLANE_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief 平面拟合工具中运行参数的键名：距离阈值 distance */
 struct FitPlaneKey {
     static constexpr const char* distance = "distance";
 };
+/** @brief 平面拟合工具的参数对象，从 ToolParam 的 run 段读出距离阈值 */
 class ToolParaFitPlane : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaFitPlane"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief 平面拟合工具的运行参数：距离阈值 distance，默认 0.5 */
     struct Run {
         double distance;
         Run() : distance(0.5) {}

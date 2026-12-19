@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclFitSphere.cpp
  * @brief 球体拟合（PCL SACMODEL_SPHERE）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclFitSphere::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，球心半径等结果在拟合时写入
 PclFitSphere::PclFitSphere() : shot_err_(0) {}
+// 析构体为空
 PclFitSphere::~PclFitSphere() {}
 
 int PclFitSphere::tool_reset()
@@ -119,9 +121,9 @@ int PclFitSphere::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -147,6 +149,7 @@ int PclFitSphere::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// RANSAC 球面：SACMODEL_SPHERE 拟合，输出球心、半径与内点数
 int PclFitSphere::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

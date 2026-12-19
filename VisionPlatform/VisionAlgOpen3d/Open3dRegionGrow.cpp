@@ -1,4 +1,12 @@
-﻿#include "Open3dRegionGrow.h"
+/**
+ * @file Open3dRegionGrow.cpp
+ * @brief Open3dRegionGrow 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#include "Open3dRegionGrow.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
 #include <HsCommData/HsTuple.h>
@@ -13,7 +21,9 @@ namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "detect3d.region_grow pipeline" } };
 }
 std::vector<VerNote> Open3dRegionGrow::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 初始化 shot_err_，区域簇数在聚类后写入
 Open3dRegionGrow::Open3dRegionGrow() : shot_err_(0) {}
+// 析构体为空
 Open3dRegionGrow::~Open3dRegionGrow() {}
 int Open3dRegionGrow::tool_reset() { tol_.reset(); result_=AlgToolOut(); shot_err_=0; shot_msg_.clear(); cloud_=HsCommData::Cloud3(); cloud2_=HsCommData::Cloud3(); return HS_OK; }
 int Open3dRegionGrow::proc_input(const AlgToolIn& in) {
@@ -50,8 +60,8 @@ int Open3dRegionGrow::judge_tol(const AlgToolIn& in) {
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -62,6 +72,7 @@ int Open3dRegionGrow::alg_rst_proc(const AlgToolIn&, AlgToolOut* out) {
     else { result_.runOk=true; if(!result_.ok && result_.errCode==HS_OK) result_.ok = tol_.ok; if(result_.ok) result_.ok = tol_.ok; tol_.apply(&result_); }
     *out = result_; return shot_err_;
 }
+// 区域生长占位：用 DBSCAN(eps=smoothness) 近似分割并统计簇数
 int Open3dRegionGrow::execute(const AlgToolIn& in, AlgToolOut* out) {
     if (!out) return HS_ERR_NULL;
     run_timer_.start(); tool_reset(); run_timer_.mark("tool_reset");

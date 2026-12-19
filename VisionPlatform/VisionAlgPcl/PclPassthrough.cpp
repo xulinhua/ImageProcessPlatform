@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclPassthrough.cpp
  * @brief 点云单轴直通滤波（PCL PassThrough）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclPassthrough::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，直通结果在 PassThrough 后写入
 PclPassthrough::PclPassthrough() : shot_err_(0) {}
+// 析构体为空
 PclPassthrough::~PclPassthrough() {}
 
 int PclPassthrough::tool_reset()
@@ -113,9 +115,9 @@ int PclPassthrough::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -141,6 +143,7 @@ int PclPassthrough::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 直通滤波：PassThrough 按轴(默认 z)在 [min,max] 内保留点
 int PclPassthrough::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

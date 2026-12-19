@@ -32,7 +32,7 @@ namespace Vision {
 class VISION_PORT_API CommFrame {
 public:
     /** @brief 节点帧类型 */
-    enum Type {
+    enum class Type {
         TypeHello = 1,        ///< 客户端报到
         TypeHelloAck = 2,     ///< 接受或拒绝
         TypeHeartbeat = 3,    ///< 心跳
@@ -48,7 +48,7 @@ public:
         std::string peerId;                     ///< 服务端上的客户端 id
         std::vector<unsigned char> payload;     ///< 负载
         /** @brief 缺省为握手帧 */
-        Frame() : type(TypeHello) {}
+        Frame() : type(Type::TypeHello) {}
     };
 
     /** @brief 负载上限 8 MB。超过就视为这条连接不能再留 */

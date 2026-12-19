@@ -1,6 +1,6 @@
 /**
  * @file CalibNPointTool.h
- * @brief CalibNPointTool头文件
+ * @brief 声明九点标定工具，学习时按点表拟合平面映射
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

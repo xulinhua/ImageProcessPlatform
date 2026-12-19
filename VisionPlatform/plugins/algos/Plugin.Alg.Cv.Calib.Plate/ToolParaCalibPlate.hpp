@@ -1,6 +1,6 @@
 /**
  * @file ToolParaCalibPlate.hpp
- * @brief ToolParaCalibPlate头文件
+ * @brief OpenCV 插件中标定板标定的参数类型，保存已算好的相机模型路径和标定板图目录
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

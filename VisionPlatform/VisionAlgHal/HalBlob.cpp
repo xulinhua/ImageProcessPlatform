@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalBlob.cpp
  * @brief 绝对、相对、动态阈值 Blob（Halcon）
  * @author Hoson
@@ -30,7 +30,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string HalBlob::tool_name() const { return kName; }
-AlgLibKind HalBlob::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalBlob::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 返回默认参数的新 Blob 检测工具，供算法工厂复制注册
 AlgToolBase* HalBlob::clone() const { return new HalBlob(); }
 std::string HalBlob::version() const { return kVer; }
 std::vector<VerNote> HalBlob::version_notes() const
@@ -53,14 +54,17 @@ HalBlob::HalBlob()
     HalconCpp::GenEmptyObj(&max_region_);
 }
 
+// 无显式释放；检测/搜索/结果等 HObject 随成员销毁
 HalBlob::~HalBlob()
 {
 }
 
+// Blob 无离线模型；阈值参数在每次 execute 的输入中给出
 void HalBlob::init(const std::string&)
 {
 }
 
+// 无可持久化模型；阈值与公差只存在于当次运行参数
 void HalBlob::save(const std::string&)
 {
 }
@@ -709,6 +713,7 @@ int HalBlob::action(const std::string& id, const AlgToolIn& in, AlgToolOut* out)
     }
 }
 
+// Blob 分析流水线：输入处理→算法→公差判定→写回结果与耗时
 int HalBlob::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

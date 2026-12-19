@@ -1,6 +1,6 @@
 /**
  * @file RunLogHub.h
- * @brief RunLogHub头文件
+ * @brief RunLogHub 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

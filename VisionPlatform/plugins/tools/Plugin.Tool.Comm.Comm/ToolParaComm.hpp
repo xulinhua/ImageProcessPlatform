@@ -1,6 +1,6 @@
 /**
  * @file ToolParaComm.hpp
- * @brief ToolParaComm头文件
+ * @brief 工具中通信的参数类型，保存动作、寄存器地址与值、等待期望值和超时、位姿比例、从站号及通信通道
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

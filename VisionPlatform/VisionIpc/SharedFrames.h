@@ -21,7 +21,7 @@
 namespace Vision {
 
 /** @brief 头部命令。托盘写入，Station 服务执行 */
-enum IpcCommand {
+enum class IpcCommand {
     IpcCmdNone = 0,         ///< 无
     IpcCmdStartOwned = 1,   ///< 启动部署表里属于本机的工站
     IpcCmdStopOwned = 2,    ///< 只停止这些工站
@@ -30,7 +30,7 @@ enum IpcCommand {
 };
 
 /** @brief 托盘图标用的总状态 */
-enum IpcFault {
+enum class IpcFault {
     IpcFaultNone = 0,     ///< 正常
     IpcFaultDown = 1,     ///< 该运行的服务还没起来
     IpcFaultLink = 2,     ///< 工站在跑，到服务端的链路断了
@@ -39,7 +39,7 @@ enum IpcFault {
 };
 
 /** @brief 组网角色，与 node.json 的 role 一致 */
-enum NodeRole {
+enum class NodeRole {
     NodeRoleStandalone = 0, ///< 单机，不启动链路
     NodeRoleServer = 1,     ///< 服务端
     NodeRoleClient = 2      ///< 客户端

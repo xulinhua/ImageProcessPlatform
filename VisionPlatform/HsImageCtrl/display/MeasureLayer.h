@@ -1,6 +1,6 @@
 /**
  * @file MeasureLayer.h
- * @brief MeasureLayer头文件
+ * @brief 声明测量图层 MeasureLayer，管理测量图元的新建、更新、删除、查找、命中测试、显隐和测量读数文字
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

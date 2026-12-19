@@ -1,6 +1,6 @@
 /**
  * @file ToolBase.cpp
- * @brief ToolBase实现
+ * @brief ToolBase 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

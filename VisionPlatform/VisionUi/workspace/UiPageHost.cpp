@@ -17,6 +17,7 @@
 
 namespace Vision {
 
+// 方案指针置空，创建无边距布局，并放入深色背景的画布控件
 UiPageHost::UiPageHost(QWidget* parent)
     : QWidget(parent)
     , m_sol(0)
@@ -55,17 +56,17 @@ void UiPageHost::bindPage(const UiPage& page, Solution* sol, const QMap<QString,
     for (size_t i = 0; i < page.widgets.size(); ++i) {
         const UiWidget& w = page.widgets[i];
         const QString wid = qs(w.id);
-        if (w.kind == UiWImageView) {
+        if (w.kind == UiWidgetKind::UiWImageView) {
             HsCtrl::HsImageWindow* img = new HsCtrl::HsImageWindow(m_canvas);
             img->setGeometry(w.x, w.y, w.w, w.h);
             img->show();
             m_images.insert(wid, img);
-        } else if (w.kind == UiWLabel || w.kind == UiWValue || w.kind == UiWOkNg) {
+        } else if (w.kind == UiWidgetKind::UiWLabel || w.kind == UiWidgetKind::UiWValue || w.kind == UiWidgetKind::UiWOkNg) {
             QLabel* lb = new QLabel(m_canvas);
             lb->setGeometry(w.x, w.y, w.w, w.h);
             lb->setAlignment(Qt::AlignCenter);
             lb->setText(qs(w.text));
-            if (w.kind == UiWOkNg) {
+            if (w.kind == UiWidgetKind::UiWOkNg) {
                 lb->setStyleSheet(QString::fromLatin1("background:#8C8C8C;color:#fff;font-weight:bold;"));
             } else {
                 lb->setStyleSheet(QString::fromLatin1("color:#E8E8E8;"));
@@ -78,9 +79,9 @@ void UiPageHost::bindPage(const UiPage& page, Solution* sol, const QMap<QString,
             btn->setText(qs(w.text));
             QString act = qs(w.action);
             if (act.isEmpty()) {
-                if (w.kind == UiWRunOnce) {
+                if (w.kind == UiWidgetKind::UiWRunOnce) {
                     act = QString::fromLatin1("runOnce");
-                } else if (w.kind == UiWLoop) {
+                } else if (w.kind == UiWidgetKind::UiWLoop) {
                     act = QString::fromLatin1("loop");
                 }
             }
@@ -102,7 +103,7 @@ void UiPageHost::refreshBindings()
         const QString wid = qs(w.id);
         const QString path = qs(w.dataPath);
 
-        if (w.kind == UiWLabel || w.kind == UiWValue) {
+        if (w.kind == UiWidgetKind::UiWLabel || w.kind == UiWidgetKind::UiWValue) {
             QLabel* lb = m_labels.value(wid, 0);
             if (!lb) {
                 continue;
@@ -113,7 +114,7 @@ void UiPageHost::refreshBindings()
             } else if (!w.text.empty()) {
                 lb->setText(qs(w.text));
             }
-        } else if (w.kind == UiWOkNg) {
+        } else if (w.kind == UiWidgetKind::UiWOkNg) {
             QLabel* lb = m_labels.value(wid, 0);
             if (!lb) {
                 continue;
@@ -130,7 +131,7 @@ void UiPageHost::refreshBindings()
             lb->setStyleSheet(ok
                 ? QString::fromLatin1("background:#52C41A;color:#fff;font-weight:bold;")
                 : QString::fromLatin1("background:#FF4D4F;color:#fff;font-weight:bold;"));
-        } else if (w.kind == UiWImageView) {
+        } else if (w.kind == UiWidgetKind::UiWImageView) {
             HsCtrl::HsImageWindow* img = m_images.value(wid, 0);
             if (!img) {
                 continue;

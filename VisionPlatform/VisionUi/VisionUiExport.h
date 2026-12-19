@@ -1,6 +1,6 @@
 /**
  * @file VisionUiExport.h
- * @brief VisionUiExport头文件
+ * @brief VisionUiExport 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -48,6 +48,7 @@ CalibDb& CalibDb::instance()
     return g;
 }
 
+// 打开标定库，必要时建立版本表和标定相关表
 bool CalibDb::open(std::string* error)
 {
     AppPaths::ensureDirs();
@@ -124,8 +125,8 @@ bool CalibDb::recordPlate(const std::string& solutionDir, const std::string& cam
     a.push_back(DbValue::fromText(solutionDir));
     a.push_back(DbValue::fromText(cameraId));
     a.push_back(DbValue::fromText(cameraName));
-    a.push_back(DbValue::fromInt(model.source));
-    a.push_back(DbValue::fromInt(model.status));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.source)));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.status)));
     a.push_back(DbValue::fromInt(0));
     a.push_back(DbValue::fromText(num(model.rms)));
     a.push_back(DbValue::fromText(num(model.maxResidual)));
@@ -139,7 +140,7 @@ bool CalibDb::recordPlate(const std::string& solutionDir, const std::string& cam
     a.push_back(DbValue::fromText(num(model.k3)));
     a.push_back(DbValue::fromText(num(model.p1)));
     a.push_back(DbValue::fromText(num(model.p2)));
-    a.push_back(DbValue::fromInt(model.plateKind));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.plateKind)));
     a.push_back(DbValue::fromInt(model.rows));
     a.push_back(DbValue::fromInt(model.cols));
     a.push_back(DbValue::fromText(num(model.spacingMm)));
@@ -150,7 +151,7 @@ bool CalibDb::recordPlate(const std::string& solutionDir, const std::string& cam
     a.push_back(DbValue::fromInt(param.cols));
     a.push_back(DbValue::fromText(num(param.spacingMm)));
     a.push_back(DbValue::fromText(num(param.thicknessMm)));
-    a.push_back(DbValue::fromInt(param.planeFit));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(param.planeFit)));
     a.push_back(DbValue::fromText(num(param.residualMaxPx)));
     a.push_back(DbValue::fromText(num(param.residualMaxMm)));
     a.push_back(DbValue::fromText(std::string()));
@@ -253,11 +254,11 @@ bool CalibDb::recordPlane(const std::string& solutionDir, const std::string& cam
     int64_t parent = 0;
     std::vector<DbValue> q;
     q.push_back(DbValue::fromText(cameraId));
-    q.push_back(DbValue::fromInt(CalibValid));
+    q.push_back(DbValue::fromInt(static_cast<int64_t>(CalibStatus::CalibValid)));
     std::vector<std::vector<DbValue> > rows;
     if (g_db.query(
             "SELECT id FROM plate WHERE camera_id=?1 AND status=?2 ORDER BY id DESC LIMIT 1;",
-            q, &rows, 0) && !rows.empty() && !rows[0].empty() && rows[0][0].kind == DbValue::Int) {
+            q, &rows, 0) && !rows.empty() && !rows[0].empty() && rows[0][0].kind == DbValue::Kind::Int) {
         parent = rows[0][0].i;
     }
     std::vector<DbValue> a;
@@ -265,11 +266,11 @@ bool CalibDb::recordPlane(const std::string& solutionDir, const std::string& cam
     a.push_back(DbValue::fromText(solutionDir));
     a.push_back(DbValue::fromText(cameraId));
     a.push_back(DbValue::fromText(cameraName));
-    a.push_back(DbValue::fromInt(model.source));
-    a.push_back(DbValue::fromInt(model.status));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.source)));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.status)));
     a.push_back(DbValue::fromInt(0));
     a.push_back(DbValue::fromInt(parent));
-    a.push_back(DbValue::fromInt(model.fit));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.fit)));
     a.push_back(DbValue::fromText(num(model.rms)));
     a.push_back(DbValue::fromText(num(model.maxResidual)));
     a.push_back(DbValue::fromText(num(model.mmPerPixel)));
@@ -333,11 +334,11 @@ bool CalibDb::recordRotate(const std::string& solutionDir, const std::string& ca
     int64_t parent = 0;
     std::vector<DbValue> q;
     q.push_back(DbValue::fromText(cameraId));
-    q.push_back(DbValue::fromInt(CalibValid));
+    q.push_back(DbValue::fromInt(static_cast<int64_t>(CalibStatus::CalibValid)));
     std::vector<std::vector<DbValue> > rows;
     if (g_db.query(
             "SELECT id FROM plane WHERE camera_id=?1 AND status=?2 ORDER BY id DESC LIMIT 1;",
-            q, &rows, 0) && !rows.empty() && !rows[0].empty() && rows[0][0].kind == DbValue::Int) {
+            q, &rows, 0) && !rows.empty() && !rows[0].empty() && rows[0][0].kind == DbValue::Kind::Int) {
         parent = rows[0][0].i;
     }
     std::vector<DbValue> a;
@@ -345,8 +346,8 @@ bool CalibDb::recordRotate(const std::string& solutionDir, const std::string& ca
     a.push_back(DbValue::fromText(solutionDir));
     a.push_back(DbValue::fromText(cameraId));
     a.push_back(DbValue::fromText(cameraName));
-    a.push_back(DbValue::fromInt(model.source));
-    a.push_back(DbValue::fromInt(model.status));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.source)));
+    a.push_back(DbValue::fromInt(static_cast<int64_t>(model.status)));
     a.push_back(DbValue::fromInt(0));
     a.push_back(DbValue::fromInt(parent));
     a.push_back(DbValue::fromText(num(model.imageX)));

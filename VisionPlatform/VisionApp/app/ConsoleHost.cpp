@@ -33,6 +33,7 @@ void ConsoleHost::setLocalRun(void (*startFn)(void*), void (*stopFn)(void*), voi
     m_localUser = user;
 }
 
+// 置 m_run 为 false 让命令循环退出，等待线程结束并释放线程对象
 ConsoleHost::~ConsoleHost()
 {
     m_run = false;
@@ -49,7 +50,7 @@ ConsoleHost::~ConsoleHost()
 void ConsoleHost::printStatus()
 {
     Vision::SharedFrames& frames = Vision::SharedFrames::instance();
-    const std::string fault = frames.fault() == Vision::IpcFaultNone ? std::string("none") : frames.faultText();
+    const std::string fault = frames.fault() == Vision::IpcFault::IpcFaultNone ? std::string("none") : frames.faultText();
     printf("stationBeatAgeMs=%d linkBeatAgeMs=%d fault=%s local=%d remote=%d\n",
            frames.stationBeatAgeMs(), frames.linkBeatAgeMs(), fault.c_str(),
            frames.localCount(), frames.remoteCount());
@@ -108,18 +109,18 @@ void ConsoleHost::loop()
             if (m_localStart) {
                 m_localStart(m_localUser);
             } else {
-                Vision::SharedFrames::instance().writeCommand(Vision::IpcCmdStartOwned, 0);
+                Vision::SharedFrames::instance().writeCommand(Vision::IpcCommand::IpcCmdStartOwned, 0);
             }
             printf("start\n");
         } else if (line == "stop") {
             if (m_localStop) {
                 m_localStop(m_localUser);
             } else {
-                Vision::SharedFrames::instance().writeCommand(Vision::IpcCmdStopOwned, 0);
+                Vision::SharedFrames::instance().writeCommand(Vision::IpcCommand::IpcCmdStopOwned, 0);
             }
             printf("stop\n");
         } else if (line == "reload") {
-            Vision::SharedFrames::instance().writeCommand(Vision::IpcCmdReload, 0);
+            Vision::SharedFrames::instance().writeCommand(Vision::IpcCommand::IpcCmdReload, 0);
             printf("reload\n");
         } else if (line == "quit") {
             printf("console closed\n");
@@ -161,6 +162,7 @@ void ConsoleHost::hideWindow()
     }
 }
 
+// 已有控制台则显示到前台，否则分配控制台并启动命令循环线程
 bool ConsoleHost::start()
 {
     if (m_run && GetConsoleWindow()) {

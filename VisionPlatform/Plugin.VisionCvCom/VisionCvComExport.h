@@ -1,6 +1,6 @@
 /**
  * @file VisionCvComExport.h
- * @brief VisionCvComExport头文件
+ * @brief 定义 OpenCV 插件动态库的导出与导入宏 VISION_CVCOM_API
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

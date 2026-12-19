@@ -1,6 +1,6 @@
 /**
  * @file CvObjectConvert.h
- * @brief CvObjectConvert头文件
+ * @brief 声明 OpenCV 插件中 HsObject、HsRegion、ROI 与 cv::Mat 掩膜之间的转换函数，以及掩膜判空、整幅掩膜和结果圆、线段的构造函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

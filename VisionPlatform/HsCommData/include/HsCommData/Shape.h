@@ -1,6 +1,6 @@
 /**
  * @file Shape.h
- * @brief Shape头文件
+ * @brief 声明二维形状类型：圆 CircleP、椭圆 EllipseP、轴对齐矩形 Rect1P、旋转矩形 Rect2P 和线段 LineP，椭圆和旋转矩形还提供转角的单位换算读写
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

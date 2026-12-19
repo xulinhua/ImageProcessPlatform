@@ -1,6 +1,6 @@
 /**
  * @file DeviceMgrDlg.h
- * @brief DeviceMgrDlg头文件
+ * @brief DeviceMgrDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

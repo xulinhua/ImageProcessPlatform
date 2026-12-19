@@ -1,6 +1,6 @@
 /**
  * @file HsInterface3D.cpp
- * @brief HsInterface3D实现
+ * @brief HsInterface3D 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -71,7 +71,7 @@ void eulerMatrix(HsSystem::EulerOrder order, double rx, double ry, double rz, do
     rotX(rx, x);
     rotY(ry, y);
     rotZ(rz, z);
-    const bool zyx = (order == HsSystem::EulerZyx || order == HsSystem::EulerAbg);
+    const bool zyx = (order == HsSystem::EulerOrder::EulerZyx || order == HsSystem::EulerOrder::EulerAbg);
     if (zyx) {
         mul3(y, x, r);
         mul3(z, r, r);
@@ -145,10 +145,10 @@ void anglesXyz(const double* r, double* rx, double* ry, double* rz)
 // 外部轴换到内部。Y 向上原样返回
 Point3d axesToInternal(HsSystem::AxisFrame frame, const Point3d& e)
 {
-    if (frame == HsSystem::FrameZUp) {
+    if (frame == HsSystem::AxisFrame::FrameZUp) {
         return Point3d(e.x, e.z, -e.y);
     }
-    if (frame == HsSystem::FrameCam) {
+    if (frame == HsSystem::AxisFrame::FrameCam) {
         return Point3d(e.x, -e.y, -e.z);
     }
     return e;
@@ -157,10 +157,10 @@ Point3d axesToInternal(HsSystem::AxisFrame frame, const Point3d& e)
 // 内部轴换回外部。Y 向上原样返回
 Point3d axesFromInternal(HsSystem::AxisFrame frame, const Point3d& p)
 {
-    if (frame == HsSystem::FrameZUp) {
+    if (frame == HsSystem::AxisFrame::FrameZUp) {
         return Point3d(p.x, -p.z, p.y);
     }
-    if (frame == HsSystem::FrameCam) {
+    if (frame == HsSystem::AxisFrame::FrameCam) {
         return Point3d(p.x, -p.y, -p.z);
     }
     return p;
@@ -170,10 +170,10 @@ Point3d axesFromInternal(HsSystem::AxisFrame frame, const Point3d& p)
 double eulerToInternal(const HsSystem& system, double external)
 {
     double a = external;
-    if (system.angleUnit == HsSystem::UnitDegree) {
+    if (system.angleUnit == HsSystem::AngleUnit::UnitDegree) {
         a = toRadian(a);
     }
-    if (system.angleDir == HsSystem::DirCw) {
+    if (system.angleDir == HsSystem::AngleDir::DirCw) {
         a = -a;
     }
     return a;
@@ -183,10 +183,10 @@ double eulerToInternal(const HsSystem& system, double external)
 double eulerFromInternal(const HsSystem& system, double internalRad)
 {
     double a = internalRad;
-    if (system.angleDir == HsSystem::DirCw) {
+    if (system.angleDir == HsSystem::AngleDir::DirCw) {
         a = -a;
     }
-    if (system.angleUnit == HsSystem::UnitDegree) {
+    if (system.angleUnit == HsSystem::AngleUnit::UnitDegree) {
         a = toDegree(a);
     }
     return a;
@@ -199,7 +199,7 @@ Point3d toPoint3(const Point3d& external)
 {
     const HsSystem& system = HsSystem::instance();
     Point3d e = external;
-    if (system.hand == HsSystem::HandLeft) {
+    if (system.hand == HsSystem::Handedness::HandLeft) {
         e.z = -e.z;
     }
     const Point3d p = axesToInternal(system.axisFrame, e);
@@ -213,7 +213,7 @@ Point3d fromPoint3(const Point3d& internal)
     const HsSystem& system = HsSystem::instance();
     const double s = fromLength(1.0);
     Point3d e = axesFromInternal(system.axisFrame, Point3d(internal.x * s, internal.y * s, internal.z * s));
-    if (system.hand == HsSystem::HandLeft) {
+    if (system.hand == HsSystem::Handedness::HandLeft) {
         e.z = -e.z;
     }
     return e;
@@ -260,7 +260,7 @@ void fromPose(const Pose3& pose, double* tx, double* ty, double* tz,
     double rx = 0.0;
     double ry = 0.0;
     double rz = 0.0;
-    const bool zyx = (system.eulerOrder == HsSystem::EulerZyx || system.eulerOrder == HsSystem::EulerAbg);
+    const bool zyx = (system.eulerOrder == HsSystem::EulerOrder::EulerZyx || system.eulerOrder == HsSystem::EulerOrder::EulerAbg);
     if (zyx) {
         anglesZyx(r, &rx, &ry, &rz);
     } else {

@@ -159,9 +159,9 @@ Vision::ToolCaps Vision::BarcodeTool::cfg_roi() const
     slot.slot = BarcodeKey::roi;
     slot.title = "搜索区";
     slot.maxCount = 1;
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjCircle, 0));
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjRect1, 0));
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjRect2, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjCircle, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjRect1, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjRect2, 0));
     slot.itemKinds.push_back(Vision::RoiItemKind::DrawRoi);
     slot.itemKinds.push_back(Vision::RoiItemKind::RefRoi);
     c.slotRules.push_back(slot);

@@ -7,6 +7,7 @@
  */
 
 #include "PdfReportWriter.h"
+#include "ParamKeys.h"
 #include "FileDocument.h"
 #include <algorithm>
 #include <cmath>
@@ -25,6 +26,7 @@ PdfReportWriter::PdfReportWriter(const ReportDocument& doc)
     m_contentW = m_pageW - m_margin * 2.0;
 }
 
+// 准备字体并排版后生成 PDF 字节，原子写入指定路径
 bool PdfReportWriter::save(const std::string& path, std::string* error)
 {
     if (!prepareFont(error)) {

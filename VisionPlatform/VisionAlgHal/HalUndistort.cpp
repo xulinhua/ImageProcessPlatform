@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalUndistort.cpp
  * @brief 按 Halcon 相机参数做径向畸变校正
  * @author Hoson
@@ -25,6 +25,7 @@ const VerNoteRaw kNotes[] = {
 };
 }
 
+// 清零帧号与错误码，并生成空的原图与校正图 Halcon 对象
 HalUndistort::HalUndistort()
     : frame_id_(0)
     , shot_err_(0)
@@ -33,6 +34,7 @@ HalUndistort::HalUndistort()
     HalconCpp::GenEmptyObj(&fixed_);
 }
 
+// 分配未配置相机参数的新畸变校正工具实例
 AlgToolBase* HalUndistort::clone() const
 {
     return new HalUndistort();
@@ -45,7 +47,7 @@ std::string HalUndistort::tool_name() const
 
 AlgLibKind HalUndistort::alg_lib() const
 {
-    return AlgLibHal;
+    return AlgLibKind::AlgLibHal;
 }
 
 std::string HalUndistort::version() const
@@ -58,10 +60,12 @@ std::vector<VerNote> HalUndistort::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 预留从路径加载相机内参；当前校正参数改由运行参数传入
 void HalUndistort::init(const std::string&)
 {
 }
 
+// 预留写出相机参数文件；当前内参只存在于本次运行参数中
 void HalUndistort::save(const std::string&)
 {
 }
@@ -190,6 +194,7 @@ int HalUndistort::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
     return shot_err_;
 }
 
+// 径向畸变校正：复位后读入内参与图像，ChangeRadialDistortion 后判定并写回
 int HalUndistort::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

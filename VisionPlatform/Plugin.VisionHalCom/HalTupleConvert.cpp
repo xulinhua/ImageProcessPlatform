@@ -1,6 +1,6 @@
 /**
  * @file HalTupleConvert.cpp
- * @brief HalTupleConvert实现
+ * @brief HalTupleConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -27,15 +27,15 @@ bool hsTupleToHTuple(const HsCommData::HsTuple& src, HalconCpp::HTuple*& out, st
             return true;
         }
         const HsCommData::TupleType ty = src.type();
-        if (ty == HsCommData::TupleLong) {
+        if (ty == HsCommData::TupleType::TupleLong) {
             for (int i = 0; i < n; ++i) {
                 t.Append(static_cast<Hlong>(src.L(i)));
             }
-        } else if (ty == HsCommData::TupleDouble) {
+        } else if (ty == HsCommData::TupleType::TupleDouble) {
             for (int i = 0; i < n; ++i) {
                 t.Append(src.D(i));
             }
-        } else if (ty == HsCommData::TupleString) {
+        } else if (ty == HsCommData::TupleType::TupleString) {
             for (int i = 0; i < n; ++i) {
                 t.Append(src.S(i).c_str());
             }

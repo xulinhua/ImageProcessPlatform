@@ -1,6 +1,6 @@
 /**
  * @file HsError.h
- * @brief HsError头文件
+ * @brief 声明错误码类型 HsError，并按分段定义成功、基础、图像、文件以及各算法工具的错误码宏
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

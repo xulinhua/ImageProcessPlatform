@@ -286,7 +286,7 @@ private:
                 for (int i = 0; i < static_cast<int>(m_sol->inventory.size()); ++i) {
                     const HardwareDevice& d = m_sol->inventory[static_cast<size_t>(i)];
                     if ((m_tool->type == ToolType::Acquire || m_tool->type == ToolType::Calib)
-                        && d.kind != DeviceCamera && d.kind != DeviceFolder && d.kind != DeviceImage) {
+                        && d.kind != DeviceKind::DeviceCamera && d.kind != DeviceKind::DeviceFolder && d.kind != DeviceKind::DeviceImage) {
                         continue;
                     }
                     QString label = qs(d.name);

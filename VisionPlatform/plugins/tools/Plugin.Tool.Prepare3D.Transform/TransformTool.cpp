@@ -1,3 +1,11 @@
+/**
+ * @file TransformTool.cpp
+ * @brief TransformTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "TransformTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -35,6 +43,7 @@ std::vector<PortDesc> TransformTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Cloud));
     return p;
 }
+// 用参数或输入 Pose3 刚体变换点云与法向
 ToolOut TransformTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -76,6 +85,7 @@ ToolOut TransformTool::execute(const ToolIn& in)
     out.message = "已变换";
     return out;
 }
+// 新建 TransformTool，并从本实例复制工具实例数据后返回
 ToolBase* TransformTool::clone() const
 {
     TransformTool* p = new TransformTool();

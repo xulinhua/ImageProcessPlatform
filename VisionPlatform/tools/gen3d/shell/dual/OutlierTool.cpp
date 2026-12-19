@@ -1,3 +1,11 @@
+/**
+ * @file OutlierTool.cpp
+ * @brief OutlierTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "OutlierTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -29,14 +37,16 @@ std::vector<PortDesc> OutlierTool::ports() const
     
     return p;
 }
+// 执行
 ToolOut OutlierTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
-    if (shot.algLib != AlgLibPcl && shot.algLib != AlgLibOpen3d) { shot.algLib = AlgLibPcl; }
+    if (shot.algLib != AlgLibKind::AlgLibPcl && shot.algLib != AlgLibKind::AlgLibOpen3d) { shot.algLib = AlgLibKind::AlgLibPcl; }
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) { out.message = ""; }
     return out;
 }
+// 克隆
 ToolBase* OutlierTool::clone() const
 {
     OutlierTool* p = new OutlierTool();

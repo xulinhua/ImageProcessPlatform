@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclPoseRefine.cpp
  * @brief 位姿精修：以初值做 ICP 细化（PCL）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclPoseRefine::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，精修位姿在带初值 ICP 后写入
 PclPoseRefine::PclPoseRefine() : shot_err_(0) {}
+// 析构体为空
 PclPoseRefine::~PclPoseRefine() {}
 
 int PclPoseRefine::tool_reset()
@@ -140,9 +142,9 @@ int PclPoseRefine::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -175,6 +177,7 @@ int PclPoseRefine::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 位姿精修：ICP 以 poses3[0] 为初值（无则单位阵）对齐源到目标
 int PclPoseRefine::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

@@ -14,7 +14,7 @@
 namespace Vision {
 
 /** @brief 够表达一段没有 C++ 异常的整数逻辑 */
-enum ObfusOpcode {
+enum class ObfusOpcode {
     ObfusLoadImm = 1,   ///< dest = 常量表[src0]
     ObfusMove,          ///< dest = src0 寄存器
     ObfusAdd,           ///< dest = src0 + src1，按 64 位无符号回绕

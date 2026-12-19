@@ -1,3 +1,11 @@
+/**
+ * @file NormalsTool.cpp
+ * @brief NormalsTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "NormalsTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -26,16 +34,18 @@ std::vector<PortDesc> NormalsTool::ports() const
     
     return p;
 }
+// 执行
 ToolOut NormalsTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
-    if (shot.algLib != AlgLibPcl && shot.algLib != AlgLibOpen3d) { shot.algLib = AlgLibPcl; }
+    if (shot.algLib != AlgLibKind::AlgLibPcl && shot.algLib != AlgLibKind::AlgLibOpen3d) { shot.algLib = AlgLibKind::AlgLibPcl; }
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) { out.message = "鏈櫥璁扮偣浜戠畻娉?@
 f.push_back(paramDouble("radius", "鎼滅储鍗婂緞", 5.0, true, 0.01, false, 0.0));
 @"; }
     return out;
 }
+// 克隆
 ToolBase* NormalsTool::clone() const
 {
     NormalsTool* p = new NormalsTool();

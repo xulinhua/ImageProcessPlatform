@@ -153,6 +153,7 @@ bool DetectTool::copyIntoToolDir(const std::string& srcPath, const std::string& 
     return true;
 }
 
+// 检查模型文件后经 ONNX 算法库做目标检测，并挂回原图
 ToolOut DetectTool::execute(const ToolIn& in)
 {
     std::string err;
@@ -165,7 +166,7 @@ ToolOut DetectTool::execute(const ToolIn& in)
         return out;
     }
     ToolIn shot = in;
-    shot.algLib = AlgLibOnnx;
+    shot.algLib = AlgLibKind::AlgLibOnnx;
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) {
         out.message = "未登记推理算法";
@@ -174,6 +175,7 @@ ToolOut DetectTool::execute(const ToolIn& in)
     return out;
 }
 
+// 新建 DetectTool，copyInstanceDataFrom 本实例后返回
 ToolBase* DetectTool::clone() const
 {
     DetectTool* p = new DetectTool();

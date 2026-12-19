@@ -1,3 +1,11 @@
+/**
+ * @file HandEyeTool.cpp
+ * @brief HandEyeTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "HandEyeTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -28,6 +36,7 @@ std::vector<PortDesc> HandEyeTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Tuple));
     return p;
 }
+// 校验位姿对数量后求解手眼标定（求解库未接入时返回错误）
 ToolOut HandEyeTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -40,9 +49,10 @@ ToolOut HandEyeTool::execute(const ToolIn& in)
     }
     out.error = true;
     out.errCode = HS_ERR_OPERATOR;
-    out.message = "手眼标定求解未实现";
+    out.message = "手眼标定求解未接入（本机未集成 OpenCV calibrateHandEye 或等效库）";
     return out;
 }
+// 新建 HandEyeTool，copyInstanceDataFrom 本实例后返回
 ToolBase* HandEyeTool::clone() const
 {
     HandEyeTool* p = new HandEyeTool();

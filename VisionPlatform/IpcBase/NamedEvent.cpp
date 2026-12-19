@@ -11,16 +11,19 @@
 
 namespace Ipc {
 
+// 将事件句柄初始化为空，尚未创建或打开事件
 NamedEvent::NamedEvent()
     : m_handle(0)
 {
 }
 
+// 调用 close，关闭仍打开的命名事件句柄
 NamedEvent::~NamedEvent()
 {
     close();
 }
 
+// 创建或打开命名的自动复位事件，已打开则直接成功
 bool NamedEvent::open(bool global, const wchar_t* name)
 {
     if (m_handle) {
@@ -35,6 +38,7 @@ bool NamedEvent::open(bool global, const wchar_t* name)
     return m_handle != 0;
 }
 
+// 关闭命名事件句柄并置空
 void NamedEvent::close()
 {
     if (m_handle) {

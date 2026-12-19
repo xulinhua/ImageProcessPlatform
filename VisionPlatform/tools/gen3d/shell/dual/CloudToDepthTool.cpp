@@ -1,3 +1,11 @@
+/**
+ * @file CloudToDepthTool.cpp
+ * @brief CloudToDepthTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "CloudToDepthTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -26,10 +34,11 @@ std::vector<PortDesc> CloudToDepthTool::ports() const
     
     return p;
 }
+// 执行
 ToolOut CloudToDepthTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
-    if (shot.algLib != AlgLibPcl && shot.algLib != AlgLibOpen3d) { shot.algLib = AlgLibPcl; }
+    if (shot.algLib != AlgLibKind::AlgLibPcl && shot.algLib != AlgLibKind::AlgLibOpen3d) { shot.algLib = AlgLibKind::AlgLibPcl; }
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) { out.message = "鏈櫥璁扮偣浜戠畻娉?@
 f.push_back(paramDouble("fx", "fx", 500.0, true, 0.0, false, 0.0));
@@ -41,6 +50,7 @@ f.push_back(paramInt("height", "楂樺害", 480, true, 1, true, 8192));
 @"; }
     return out;
 }
+// 克隆
 ToolBase* CloudToDepthTool::clone() const
 {
     CloudToDepthTool* p = new CloudToDepthTool();

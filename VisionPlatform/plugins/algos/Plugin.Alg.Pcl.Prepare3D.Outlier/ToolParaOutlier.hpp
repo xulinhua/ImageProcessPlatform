@@ -1,17 +1,28 @@
-﻿#ifndef VISION_TOOLPARAOUTLIER_H
+/**
+ * @file ToolParaOutlier.hpp
+ * @brief PCL 插件中离群点去除的参数类型，保存邻域点数 meanK 和标准差倍数 stddev
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#ifndef VISION_TOOLPARAOUTLIER_H
 #define VISION_TOOLPARAOUTLIER_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief PCL 离群点去除插件中运行参数的键名：邻域点数 meanK，标准差倍数 stddev */
 struct OutlierKey {
     static constexpr const char* meanK = "meanK";
     static constexpr const char* stddev = "stddev";
 };
+/** @brief PCL 离群点去除插件的参数对象，从 ToolParam 的 run 段读出邻域点数和标准差倍数 */
 class ToolParaOutlier : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaOutlier"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief PCL 离群点去除的运行参数：邻域点数 meanK 默认 50，标准差倍数 stddev 默认 1.0 */
     struct Run {
         int meanK;
         double stddev;

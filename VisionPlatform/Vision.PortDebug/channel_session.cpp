@@ -33,6 +33,7 @@ ChannelSession::ChannelSession()
 {
 }
 
+// 置停止标志并放入一个空任务唤醒线程，再等待线程结束
 ChannelSession::~ChannelSession()
 {
     {
@@ -46,7 +47,7 @@ ChannelSession::~ChannelSession()
 void ChannelSession::requestOpen(const Vision::CommChannel& channel, bool stream, bool webSocket)
 {
     Job job;
-    job.kind = JobOpen;
+    job.kind = JobKind::JobOpen;
     job.channel = channel;
     job.stream = stream;
     job.webSocket = webSocket;
@@ -58,7 +59,7 @@ void ChannelSession::requestOpen(const Vision::CommChannel& channel, bool stream
 void ChannelSession::requestClose()
 {
     Job job;
-    job.kind = JobClose;
+    job.kind = JobKind::JobClose;
     QMutexLocker lock(&m_mu);
     m_jobs.push_back(job);
 }
@@ -66,7 +67,7 @@ void ChannelSession::requestClose()
 void ChannelSession::requestWrite(const QByteArray& bytes, const QString& peerId)
 {
     Job job;
-    job.kind = JobWrite;
+    job.kind = JobKind::JobWrite;
     job.bytes = bytes;
     job.peerId = peerId;
     QMutexLocker lock(&m_mu);
@@ -77,7 +78,7 @@ void ChannelSession::requestHttp(const QString& method, const QString& path, con
                                  const QString& body, const QString& headers)
 {
     Job job;
-    job.kind = JobHttp;
+    job.kind = JobKind::JobHttp;
     job.method = method;
     job.path = path;
     job.contentType = contentType;
@@ -90,7 +91,7 @@ void ChannelSession::requestHttp(const QString& method, const QString& path, con
 void ChannelSession::requestWs(const QByteArray& bytes, bool text)
 {
     Job job;
-    job.kind = JobWs;
+    job.kind = JobKind::JobWs;
     job.bytes = bytes;
     job.text = text;
     QMutexLocker lock(&m_mu);
@@ -100,7 +101,7 @@ void ChannelSession::requestWs(const QByteArray& bytes, bool text)
 void ChannelSession::requestModbus(int slave, int fn, int address, int count, const std::vector<uint16_t>& regs, const QString& peerId)
 {
     Job job;
-    job.kind = JobModbus;
+    job.kind = JobKind::JobModbus;
     job.slave = slave;
     job.fn = fn;
     job.address = address;
@@ -114,7 +115,7 @@ void ChannelSession::requestModbus(int slave, int fn, int address, int count, co
 void ChannelSession::requestModbusBits(int slave, int fn, int address, const std::vector<unsigned char>& bits, const QString& peerId)
 {
     Job job;
-    job.kind = JobModbus;
+    job.kind = JobKind::JobModbus;
     job.slave = slave;
     job.fn = fn;
     job.address = address;
@@ -127,7 +128,7 @@ void ChannelSession::requestModbusBits(int slave, int fn, int address, const std
 void ChannelSession::requestLines(bool dtr, bool rts)
 {
     Job job;
-    job.kind = JobLines;
+    job.kind = JobKind::JobLines;
     job.dtr = dtr;
     job.rts = rts;
     QMutexLocker lock(&m_mu);
@@ -137,7 +138,7 @@ void ChannelSession::requestLines(bool dtr, bool rts)
 void ChannelSession::requestUdp(const QString& host, int port)
 {
     Job job;
-    job.kind = JobUdp;
+    job.kind = JobKind::JobUdp;
     job.peerId = host;
     job.udpPort = port;
     QMutexLocker lock(&m_mu);
@@ -147,7 +148,7 @@ void ChannelSession::requestUdp(const QString& host, int port)
 void ChannelSession::requestKick(const QString& peerId)
 {
     Job job;
-    job.kind = JobKick;
+    job.kind = JobKind::JobKick;
     job.peerId = peerId;
     QMutexLocker lock(&m_mu);
     m_jobs.push_back(job);
@@ -250,14 +251,14 @@ void ChannelSession::pushLine(const QString& text, const QString& raw, bool op, 
 
 void ChannelSession::handle(const Job& job)
 {
-    if (job.kind == JobClose) {
+    if (job.kind == JobKind::JobClose) {
         Vision::CommMgr::instance().closeChannel(m_id);
         QMutexLocker lock(&m_mu);
         m_opened = false;
         m_peers.clear();
         return;
     }
-    if (job.kind == JobOpen) {
+    if (job.kind == JobKind::JobOpen) {
         Vision::CommMgr::instance().closeChannel(m_id);
         std::string err;
         Vision::CommChannel ch = job.channel;
@@ -267,8 +268,8 @@ void ChannelSession::handle(const Job& job)
         m_opened = ok;
         m_stream = job.stream;
         m_webSocket = job.webSocket;
-        m_server = job.channel.type == Vision::CommTcpServer;
-        m_udp = job.channel.type == Vision::CommUdp;
+        m_server = job.channel.type == Vision::CommChannelType::CommTcpServer;
+        m_udp = job.channel.type == Vision::CommChannelType::CommUdp;
         m_acc.clear();
         m_error = ok ? QString() : QString::fromUtf8(err.c_str());
         if (!ok) {
@@ -288,7 +289,7 @@ void ChannelSession::handle(const Job& job)
     }
     std::string err;
     const std::string peer = job.peerId.toUtf8().constData();
-    if (job.kind == JobWrite) {
+    if (job.kind == JobKind::JobWrite) {
         Vision::CommBytes data(job.bytes.begin(), job.bytes.end());
         if (!Vision::CommMgr::instance().writeBytes(m_id, peer, data, &err)) {
             pushLine(ByteText::stamp() + QString::fromUtf8("  发送失败  ") + QString::fromUtf8(err.c_str()), QString(), true);
@@ -301,7 +302,7 @@ void ChannelSession::handle(const Job& job)
         m_txFrames += 1;
         return;
     }
-    if (job.kind == JobHttp) {
+    if (job.kind == JobKind::JobHttp) {
         int status = 0;
         std::string response;
         const qint64 t0 = QDateTime::currentMSecsSinceEpoch();
@@ -324,24 +325,24 @@ void ChannelSession::handle(const Job& job)
         pushLine(ByteText::stamp() + "  " + job.method + "  " + head.text, QString(), true);
         return;
     }
-    if (job.kind == JobLines) {
+    if (job.kind == JobKind::JobLines) {
         if (!Vision::CommMgr::instance().setSerialLines(m_id, job.dtr, job.rts, &err)) {
             pushLine(ByteText::stamp() + QString::fromUtf8("  串口线电平失败  ") + QString::fromUtf8(err.c_str()), QString(), true);
         }
         return;
     }
-    if (job.kind == JobUdp) {
+    if (job.kind == JobKind::JobUdp) {
         if (!Vision::CommMgr::instance().setUdpRemote(m_id, job.peerId.toUtf8().constData(), job.udpPort, &err)) {
             pushLine(ByteText::stamp() + QString::fromUtf8("  对端地址失败  ") + QString::fromUtf8(err.c_str()), QString(), true);
         }
         return;
     }
-    if (job.kind == JobKick) {
+    if (job.kind == JobKind::JobKick) {
         Vision::CommMgr::instance().closePeer(m_id, job.peerId.toUtf8().constData());
         pushLine(ByteText::stamp() + QString::fromUtf8("  已断开 ") + job.peerId, QString(), true);
         return;
     }
-    if (job.kind == JobWs) {
+    if (job.kind == JobKind::JobWs) {
         Vision::CommBytes data(job.bytes.begin(), job.bytes.end());
         if (!Vision::CommMgr::instance().wsSend(m_id, data, job.text, &err)) {
             pushLine(ByteText::stamp() + QString::fromUtf8("  发送失败  ") + QString::fromUtf8(err.c_str()), QString(), true);
@@ -354,23 +355,23 @@ void ChannelSession::handle(const Job& job)
         m_txFrames += 1;
         return;
     }
-    if (job.kind == JobModbus) {
+    if (job.kind == JobKind::JobModbus) {
         std::vector<uint16_t> regs;
         std::vector<unsigned char> bits;
         Vision::CommBytes sent;
         Vision::CommBytes received;
         bool ok = false;
         if (job.fn == 1 || job.fn == 2) {
-            const Vision::ModbusTable table = job.fn == 2 ? Vision::ModbusDiscrete : Vision::ModbusCoil;
+            const Vision::ModbusTable table = job.fn == 2 ? Vision::ModbusTable::ModbusDiscrete : Vision::ModbusTable::ModbusCoil;
             ok = Vision::CommMgr::instance().modbusReadBits(m_id, peer, job.slave, table, job.address, job.count, &bits, &err, &sent, &received);
         } else if (job.fn == 5 || job.fn == 15) {
-            ok = Vision::CommMgr::instance().modbusWriteBits(m_id, peer, job.slave, Vision::ModbusCoil, job.address, job.bits, &err, &sent, &received);
+            ok = Vision::CommMgr::instance().modbusWriteBits(m_id, peer, job.slave, Vision::ModbusTable::ModbusCoil, job.address, job.bits, &err, &sent, &received);
             bits = job.bits;
         } else if (job.fn == 3 || job.fn == 4) {
-            const Vision::ModbusTable table = job.fn == 4 ? Vision::ModbusInput : Vision::ModbusHolding;
+            const Vision::ModbusTable table = job.fn == 4 ? Vision::ModbusTable::ModbusInput : Vision::ModbusTable::ModbusHolding;
             ok = Vision::CommMgr::instance().modbusReadRegs(m_id, peer, job.slave, table, job.address, job.count, &regs, &err, &sent, &received);
         } else {
-            ok = Vision::CommMgr::instance().modbusWriteRegs(m_id, peer, job.slave, Vision::ModbusHolding, job.address, job.regs, &err, &sent, &received);
+            ok = Vision::CommMgr::instance().modbusWriteRegs(m_id, peer, job.slave, Vision::ModbusTable::ModbusHolding, job.address, job.regs, &err, &sent, &received);
             regs = job.regs;
         }
         QByteArray out(reinterpret_cast<const char*>(sent.empty() ? 0 : &sent[0]), (int)sent.size());
@@ -495,6 +496,7 @@ void ChannelSession::flushAcc(bool force)
     pushLine(line, QString(), false, bytes, peer);
 }
 
+// 循环处理通道任务，并在已打开的流式通道上读取数据
 void ChannelSession::run()
 {
     int tick = 0;

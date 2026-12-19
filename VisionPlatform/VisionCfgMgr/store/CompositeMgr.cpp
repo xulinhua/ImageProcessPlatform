@@ -1,6 +1,6 @@
 /**
  * @file CompositeMgr.cpp
- * @brief CompositeMgr实现
+ * @brief CompositeMgr 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -31,7 +31,7 @@ std::string fileOf(const ObjectId& id)
 bool readUtf8(const std::string& path, std::string* out)
 {
     const CfgBytes got = CfgStore().read(path);
-    if (got.kind != CfgFilePlain && got.kind != CfgFileSealed) {
+    if (got.kind != CfgFileKind::CfgFilePlain && got.kind != CfgFileKind::CfgFileSealed) {
         return false;
     }
     if (out) {
@@ -160,7 +160,7 @@ CompositeDef compositeFromJson(const JsonValue& o)
 {
     CompositeDef d;
     d.id = ObjectId::fromString(o.value("id").toString());
-    d.scope = static_cast<CompositeScope>(o.value("scope").toInt(CompositeLibrary));
+    d.scope = static_cast<CompositeScope>(o.value("scope").toInt(static_cast<int>(CompositeScope::CompositeLibrary)));
     d.name = o.value("name").toString();
     d.description = o.value("description").toString();
     d.version = o.value("version").toString();
@@ -191,11 +191,13 @@ CompositeMgr& CompositeMgr::instance()
     return g;
 }
 
+// 方案组合列表指针和当前打开的方案指针初始化为空
 CompositeMgr::CompositeMgr()
     : m_solution(nullptr)
     , m_open(nullptr)
 {}
 
+// 清空库内组合并从组合目录加载各 json
 bool CompositeMgr::load(std::string* error)
 {
     m_library.clear();
@@ -228,7 +230,7 @@ bool CompositeMgr::load(std::string* error)
             continue;
         }
         CompositeDef d = compositeFromJson(root);
-        d.scope = CompositeLibrary;
+        d.scope = CompositeScope::CompositeLibrary;
         if (!d.id.isNull()) {
             m_library.push_back(d);
         }
@@ -240,7 +242,7 @@ bool CompositeMgr::load(std::string* error)
 bool CompositeMgr::saveOne(const ObjectId& id, std::string* error) const
 {
     const CompositeDef* d = find(id);
-    if (!d || d->scope != CompositeLibrary) {
+    if (!d || d->scope != CompositeScope::CompositeLibrary) {
         if (error) {
             *error = "不是独立组合工具";
         }
@@ -267,9 +269,10 @@ void CompositeMgr::setOpenSolution(Solution* sol)
     m_solution = sol ? &sol->composites : 0;
 }
 
+// 新建组合定义并加入库或当前方案，库内组合随即保存
 ObjectId CompositeMgr::create(CompositeScope scope, const std::string& name, std::string* error)
 {
-    if (scope == CompositeSolution && !m_solution) {
+    if (scope == CompositeScope::CompositeSolution && !m_solution) {
         if (error) {
             *error = "没有打开的方案";
         }
@@ -282,10 +285,10 @@ ObjectId CompositeMgr::create(CompositeScope scope, const std::string& name, std
     d.version = "1.0.0.0";
     d.inner.id = ObjectId::create();
     d.inner.name = d.name;
-    d.inner.execMode = ExecActive;
-    d.inner.root.kind = GroupSequence;
+    d.inner.execMode = ExecWay::ExecActive;
+    d.inner.root.kind = GroupKind::GroupSequence;
     d.inner.root.id = ObjectId::create();
-    if (scope == CompositeLibrary) {
+    if (scope == CompositeScope::CompositeLibrary) {
         m_library.push_back(d);
         saveOne(d.id, error);
     } else {
@@ -294,6 +297,7 @@ ObjectId CompositeMgr::create(CompositeScope scope, const std::string& name, std
     return d.id;
 }
 
+// 先在库内再在方案内按 id 查找组合定义，找不到返回空
 CompositeDef* CompositeMgr::find(const ObjectId& id)
 {
     for (size_t i = 0; i < m_library.size(); ++i) {
@@ -311,6 +315,7 @@ CompositeDef* CompositeMgr::find(const ObjectId& id)
     return 0;
 }
 
+// 只读查找，转调非 const 的 find
 const CompositeDef* CompositeMgr::find(const ObjectId& id) const
 {
     return const_cast<CompositeMgr*>(this)->find(id);
@@ -321,6 +326,7 @@ const CompositeDef* CompositeMgr::findRaw(const ObjectId& id)
     return instance().find(id);
 }
 
+// 打开的方案中仍有流程使用该组合时拒绝删除，否则删除库内组合及其文件，或从方案组合列表中删除
 bool CompositeMgr::remove(const ObjectId& id, std::string* error)
 {
     if (m_open) {

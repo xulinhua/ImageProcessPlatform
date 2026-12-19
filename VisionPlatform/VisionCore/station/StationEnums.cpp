@@ -1,6 +1,6 @@
 /**
  * @file StationEnums.cpp
- * @brief StationEnums实现
+ * @brief StationEnums 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -16,11 +16,11 @@ namespace Vision {
 std::string deviceKindTitle(DeviceKind k)
 {
     switch (k) {
-    case DeviceCamera: return Translate::tr("相机");
-    case DeviceControlCard: return Translate::tr("控制卡");
-    case DevicePlc: return Translate::tr("PLC");
-    case DeviceFolder: return Translate::tr("文件夹");
-    case DeviceImage: return Translate::tr("图像");
+    case DeviceKind::DeviceCamera: return Translate::tr("相机");
+    case DeviceKind::DeviceControlCard: return Translate::tr("控制卡");
+    case DeviceKind::DevicePlc: return Translate::tr("PLC");
+    case DeviceKind::DeviceFolder: return Translate::tr("文件夹");
+    case DeviceKind::DeviceImage: return Translate::tr("图像");
     default: return Translate::tr("相机");
     }
 }
@@ -29,8 +29,8 @@ std::string deviceKindTitle(DeviceKind k)
 std::string cameraBackendTitle(CameraBackend b)
 {
     switch (b) {
-    case CameraBackendFile: return Translate::tr("文件源");
-    case CameraBackendSdk: return Translate::tr("真相机");
+    case CameraBackend::CameraBackendFile: return Translate::tr("文件源");
+    case CameraBackend::CameraBackendSdk: return Translate::tr("真相机");
     default: return Translate::tr("文件源");
     }
 }
@@ -41,26 +41,26 @@ void migrateLegacyDeviceKind(int legacyKind, DeviceKind* outKind, CameraBackend*
     if (!outKind || !outBackend) {
         return;
     }
-    *outBackend = CameraBackendFile;
+    *outBackend = CameraBackend::CameraBackendFile;
     switch (legacyKind) {
     case 0: // DeviceCamera
-        *outKind = DeviceCamera;
-        *outBackend = CameraBackendSdk;
+        *outKind = DeviceKind::DeviceCamera;
+        *outBackend = CameraBackend::CameraBackendSdk;
         break;
     case 1: // DeviceIo
     case 2: // DeviceLight
-        *outKind = DeviceControlCard;
+        *outKind = DeviceKind::DeviceControlCard;
         break;
     case 3: // DevicePlc
-        *outKind = DevicePlc;
+        *outKind = DeviceKind::DevicePlc;
         break;
     case 4: // DeviceFile
-        *outKind = DeviceFolder;
-        *outBackend = CameraBackendFile;
+        *outKind = DeviceKind::DeviceFolder;
+        *outBackend = CameraBackend::CameraBackendFile;
         break;
     default:
-        *outKind = DeviceFolder;
-        *outBackend = CameraBackendFile;
+        *outKind = DeviceKind::DeviceFolder;
+        *outBackend = CameraBackend::CameraBackendFile;
         break;
     }
 }
@@ -69,8 +69,8 @@ void migrateLegacyDeviceKind(int legacyKind, DeviceKind* outKind, CameraBackend*
 std::string scheduleTitle(JobSchedule s)
 {
     switch (s) {
-    case ScheduleParallel: return Translate::tr("并行");
-    case ScheduleSequence: return Translate::tr("串行");
+    case JobSchedule::ScheduleParallel: return Translate::tr("并行");
+    case JobSchedule::ScheduleSequence: return Translate::tr("串行");
     default:               return Translate::tr("串行");
     }
 }
@@ -78,18 +78,18 @@ std::string scheduleTitle(JobSchedule s)
 // 整数转工站编排
 JobSchedule jobScheduleFromInt(int v)
 {
-    if (v == ScheduleParallel) {
-        return ScheduleParallel;
+    if (v == static_cast<int>(JobSchedule::ScheduleParallel)) {
+        return JobSchedule::ScheduleParallel;
     }
-    return ScheduleSequence;
+    return JobSchedule::ScheduleSequence;
 }
 
 // 多工站画面布局显示名
 std::string runtimeStationLayoutTitle(RuntimeStationLayout layout)
 {
     switch (layout) {
-    case RuntimeStationsTiles: return Translate::tr("一屏拼贴");
-    case RuntimeStationsTabs:  return Translate::tr("分页签");
+    case RuntimeStationLayout::RuntimeStationsTiles: return Translate::tr("一屏拼贴");
+    case RuntimeStationLayout::RuntimeStationsTabs:  return Translate::tr("分页签");
     default:                   return Translate::tr("分页签");
     }
 }
@@ -97,22 +97,22 @@ std::string runtimeStationLayoutTitle(RuntimeStationLayout layout)
 // 整数转多工站布局
 RuntimeStationLayout runtimeStationLayoutFromInt(int v)
 {
-    if (v == RuntimeStationsTiles) {
-        return RuntimeStationsTiles;
+    if (v == static_cast<int>(RuntimeStationLayout::RuntimeStationsTiles)) {
+        return RuntimeStationLayout::RuntimeStationsTiles;
     }
-    return RuntimeStationsTabs;
+    return RuntimeStationLayout::RuntimeStationsTabs;
 }
 
 // 通道类型显示名
 std::string commChannelTypeTitle(CommChannelType t)
 {
     switch (t) {
-    case CommSerial: return Translate::tr("串口");
-    case CommTcpClient: return Translate::tr("TCP客户端");
-    case CommTcpServer: return Translate::tr("TCP服务端");
-    case CommUdp: return Translate::tr("UDP");
-    case CommHttp: return Translate::tr("HTTP");
-    case CommWebSocket: return Translate::tr("WebSocket");
+    case CommChannelType::CommSerial: return Translate::tr("串口");
+    case CommChannelType::CommTcpClient: return Translate::tr("TCP客户端");
+    case CommChannelType::CommTcpServer: return Translate::tr("TCP服务端");
+    case CommChannelType::CommUdp: return Translate::tr("UDP");
+    case CommChannelType::CommHttp: return Translate::tr("HTTP");
+    case CommChannelType::CommWebSocket: return Translate::tr("WebSocket");
     default: return Translate::tr("串口");
     }
 }

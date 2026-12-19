@@ -1,6 +1,6 @@
 /**
  * @file Modbus.h
- * @brief Modbus头文件
+ * @brief Modbus 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -22,7 +22,7 @@
 namespace Vision {
 
 /** @brief Modbus 数据区 */
-enum ModbusTable {
+enum class ModbusTable {
     ModbusCoil = 0,      ///< 线圈，读写
     ModbusDiscrete = 1,  ///< 离散输入，主站只读
     ModbusHolding = 2,   ///< 保持寄存器，读写

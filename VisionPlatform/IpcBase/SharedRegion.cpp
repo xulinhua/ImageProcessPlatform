@@ -20,11 +20,13 @@ SharedRegion::SharedRegion()
 {
 }
 
+// 调用 close，解除映射并关闭共享内存句柄
 SharedRegion::~SharedRegion()
 {
     close();
 }
 
+// 创建或打开命名共享内存并映射视图，全局命名空间失败时改用本地
 bool SharedRegion::open(const wchar_t* name, uint32_t bytes, std::string* err)
 {
     if (m_view) {
@@ -70,6 +72,7 @@ bool SharedRegion::open(const wchar_t* name, uint32_t bytes, std::string* err)
     return true;
 }
 
+// 解除共享内存映射并关闭映射句柄，同时复位大小与创建标志
 void SharedRegion::close()
 {
     if (m_view) {

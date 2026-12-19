@@ -1,6 +1,6 @@
 /**
  * @file HsText.h
- * @brief HsText头文件
+ * @brief 声明叠加文字 HsText，保存图像坐标锚点和文字内容
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

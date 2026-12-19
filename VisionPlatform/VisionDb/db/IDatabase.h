@@ -1,6 +1,6 @@
 /**
  * @file IDatabase.h
- * @brief IDatabase头文件
+ * @brief IDatabase 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

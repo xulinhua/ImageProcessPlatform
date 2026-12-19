@@ -1,18 +1,29 @@
-﻿#ifndef VISION_TOOLPARAPASSTHROUGH_H
+/**
+ * @file ToolParaPassthrough.hpp
+ * @brief Open3D 插件中直通滤波的参数类型，保存过滤轴 axis，范围下限 min 和范围上限 max
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#ifndef VISION_TOOLPARAPASSTHROUGH_H
 #define VISION_TOOLPARAPASSTHROUGH_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief Open3D 插件中直通滤波运行参数的键名：过滤轴 axis，范围下限 min，范围上限 max */
 struct PassthroughKey {
     static constexpr const char* axis = "axis";
     static constexpr const char* min = "min";
     static constexpr const char* max = "max";
 };
+/** @brief Open3D 插件的直通滤波参数对象，从 ToolParam 的 run 段读出过滤轴和范围上下限 */
 class ToolParaPassthrough : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaPassthrough"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief Open3D 插件中直通滤波的运行参数：过滤轴 axis 默认 z，范围下限 min 默认 -1e9，范围上限 max 默认 1e9 */
     struct Run {
         std::string axis;
         double min;

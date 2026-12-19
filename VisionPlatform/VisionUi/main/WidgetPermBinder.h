@@ -1,6 +1,6 @@
 /**
  * @file WidgetPermBinder.h
- * @brief WidgetPermBinder头文件
+ * @brief WidgetPermBinder 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -43,7 +43,7 @@ private:
         Item()
             : widget(nullptr)
             , action(nullptr)
-            , perm(PermNone)
+            , perm(Perm::PermNone)
         {
         }
     };

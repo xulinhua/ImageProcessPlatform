@@ -1,3 +1,11 @@
+/**
+ * @file RegionGrow.cpp
+ * @brief RegionGrow 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dRegionGrow.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dRegionGrow::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 区域生长入口：当前实现为可选体素下采样后输出点云
 int Open3dRegionGrow::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

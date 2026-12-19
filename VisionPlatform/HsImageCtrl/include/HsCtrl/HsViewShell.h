@@ -18,7 +18,7 @@ class HsImageWindow;
 class HsCloudWindow;
 
 /** @brief 壳内显示模式 */
-enum ViewMode {
+enum class ViewMode {
     ViewModeImage2D = 0, ///< 图像窗
     ViewModeCloud3D      ///< 点云窗
 };

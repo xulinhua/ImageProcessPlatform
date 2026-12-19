@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalStitch.cpp
  * @brief 把多张图拼成一张（Halcon）
  * @author Hoson
@@ -23,6 +23,7 @@ const VerNoteRaw kNotes[] = {
 };
 }
 
+// 清零张数/列数/帧号与错误码，并生成空的拼接结果图
 HalStitch::HalStitch()
     : count_(0)
     , columns_(0)
@@ -32,6 +33,7 @@ HalStitch::HalStitch()
     HalconCpp::GenEmptyObj(&tiled_);
 }
 
+// 新建未拼接任何输入图的拼图工具实例
 AlgToolBase* HalStitch::clone() const
 {
     return new HalStitch();
@@ -44,7 +46,7 @@ std::string HalStitch::tool_name() const
 
 AlgLibKind HalStitch::alg_lib() const
 {
-    return AlgLibHal;
+    return AlgLibKind::AlgLibHal;
 }
 
 std::string HalStitch::version() const
@@ -268,6 +270,7 @@ int HalStitch::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
     return shot_err_;
 }
 
+// 多图拼接：复位后收集输入图，按列拼接成一张，判定后写回 tiled_
 int HalStitch::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

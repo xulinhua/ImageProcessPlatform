@@ -1,3 +1,11 @@
+/**
+ * @file PlanePlaneTool.cpp
+ * @brief PlanePlaneTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "PlanePlaneTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -30,6 +38,7 @@ std::vector<PortDesc> PlanePlaneTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Logic));
     return p;
 }
+// 取两输入平面，计算点到面距离与法向夹角并输出元组
 ToolOut PlanePlaneTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -79,6 +88,7 @@ ToolOut PlanePlaneTool::execute(const ToolIn& in)
     out.io.logics.push_back(logic);
     return out;
 }
+// 复制实例配置，生成新的面面测量工具
 ToolBase* PlanePlaneTool::clone() const
 {
     PlanePlaneTool* p = new PlanePlaneTool();

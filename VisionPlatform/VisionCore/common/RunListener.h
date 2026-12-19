@@ -1,6 +1,6 @@
 /**
  * @file RunListener.h
- * @brief RunListener头文件
+ * @brief RunListener 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@ namespace Vision {
 /**
  * @brief 运行日志级别（与 UI 着色 / 落盘过滤共用）
  */
-enum RunLogLevel {
+enum class RunLogLevel {
     RunLogDebug = 0, ///< 细节（条件分支等）
     RunLogInfo,      ///< 正常进度（工具 OK、工站结束）
     RunLogWarn,      ///< 可恢复异常（工具 NG）
@@ -38,7 +38,7 @@ struct VISIONCORE_API RunLogEvent {
     int elapsedMs;       ///< 耗时；未知为 -1
     /** @brief 默认 Info 级、耗时未知 */
     RunLogEvent()
-        : level(RunLogInfo)
+        : level(RunLogLevel::RunLogInfo)
         , elapsedMs(-1)
     {}
     /** @brief 级别短标签 */

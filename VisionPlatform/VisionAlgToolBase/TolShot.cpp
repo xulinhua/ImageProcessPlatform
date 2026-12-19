@@ -10,6 +10,7 @@
 
 namespace Vision {
 
+// 清空本拍测值、超限记录与姿态结果，并将 ok 置回 true
 void TolShot::reset()
 {
     values.clear();
@@ -67,7 +68,7 @@ void TolShot::judge(const std::vector<JudgeParam>& rows, const char* skip)
             continue;
         }
         const ParamValue got = values.value(row.name);
-        if (got.kind() != ParamValue::KindInt && got.kind() != ParamValue::KindDouble) {
+        if (got.kind() != ParamValue::Kind::KindInt && got.kind() != ParamValue::Kind::KindDouble) {
             continue;
         }
         const double value = got.toDouble(0);
@@ -77,6 +78,7 @@ void TolShot::judge(const std::vector<JudgeParam>& rows, const char* skip)
     }
 }
 
+// 把本拍测值、判定结果和超限记录写入算法输出，有姿态判定结果时一并写入
 void TolShot::apply(AlgToolOut* out) const
 {
     if (out == nullptr) {

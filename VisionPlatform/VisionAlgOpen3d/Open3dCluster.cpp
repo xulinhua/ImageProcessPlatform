@@ -1,4 +1,12 @@
-﻿#include "Open3dCluster.h"
+/**
+ * @file Open3dCluster.cpp
+ * @brief Open3dCluster 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#include "Open3dCluster.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
 #include <HsCommData/HsTuple.h>
@@ -13,7 +21,9 @@ namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "detect3d.cluster pipeline" } };
 }
 std::vector<VerNote> Open3dCluster::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 置 shot_err_=0，聚类结果在 execute 中填充
 Open3dCluster::Open3dCluster() : shot_err_(0) {}
+// 无动态分配，析构为空
 Open3dCluster::~Open3dCluster() {}
 int Open3dCluster::tool_reset() { tol_.reset(); result_=AlgToolOut(); shot_err_=0; shot_msg_.clear(); cloud_=HsCommData::Cloud3(); cloud2_=HsCommData::Cloud3(); return HS_OK; }
 int Open3dCluster::proc_input(const AlgToolIn& in) {
@@ -49,8 +59,8 @@ int Open3dCluster::judge_tol(const AlgToolIn& in) {
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -61,6 +71,7 @@ int Open3dCluster::alg_rst_proc(const AlgToolIn&, AlgToolOut* out) {
     else { result_.runOk=true; if(!result_.ok && result_.errCode==HS_OK) result_.ok = tol_.ok; if(result_.ok) result_.ok = tol_.ok; tol_.apply(&result_); }
     *out = result_; return shot_err_;
 }
+// DBSCAN 聚类：复位读云后 ClusterDBSCAN，统计簇数并判定写回
 int Open3dCluster::execute(const AlgToolIn& in, AlgToolOut* out) {
     if (!out) return HS_ERR_NULL;
     run_timer_.start(); tool_reset(); run_timer_.mark("tool_reset");

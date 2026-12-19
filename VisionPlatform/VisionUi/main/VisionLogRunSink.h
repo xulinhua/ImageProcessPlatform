@@ -1,6 +1,6 @@
 /**
  * @file VisionLogRunSink.h
- * @brief VisionLogRunSink头文件
+ * @brief VisionLogRunSink 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

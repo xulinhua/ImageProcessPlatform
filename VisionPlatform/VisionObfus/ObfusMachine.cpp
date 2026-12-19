@@ -74,11 +74,11 @@ ObfusValue ObfusMachine::run(const ObfusProgram& program,
         const int src0 = op.src0();
         const int src1 = op.src1();
         // 控制流指令自己改 ip，越界留到下一轮检查
-        if (code == ObfusJump) {
+        if (code == static_cast<int>(ObfusOpcode::ObfusJump)) {
             ip = src0;
             continue;
         }
-        if (code == ObfusJumpIf) {
+        if (code == static_cast<int>(ObfusOpcode::ObfusJumpIf)) {
             if (!regOk(dest, program.regCount())) {
                 return ObfusValue();
             }
@@ -89,7 +89,7 @@ ObfusValue ObfusMachine::run(const ObfusProgram& program,
             ++ip;
             continue;
         }
-        if (code == ObfusReturn) {
+        if (code == static_cast<int>(ObfusOpcode::ObfusReturn)) {
             if (!regOk(dest, program.regCount())) {
                 return ObfusValue();
             }
@@ -99,18 +99,18 @@ ObfusValue ObfusMachine::run(const ObfusProgram& program,
             return regs[static_cast<std::size_t>(dest)];
         }
         // 数据指令：先查寄存器和下标范围，再按 64 位无符号运算
-        if (code == ObfusLoadImm) {
+        if (code == static_cast<int>(ObfusOpcode::ObfusLoadImm)) {
             if (!regOk(dest, program.regCount()) || src0 < 0 || src0 >= program.constantCount()) {
                 return ObfusValue();
             }
             setReg(&regs, dest, program.constant(src0));
-        } else if (code == ObfusMove) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusMove)) {
             if (!regOk(dest, program.regCount()) || !regOk(src0, program.regCount())) {
                 return ObfusValue();
             }
             regs[static_cast<std::size_t>(dest)] = regs[static_cast<std::size_t>(src0)];
-        } else if (code == ObfusAdd || code == ObfusSub || code == ObfusXor
-                   || code == ObfusAnd || code == ObfusShl || code == ObfusCmp) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusAdd) || code == static_cast<int>(ObfusOpcode::ObfusSub) || code == static_cast<int>(ObfusOpcode::ObfusXor)
+                   || code == static_cast<int>(ObfusOpcode::ObfusAnd) || code == static_cast<int>(ObfusOpcode::ObfusShl) || code == static_cast<int>(ObfusOpcode::ObfusCmp)) {
             if (!regOk(dest, program.regCount()) || !regOk(src0, program.regCount())
                 || !regOk(src1, program.regCount())) {
                 return ObfusValue();
@@ -118,15 +118,15 @@ ObfusValue ObfusMachine::run(const ObfusProgram& program,
             const std::uint64_t a = static_cast<std::uint64_t>(regInt(regs, src0));
             const std::uint64_t b = static_cast<std::uint64_t>(regInt(regs, src1));
             std::uint64_t r = 0;
-            if (code == ObfusAdd) {
+            if (code == static_cast<int>(ObfusOpcode::ObfusAdd)) {
                 r = a + b;
-            } else if (code == ObfusSub) {
+            } else if (code == static_cast<int>(ObfusOpcode::ObfusSub)) {
                 r = a - b;
-            } else if (code == ObfusXor) {
+            } else if (code == static_cast<int>(ObfusOpcode::ObfusXor)) {
                 r = a ^ b;
-            } else if (code == ObfusAnd) {
+            } else if (code == static_cast<int>(ObfusOpcode::ObfusAnd)) {
                 r = a & b;
-            } else if (code == ObfusShl) {
+            } else if (code == static_cast<int>(ObfusOpcode::ObfusShl)) {
                 if (b > 63) {
                     return ObfusValue();
                 }
@@ -135,7 +135,7 @@ ObfusValue ObfusMachine::run(const ObfusProgram& program,
                 r = a == b ? 1u : 0u;
             }
             setReg(&regs, dest, static_cast<std::int64_t>(r));
-        } else if (code == ObfusCallOut) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusCallOut)) {
             const int arg0 = src1 & 0xff;
             const int arg1 = (src1 >> 8) & 0xff;
             if (!regOk(dest, program.regCount()) || !regOk(arg0, program.regCount())

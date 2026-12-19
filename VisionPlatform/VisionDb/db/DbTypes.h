@@ -1,6 +1,6 @@
 /**
  * @file DbTypes.h
- * @brief DbTypes头文件
+ * @brief DbTypes 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -22,7 +22,7 @@ namespace Vision {
  */
 struct VISION_DB_API DbValue {
     /** @brief 单元格存的类型 */
-    enum Kind {
+    enum class Kind {
         Null = 0, ///< 空
         Int,      ///< 整数
         Text,     ///< 文本
@@ -33,12 +33,12 @@ struct VISION_DB_API DbValue {
     std::string text;                ///< 文本
     std::vector<unsigned char> blob; ///< 二进制
     /** @brief 空值 */
-    DbValue() : kind(Null), i(0) {}
+    DbValue() : kind(Kind::Null), i(0) {}
     /** @brief 整数单元格 */
     static DbValue fromInt(int64_t v)
     {
         DbValue d;
-        d.kind = Int;
+        d.kind = Kind::Int;
         d.i = v;
         return d;
     }
@@ -46,7 +46,7 @@ struct VISION_DB_API DbValue {
     static DbValue fromText(const std::string& v)
     {
         DbValue d;
-        d.kind = Text;
+        d.kind = Kind::Text;
         d.text = v;
         return d;
     }
@@ -54,7 +54,7 @@ struct VISION_DB_API DbValue {
     static DbValue fromBlob(const std::vector<unsigned char>& v)
     {
         DbValue d;
-        d.kind = Blob;
+        d.kind = Kind::Blob;
         d.blob = v;
         return d;
     }

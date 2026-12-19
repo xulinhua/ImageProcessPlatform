@@ -1,6 +1,6 @@
 /**
  * @file ToolGeom.cpp
- * @brief ToolGeom实现
+ * @brief ToolGeom 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -70,26 +70,26 @@ HsCommData::HsRegion regionFromRuns(const std::vector<std::int32_t>& runRow,
 // 几何是区域
 bool graphicIsRegion(const HsCommData::Graphic& g)
 {
-    return g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjRegion;
+    return g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjectKind::ObjRegion;
 }
 
 // 几何是轮廓
 bool graphicIsContour(const HsCommData::Graphic& g)
 {
-    return g.kind != HsCommData::KindKeypoints
-        && g.kind != HsCommData::KindSkeleton
+    return g.kind != HsCommData::GraphicKind::KindKeypoints
+        && g.kind != HsCommData::GraphicKind::KindSkeleton
         && g.geom.isInitialized()
-        && g.geom.kind() == HsCommData::ObjContour;
+        && g.geom.kind() == HsCommData::ObjectKind::ObjContour;
 }
 
 // 搜索区画成可拖图元
 HsCommData::Graphic roiToDrawing(const HsCommData::HsObject& roi)
 {
     HsCommData::Graphic g;
-    g.role = HsCommData::RoleDrawing;
+    g.role = HsCommData::GraphicRole::RoleDrawing;
     g.visible = roi.isInitialized() && !roi.isEmpty();
     g.geomStyle = HsCommData::Style::drawingStyle();
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = roi;
     g.id = "roi";
     if (g.visible) {
@@ -102,19 +102,19 @@ HsCommData::Graphic roiToDrawing(const HsCommData::HsObject& roi)
 HsCommData::HsObject drawingToRoi(const HsCommData::Graphic& g)
 {
     HsCommData::HsObject r;
-    if (g.kind == HsCommData::KindCross || g.kind == HsCommData::KindPoint
-        || g.kind == HsCommData::KindText || g.kind == HsCommData::KindTextBadge
-        || g.kind == HsCommData::KindArrow) {
+    if (g.kind == HsCommData::GraphicKind::KindCross || g.kind == HsCommData::GraphicKind::KindPoint
+        || g.kind == HsCommData::GraphicKind::KindText || g.kind == HsCommData::GraphicKind::KindTextBadge
+        || g.kind == HsCommData::GraphicKind::KindArrow) {
         return r;
     }
     if (!g.geom.isInitialized() || g.geom.isEmpty()) {
         return r;
     }
     const HsCommData::ObjectKind k = g.geom.kind();
-    if (k != HsCommData::ObjCircle && k != HsCommData::ObjEllipse
-        && k != HsCommData::ObjRect1 && k != HsCommData::ObjRect2
-        && k != HsCommData::ObjLine && k != HsCommData::ObjPoly
-        && k != HsCommData::ObjContour && k != HsCommData::ObjRegion) {
+    if (k != HsCommData::ObjectKind::ObjCircle && k != HsCommData::ObjectKind::ObjEllipse
+        && k != HsCommData::ObjectKind::ObjRect1 && k != HsCommData::ObjectKind::ObjRect2
+        && k != HsCommData::ObjectKind::ObjLine && k != HsCommData::ObjectKind::ObjPoly
+        && k != HsCommData::ObjectKind::ObjContour && k != HsCommData::ObjectKind::ObjRegion) {
         return r;
     }
     r = g.geom.select(0);
@@ -237,18 +237,18 @@ void applyPoseToRois(std::vector<HsCommData::HsObject>* rois, const ParamMap& pa
         }
         HsObject g = roi.clone();
         const ObjectKind k = g.kind();
-        if (k == ObjCircle) {
+        if (k == ObjectKind::ObjCircle) {
             CircleP* o = g.circleAt(0);
             mapPoint(&o->c.x, &o->c.y, refX, refY, pose.tx, pose.ty, c, s);
-        } else if (k == ObjEllipse) {
+        } else if (k == ObjectKind::ObjEllipse) {
             EllipseP* o = g.ellipseAt(0);
             mapPoint(&o->c.x, &o->c.y, refX, refY, pose.tx, pose.ty, c, s);
             o->phi += da;
-        } else if (k == ObjRect2) {
+        } else if (k == ObjectKind::ObjRect2) {
             Rect2P* o = g.rect2At(0);
             mapPoint(&o->c.x, &o->c.y, refX, refY, pose.tx, pose.ty, c, s);
             o->phi += da;
-        } else if (k == ObjRect1) {
+        } else if (k == ObjectKind::ObjRect1) {
             Rect1P* o = g.rect1At(0);
             // 有转角时轴对齐矩形无法表达，改成旋转矩形
             if (std::fabs(da) < 1e-9) {
@@ -267,11 +267,11 @@ void applyPoseToRois(std::vector<HsCommData::HsObject>* rois, const ParamMap& pa
                 mapPoint(&rc.c.x, &rc.c.y, refX, refY, pose.tx, pose.ty, c, s);
                 g = rc;
             }
-        } else if (k == ObjLine) {
+        } else if (k == ObjectKind::ObjLine) {
             LineP* o = g.lineAt(0);
             mapPoint(&o->a.x, &o->a.y, refX, refY, pose.tx, pose.ty, c, s);
             mapPoint(&o->b.x, &o->b.y, refX, refY, pose.tx, pose.ty, c, s);
-        } else if (k == ObjContour) {
+        } else if (k == ObjectKind::ObjContour) {
             HsContour* o = g.contourAt(0);
             for (size_t p = 0; p < o->ptCount(); ++p) {
                 mapPoint(&o->ptAt(p).x, &o->ptAt(p).y, refX, refY, pose.tx, pose.ty, c, s);
@@ -285,8 +285,8 @@ void applyPoseToRois(std::vector<HsCommData::HsObject>* rois, const ParamMap& pa
 HsCommData::Graphic objectToGraphic(const HsCommData::HsObject& obj)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
-    g.role = HsCommData::RoleStack;
+    g.kind = HsCommData::GraphicKind::KindObject;
+    g.role = HsCommData::GraphicRole::RoleStack;
     g.visible = obj.isInitialized() && !obj.isEmpty();
     g.geomStyle = HsCommData::Style::stackStyle();
     g.geom = obj;
@@ -352,7 +352,7 @@ bool ToolCaps::kindMatches(int kind) const
                 if (kind == one) {
                     return true;
                 }
-                if (one == static_cast<int>(HsCommData::ObjLine) && kind == static_cast<int>(HsCommData::ObjContour)) {
+                if (one == static_cast<int>(HsCommData::ObjectKind::ObjLine) && kind == static_cast<int>(HsCommData::ObjectKind::ObjContour)) {
                     return true;
                 }
             }

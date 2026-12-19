@@ -1,6 +1,6 @@
 /**
  * @file AuthMgr.h
- * @brief AuthMgr头文件
+ * @brief 声明内存用户库，管理用户账号、口令校验和出厂账户
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -37,7 +37,7 @@ struct UserAccount {
 
     /** @brief 默认启用的操作员、SHA256、无强制改密 */
     UserAccount()
-        : role(RoleOperator)
+        : role(UserRole::RoleOperator)
         , hashKind(0)
         , failCount(0)
         , enabled(true)

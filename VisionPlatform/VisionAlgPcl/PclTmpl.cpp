@@ -30,7 +30,8 @@ const VerNoteRaw kNotes[] = {
 }
 
 std::string PclTmpl::tool_name() const { return kName; }
-AlgLibKind PclTmpl::alg_lib() const { return AlgLibPcl; }
+AlgLibKind PclTmpl::alg_lib() const { return AlgLibKind::AlgLibPcl; }
+// 返回新建的空 PclTmpl 实例（未拷贝示教模型）
 AlgToolBase* PclTmpl::clone() const { return new PclTmpl(); }
 std::string PclTmpl::version() const { return kVer; }
 std::vector<VerNote> PclTmpl::version_notes() const
@@ -49,6 +50,7 @@ PclTmpl::PclTmpl()
 {
 }
 
+// 析构体为空
 PclTmpl::~PclTmpl() {}
 
 int PclTmpl::tool_reset()
@@ -375,6 +377,7 @@ int PclTmpl::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 模板定位管线：ensure_model 后 ICP 对齐场景到模型
 int PclTmpl::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {
@@ -445,6 +448,7 @@ int PclTmpl::action(const std::string& id, const AlgToolIn& in, AlgToolOut* out)
     return AlgToolBase::action(id, in, out);
 }
 
+// 清空模型状态并尝试从 pcl/model.pcd 或根目录 model.pcd 加载
 void PclTmpl::init(const std::string& toolDataDir)
 {
     model_ = HsCommData::Cloud3();
@@ -465,6 +469,7 @@ void PclTmpl::init(const std::string& toolDataDir)
     }
 }
 
+// 将临时模型固化并写入 pcl/model.pcd，可选落盘 model_teach.pcd
 void PclTmpl::save(const std::string& toolDataDir)
 {
     if (toolDataDir.empty()) {
@@ -486,6 +491,7 @@ void PclTmpl::save(const std::string& toolDataDir)
     }
 }
 
+// 清空内存模型并删除 pcl 下 model.pcd / model_teach.pcd
 void PclTmpl::clear(const std::string& toolDataDir)
 {
     model_ = HsCommData::Cloud3();

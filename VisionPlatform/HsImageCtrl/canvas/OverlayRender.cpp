@@ -1,6 +1,6 @@
 /**
  * @file OverlayRender.cpp
- * @brief OverlayRender实现
+ * @brief OverlayRender 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -64,11 +64,11 @@ static void applyStyle(QPainter* painter, const HsCommData::Graphic& g, bool sel
     pen.setCosmetic(st.cosmetic);
     pen.setStyle(toQ(st.line));
     pen.setJoinStyle(Qt::RoundJoin);
-    pen.setCapStyle(st.line == HsCommData::LineSolid ? Qt::RoundCap : Qt::FlatCap);
+    pen.setCapStyle(st.line == HsCommData::LineStyle::LineSolid ? Qt::RoundCap : Qt::FlatCap);
     painter->setPen(pen);
 
     QColor fill = toQ(st.fill);
-    if (st.draw == HsCommData::DrawFill) {
+    if (st.draw == HsCommData::DrawMode::DrawFill) {
         painter->setBrush(fill);
     } else {
         painter->setBrush(Qt::NoBrush);
@@ -77,7 +77,7 @@ static void applyStyle(QPainter* painter, const HsCommData::Graphic& g, bool sel
     painter->setRenderHint(QPainter::Antialiasing, true);
 }
 
-// HsCommData::KindMask：非 0 像素涂 fill
+// HsCommData::GraphicKind::KindMask：非 0 像素涂 fill
 static void paintMask(QPainter* painter, const HsCommData::Graphic& g)
 {
     if (g.mask.isEmpty()) {
@@ -110,7 +110,7 @@ static void paintMask(QPainter* painter, const HsCommData::Graphic& g)
     painter->drawImage(QPointF(0, 0), img);
 }
 
-// HsCommData::KindTextBadge：色块加文字，字号保持屏幕像素
+// HsCommData::GraphicKind::KindTextBadge：色块加文字，字号保持屏幕像素
 static void paintTextBadge(QPainter* painter, const HsCommData::Graphic& g, const HsCommData::HsText& text)
 {
     const QString s = toQ(text.content);
@@ -135,11 +135,11 @@ static void paintTextBadge(QPainter* painter, const HsCommData::Graphic& g, cons
     bg.setAlpha(200);
     painter->setBrush(bg);
     painter->drawRoundedRect(br, br.height() / 4.0, br.height() / 4.0);
-    painter->setPen(boxed ? toQ(g.textStyle.color) : toQ(HsCommData::Color4::of(HsCommData::ColorWhite)));
+    painter->setPen(boxed ? toQ(g.textStyle.color) : toQ(HsCommData::Color4::of(HsCommData::ColorId::ColorWhite)));
     painter->drawText(br.adjusted(pad, 0, -pad, 0), Qt::AlignVCenter | Qt::AlignLeft, shown);
 }
 
-// HsCommData::KindText：锚点在图像坐标，字号保持屏幕像素
+// HsCommData::GraphicKind::KindText：锚点在图像坐标，字号保持屏幕像素
 static void paintKindText(QPainter* painter, const HsCommData::Graphic& g, const HsCommData::HsText& text)
 {
     painter->save();
@@ -158,11 +158,11 @@ static void paintKindText(QPainter* painter, const HsCommData::Graphic& g, const
             if (dx == 0 && dy == 0) {
                 continue;
             }
-            painter->setPen(toQ(HsCommData::Color4::of(HsCommData::ColorBlack, 220)));
+            painter->setPen(toQ(HsCommData::Color4::of(HsCommData::ColorId::ColorBlack, 220)));
             painter->drawText(base + QPointF(dx, dy), s);
         }
     }
-    painter->setPen(fill.isValid() ? fill : toQ(HsCommData::Color4::of(HsCommData::ColorWhite)));
+    painter->setPen(fill.isValid() ? fill : toQ(HsCommData::Color4::of(HsCommData::ColorId::ColorWhite)));
     painter->drawText(base, s);
     painter->restore();
 }
@@ -219,12 +219,12 @@ static void paintOneArrow(QPainter* painter, const HsCommData::HsArrow& arrow)
 static void paintObjectAt(QPainter* painter, const HsCommData::Graphic& g, int index, const QPen& pen)
 {
     switch (g.geom.kindAt(index)) {
-    case HsCommData::ObjCircle: {
+    case HsCommData::ObjectKind::ObjCircle: {
         const HsCommData::CircleP* c = g.geom.circleAt(index);
         painter->drawEllipse(toQ(c->c), c->r, c->r);
         break;
     }
-    case HsCommData::ObjEllipse: {
+    case HsCommData::ObjectKind::ObjEllipse: {
         const HsCommData::EllipseP* e = g.geom.ellipseAt(index);
         painter->save();
         painter->translate(toQ(e->c));
@@ -233,19 +233,19 @@ static void paintObjectAt(QPainter* painter, const HsCommData::Graphic& g, int i
         painter->restore();
         break;
     }
-    case HsCommData::ObjRect1:
+    case HsCommData::ObjectKind::ObjRect1:
         painter->drawRect(toQ(normalized(g.geom.rect1At(index)->r)));
         break;
-    case HsCommData::ObjRect2:
+    case HsCommData::ObjectKind::ObjRect2:
         painter->drawPolygon(rect2Polygon(*g.geom.rect2At(index)));
         break;
-    case HsCommData::ObjLine: {
+    case HsCommData::ObjectKind::ObjLine: {
         const HsCommData::LineP* ln = g.geom.lineAt(index);
         painter->drawLine(toQ(ln->a), toQ(ln->b));
         break;
     }
     // 轮廓总用不透明笔；关键点画实心 / 空心圆，骨架按点对连线
-    case HsCommData::ObjContour:
+    case HsCommData::ObjectKind::ObjContour:
         painter->save();
         painter->setOpacity(1.0);
         {
@@ -255,7 +255,7 @@ static void paintObjectAt(QPainter* painter, const HsCommData::Graphic& g, int i
             solidPen.setColor(solid);
             painter->setPen(solidPen);
         }
-        if (g.kind == HsCommData::KindKeypoints) {
+        if (g.kind == HsCommData::GraphicKind::KindKeypoints) {
             const qreal r = qMax(1.0, (g.geomStyle.widthPx > 0.0 ? g.geomStyle.widthPx : 1.0) * 2.0);
             const QColor c = pen.color();
             const HsCommData::HsContour* ct = g.geom.contourAt(index);
@@ -264,7 +264,7 @@ static void paintObjectAt(QPainter* painter, const HsCommData::Graphic& g, int i
                 painter->setBrush(occluded ? Qt::NoBrush : QBrush(c));
                 painter->drawEllipse(toQ(ct->ptAt(i)), r, r);
             }
-        } else if (g.kind == HsCommData::KindSkeleton) {
+        } else if (g.kind == HsCommData::GraphicKind::KindSkeleton) {
             const HsCommData::HsContour* ctPts = g.geom.contourAt(index);
             for (size_t i = 0; i + 1 < ctPts->ptCount(); i += 2) {
                 const size_t ei = i / 2;
@@ -286,11 +286,11 @@ static void paintObjectAt(QPainter* painter, const HsCommData::Graphic& g, int i
         }
         painter->restore();
         break;
-    case HsCommData::ObjPoly:
+    case HsCommData::ObjectKind::ObjPoly:
         paintPoly(painter, *g.geom.polyAt(index));
         break;
     // 区域用不透明色按游程填充
-    case HsCommData::ObjRegion: {
+    case HsCommData::ObjectKind::ObjRegion: {
         painter->save();
         painter->setOpacity(1.0);
         QColor solid = pen.color();
@@ -385,9 +385,9 @@ void OverlayRender::paintScene(QPainter* painter, const HsCommData::Graphic& g, 
     if (!painter || !g.visible) {
         return;
     }
-    const bool mixed = g.role == HsCommData::RoleStack
+    const bool mixed = g.role == HsCommData::GraphicRole::RoleStack
         && g.geom.isInitialized()
-        && g.geom.kind() == HsCommData::ObjMixed;
+        && g.geom.kind() == HsCommData::ObjectKind::ObjMixed;
     applyStyle(painter, g, selected);
     const QPen pen = painter->pen();
     // Stack 混放：先逐格画 geom，再按 kind 画附加字段
@@ -397,33 +397,33 @@ void OverlayRender::paintScene(QPainter* painter, const HsCommData::Graphic& g, 
             paintObjectAt(painter, g, i, pen);
         }
         switch (g.kind) {
-        case HsCommData::KindCross:
+        case HsCommData::GraphicKind::KindCross:
             for (size_t i = 0; i < g.cross.size(); ++i) {
                 paintOneCross(painter, g.cross[i]);
             }
             break;
-        case HsCommData::KindArrow:
+        case HsCommData::GraphicKind::KindArrow:
             for (size_t i = 0; i < g.arrow.size(); ++i) {
                 paintOneArrow(painter, g.arrow[i]);
             }
             break;
-        case HsCommData::KindPoint:
+        case HsCommData::GraphicKind::KindPoint:
             painter->setBrush(pen.color());
             for (size_t i = 0; i < g.point.size(); ++i) {
                 painter->drawEllipse(toQ(g.point[i]), 3.0, 3.0);
             }
             break;
-        case HsCommData::KindText:
+        case HsCommData::GraphicKind::KindText:
             for (size_t i = 0; i < g.text.size(); ++i) {
                 paintKindText(painter, g, g.text[i]);
             }
             break;
-        case HsCommData::KindTextBadge:
+        case HsCommData::GraphicKind::KindTextBadge:
             for (size_t i = 0; i < g.text.size(); ++i) {
                 paintTextBadge(painter, g, g.text[i]);
             }
             break;
-        case HsCommData::KindMask:
+        case HsCommData::GraphicKind::KindMask:
             paintMask(painter, g);
             break;
         default:
@@ -439,31 +439,31 @@ void OverlayRender::paintScene(QPainter* painter, const HsCommData::Graphic& g, 
 
     for (int gi = 0; gi < n; ++gi) {
     switch (g.kind) {
-    case HsCommData::KindObject:
+    case HsCommData::GraphicKind::KindObject:
         paintObjectAt(painter, g, gi, pen);
         break;
-    case HsCommData::KindArrow:
+    case HsCommData::GraphicKind::KindArrow:
         if (gi >= 0 && gi < static_cast<int>(g.arrow.size())) {
             paintOneArrow(painter, g.arrow[static_cast<size_t>(gi)]);
         }
         break;
-    case HsCommData::KindCross:
+    case HsCommData::GraphicKind::KindCross:
         if (gi >= 0 && gi < static_cast<int>(g.cross.size())) {
             paintOneCross(painter, g.cross[static_cast<size_t>(gi)]);
         }
         break;
-    case HsCommData::KindPoint:
+    case HsCommData::GraphicKind::KindPoint:
         if (gi >= 0 && gi < static_cast<int>(g.point.size())) {
             painter->setBrush(pen.color());
             painter->drawEllipse(toQ(g.point[static_cast<size_t>(gi)]), 3.0, 3.0);
         }
         break;
-    case HsCommData::KindText:
+    case HsCommData::GraphicKind::KindText:
         if (gi >= 0 && gi < static_cast<int>(g.text.size())) {
             paintKindText(painter, g, g.text[static_cast<size_t>(gi)]);
         }
         break;
-    case HsCommData::KindKeypoints: {
+    case HsCommData::GraphicKind::KindKeypoints: {
         const qreal r = qMax(1.0, (g.geomStyle.widthPx > 0.0 ? g.geomStyle.widthPx : 1.0) * 2.0);
         const QColor c = pen.color();
         for (size_t i = 0; i < g.geom.contourAt(gi)->ptCount(); ++i) {
@@ -477,7 +477,7 @@ void OverlayRender::paintScene(QPainter* painter, const HsCommData::Graphic& g, 
         }
         break;
     }
-    case HsCommData::KindSkeleton: {
+    case HsCommData::GraphicKind::KindSkeleton: {
         const HsCommData::HsContour* ctPts = g.geom.contourAt(gi);
         for (size_t i = 0; i + 1 < ctPts->ptCount(); i += 2) {
             const size_t ei = i / 2;
@@ -496,12 +496,12 @@ void OverlayRender::paintScene(QPainter* painter, const HsCommData::Graphic& g, 
         }
         break;
     }
-    case HsCommData::KindTextBadge:
+    case HsCommData::GraphicKind::KindTextBadge:
         if (gi >= 0 && gi < static_cast<int>(g.text.size())) {
             paintTextBadge(painter, g, g.text[static_cast<size_t>(gi)]);
         }
         break;
-    case HsCommData::KindMask:
+    case HsCommData::GraphicKind::KindMask:
         paintMask(painter, g);
         break;
     default:

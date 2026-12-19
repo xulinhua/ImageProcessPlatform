@@ -64,6 +64,7 @@ VerifyDb& VerifyDb::instance()
     return g;
 }
 
+// 打开校验库，必要时建版本表和各类校验表
 bool VerifyDb::open(std::string* error)
 {
     std::lock_guard<std::recursive_mutex> lock(g_mu);

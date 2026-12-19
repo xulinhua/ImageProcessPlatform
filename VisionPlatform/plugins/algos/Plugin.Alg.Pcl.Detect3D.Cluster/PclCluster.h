@@ -1,4 +1,12 @@
-﻿#ifndef VISION_PCLCLUSTER_REDIR_H
+/**
+ * @file PclCluster.h
+ * @brief 转发头文件，引入 PCL 算法库中点云聚类的声明
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#ifndef VISION_PCLCLUSTER_REDIR_H
 #define VISION_PCLCLUSTER_REDIR_H
 #include "../../../VisionAlgPcl/PclCluster.h"
 #endif

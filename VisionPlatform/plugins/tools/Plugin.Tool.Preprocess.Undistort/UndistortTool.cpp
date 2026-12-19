@@ -1,6 +1,6 @@
 /**
  * @file UndistortTool.cpp
- * @brief UndistortTool实现
+ * @brief UndistortTool 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -185,7 +185,7 @@ Vision::CamModel modelFrom(const Vision::ParamMap& v)
     m.rms = v.value("rms").toDouble(0);
     m.maxResidual = v.value("maxResidual").toDouble(0);
     m.count = v.value("count").toInt(0);
-    m.source = Vision::CalibOfflineImage;
+    m.source = Vision::CalibSource::CalibOfflineImage;
     return m;
 }
 
@@ -257,12 +257,12 @@ int Vision::UndistortTool::execute(const Vision::ToolIn& in, Vision::ToolOut* ou
         Vision::CalibMgr::instance().setImageSize(cameraOf(in), in.input.width, in.input.height, &sizeErr);
     }
     const Vision::CalibRst active = Vision::CalibMgr::instance().active(cameraOf(in));
-    if (active.camera.present && active.camera.status == Vision::CalibExpired) {
+    if (active.camera.present && active.camera.status == Vision::CalibStatus::CalibExpired) {
         out->ok = false;
         out->message = U(L"\u76f8\u673a\u6a21\u578b\u5df2\u5931\u6548");
         return out->errCode;
     }
-    if (!active.camera.present || active.camera.status != Vision::CalibValid) {
+    if (!active.camera.present || active.camera.status != Vision::CalibStatus::CalibValid) {
         out->image = in.input;
         out->ok = true;
         out->message = U(L"\u672a\u6821\u6b63");
@@ -305,7 +305,7 @@ int Vision::UndistortTool::shot(const Vision::ToolIn& in, Vision::ToolOut* out)
     fill_alg_in(in, &ain);
     Vision::AlgLibKind prefer = in.algLib;
     if (!ain.run.value("halconCam").toString().empty()) {
-        prefer = Vision::AlgLibHal;
+        prefer = Vision::AlgLibKind::AlgLibHal;
     }
     std::string err;
     const Vision::AlgToolOut aout = runNamed("preprocess.undistort", prefer, ain, &err);

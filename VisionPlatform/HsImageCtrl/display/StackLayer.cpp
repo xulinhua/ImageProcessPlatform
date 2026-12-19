@@ -1,6 +1,6 @@
 /**
  * @file StackLayer.cpp
- * @brief StackLayer实现
+ * @brief StackLayer 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -11,12 +11,13 @@
 #include <QSet>
 #include <QList>
 namespace HsCtrl {
+// 创建叠加层节点，默认可见，采用叠加样式并设为叠加层深度
 StackLayer::StackLayer()
     : m_node(new LayerItem)
     , m_visible(true)
     , m_style(HsCommData::GeomStyle::stackStyle())
 {
-    m_node->setZValue(windowLayerZ(LayerStack));
+    m_node->setZValue(windowLayerZ(WindowLayer::LayerStack));
 }
 void StackLayer::setViewScale(qreal scale)
 {
@@ -36,8 +37,8 @@ void StackLayer::rebuild(qreal scale)
     if (m_overlay) {
         for (size_t i = 0; i < m_overlay->items.size(); ++i) {
             HsCommData::Graphic g = m_overlay->items[i];
-            if (g.role != HsCommData::RoleStack) {
-                g.role = HsCommData::RoleStack;
+            if (g.role != HsCommData::GraphicRole::RoleStack) {
+                g.role = HsCommData::GraphicRole::RoleStack;
             }
             if (g.geomStyle.stroke.isUnset()) {
                 g.geomStyle = HsCommData::GeomStyle::stackStyle();
@@ -71,6 +72,7 @@ void StackLayer::rebuild(qreal scale)
         }
     }
 }
+// 释放叠加场景，再重建以删除全部叠加图元
 void StackLayer::clear()
 {
     m_overlay.reset();

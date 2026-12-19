@@ -1,6 +1,6 @@
 /**
  * @file StageTimer.h
- * @brief StageTimer头文件
+ * @brief StageTimer 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

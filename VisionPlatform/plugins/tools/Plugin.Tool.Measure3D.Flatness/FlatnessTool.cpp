@@ -1,3 +1,11 @@
+/**
+ * @file FlatnessTool.cpp
+ * @brief FlatnessTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "FlatnessTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -27,6 +35,7 @@ std::vector<PortDesc> FlatnessTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Logic));
     return p;
 }
+// 相对输入平面统计点云高度极差与 RMS 平面度
 ToolOut FlatnessTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -97,6 +106,7 @@ ToolOut FlatnessTool::execute(const ToolIn& in)
     out.io.logics.push_back(logic);
     return out;
 }
+// 新建 FlatnessTool，copyInstanceDataFrom 本实例后返回
 ToolBase* FlatnessTool::clone() const
 {
     FlatnessTool* p = new FlatnessTool();

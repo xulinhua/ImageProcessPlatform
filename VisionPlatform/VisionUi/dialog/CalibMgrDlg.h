@@ -1,6 +1,6 @@
 /**
  * @file CalibMgrDlg.h
- * @brief CalibMgrDlg头文件
+ * @brief CalibMgrDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

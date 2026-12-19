@@ -1,6 +1,6 @@
 /**
  * @file HsImage.h
- * @brief HsImage头文件
+ * @brief 声明图像缓冲 HsImage 及像素样本类型、像素排布和存图文件格式枚举，提供像素访问、灰度与 RGB 取样以及图像文件的读写
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@
 namespace HsCommData {
 
 /** @brief 像素样本类型。决定每个样本占几个字节及有无符号 */
-enum PixelKind {
+enum class PixelKind {
     PixelKindUnknown = 0, ///< 未指定
     PixelByte,            ///< 8bit 无符号
     PixelInt16,           ///< 16bit 有符号
@@ -31,7 +31,7 @@ enum PixelKind {
 };
 
 /** @brief 像素排布。决定通道顺序与平面布局，与 PixelKind 组合使用 */
-enum PixelEncoding {
+enum class PixelEncoding {
     EncodeUnknown = 0, ///< 未指定
     EncodeMono,        ///< 单通道
     EncodeRgb,         ///< R,G,B 交错
@@ -58,7 +58,7 @@ enum PixelEncoding {
 };
 
 /** @brief 存图文件格式。由 save 的枚举决定编码器，不单靠扩展名 */
-enum ImageFileFormat {
+enum class ImageFileFormat {
     ImageFormatBmp = 0, ///< .bmp
     ImageFormatPng,     ///< .png
     ImageFormatJpeg,    ///< .jpg / .jpeg
@@ -135,6 +135,12 @@ public:
      * @param jpegQuality 仅 Jpeg 使用，1 到 100
      */
     bool save(const std::string& utf8Path, ImageFileFormat format, int jpegQuality = 95) const;
+
+    /**
+     * @brief 从常见图像文件加载。路径为 UTF-8
+     * PNG/TIFF 的 16 位灰保持 PixelUInt16；8 位灰/彩色按 PixelByte；失败返回空图
+     */
+    static HsImage load(const std::string& utf8Path, int64_t frameId = 0);
 };
 
 }

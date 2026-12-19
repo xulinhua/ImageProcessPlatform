@@ -1,6 +1,6 @@
 /**
  * @file HsCross.h
- * @brief HsCross头文件
+ * @brief 声明十字标记 HsCross，保存中心点、臂半长和转角，并提供转角在弧度、度数和系统角度单位之间的读写
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

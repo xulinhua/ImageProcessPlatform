@@ -1,6 +1,6 @@
 /**
  * @file ToolLibDlg.cpp
- * @brief ToolLibDlg实现
+ * @brief ToolLibDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

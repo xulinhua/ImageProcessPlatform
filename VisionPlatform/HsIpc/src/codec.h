@@ -19,6 +19,7 @@
 namespace HsIpc {
 
 #pragma pack(push, 1)
+/** @brief 线上的 32 字节定长帧头，小端存放 */
 struct FrameHeader {
     uint32_t magic;
     uint16_t version;
@@ -34,6 +35,7 @@ struct FrameHeader {
 
 static const uint32_t kMagic = 0x43504948u; /* 字节 48 49 50 43 */
 
+/** @brief parseFrame 解出的一帧：帧头加上各类报文可能用到的字段 */
 struct Decoded {
     FrameHeader head;
     std::string name;

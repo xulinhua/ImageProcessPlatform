@@ -27,6 +27,7 @@ TcpClientChannel::TcpClientChannel()
 {
 }
 
+// 析构时调用 close 停重连线程并释放套接字
 TcpClientChannel::~TcpClientChannel()
 {
     close();
@@ -34,7 +35,7 @@ TcpClientChannel::~TcpClientChannel()
 
 CommTransport TcpClientChannel::transport() const
 {
-    return TransportTcpClient;
+    return CommTransport::TransportTcpClient;
 }
 
 /************************************************************
@@ -151,6 +152,7 @@ void TcpClientChannel::reconnectMain()
     }
 }
 
+// 按 host/port 等参数 connectOnce；autoReconnect 时另起重连线程
 bool TcpClientChannel::open(const ParamMap& params, std::string* err)
 {
     close();
@@ -173,6 +175,7 @@ bool TcpClientChannel::open(const ParamMap& params, std::string* err)
     return ok;
 }
 
+// 停重连并 join 线程，closesocket 后清空远端与自动重连标志
 void TcpClientChannel::close()
 {
     m_stopReconnect.store(true);
@@ -235,6 +238,7 @@ bool TcpClientChannel::write(const std::string&, const CommBytes& data, int time
     return true;
 }
 
+// 从已连接套接字接收至多 maxBytes，超时或对端关闭时写 err
 CommBytes TcpClientChannel::read(const std::string&, int maxBytes, int timeoutMs, std::string* err)
 {
     CommBytes out;

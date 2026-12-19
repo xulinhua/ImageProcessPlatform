@@ -1,6 +1,6 @@
 /**
  * @file StackLayer.h
- * @brief StackLayer头文件
+ * @brief 声明结果叠层 StackLayer，保存当前帧叠加数据并管理结果图元的重建、显隐同步和命中测试
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

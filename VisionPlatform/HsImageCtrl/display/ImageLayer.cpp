@@ -1,6 +1,6 @@
 /**
  * @file ImageLayer.cpp
- * @brief ImageLayer实现
+ * @brief ImageLayer 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -9,16 +9,18 @@
 #include "ImageLayer.h"
 #include <HsCtrl/HsImageWindowTypes.h>
 namespace HsCtrl {
+// 创建图像显示项，并设为图像层深度
 ImageLayer::ImageLayer()
     : m_item(new ImageItem)
 {
-    m_item->setZValue(windowLayerZ(LayerImage));
+    m_item->setZValue(windowLayerZ(WindowLayer::LayerImage));
 }
 void ImageLayer::setFrame(const HsCommData::HsImage& frame)
 {
     m_frame = frame;
     m_item->setFrame(frame);
 }
+// 清空当前帧图像，并清除图像显示项的内容
 void ImageLayer::clear()
 {
     m_frame = HsCommData::HsImage();

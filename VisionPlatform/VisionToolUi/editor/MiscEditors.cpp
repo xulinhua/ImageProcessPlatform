@@ -1,6 +1,6 @@
 /**
  * @file MiscEditors.cpp
- * @brief MiscEditors实现
+ * @brief MiscEditors 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

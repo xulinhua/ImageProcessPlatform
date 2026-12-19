@@ -1,7 +1,16 @@
+/**
+ * @file VolumeTool.h
+ * @brief 声明体积工具，按柱体近似计算基准面以上的体积
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_Volume_TOOL_H
 #define VISION_Volume_TOOL_H
 #include "ToolBase.h"
 namespace Vision {
+/** @brief 体积工具：按柱体近似计算基准面以上的体积 */
 class VolumeTool : public ToolBase {
 public:
     std::string toolName() const;

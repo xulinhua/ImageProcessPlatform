@@ -1,3 +1,11 @@
+/**
+ * @file PlDistTool.cpp
+ * @brief PlDistTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "PlDistTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -34,6 +42,7 @@ std::vector<PortDesc> PlDistTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Logic));
     return p;
 }
+// 用参数点到输入直线求最短距离，写入元组与逻辑口
 ToolOut PlDistTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -83,6 +92,7 @@ ToolOut PlDistTool::execute(const ToolIn& in)
     out.io.logics.push_back(logic);
     return out;
 }
+// 复制点坐标等实例参数，返回新的点线距离工具
 ToolBase* PlDistTool::clone() const
 {
     PlDistTool* p = new PlDistTool();

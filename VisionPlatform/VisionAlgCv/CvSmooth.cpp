@@ -21,15 +21,18 @@ const Vision::VerNoteRaw kNotes_CvSmooth[] = {
 };
 }
 
+// 将 shot_err_ 置 HS_OK，平滑结果在流水步骤后写入 work_
 CvSmooth::CvSmooth()
 	: shot_err_(HS_OK)
 {
 }
 
+// 析构体为空
 CvSmooth::~CvSmooth()
 {
 }
 
+// 返回新建的空 CvSmooth 实例
 AlgToolBase* CvSmooth::clone() const
 {
 	return new CvSmooth();
@@ -42,7 +45,7 @@ std::string CvSmooth::tool_name() const
 
 AlgLibKind CvSmooth::alg_lib() const
 {
-	return AlgLibCv;
+	return AlgLibKind::AlgLibCv;
 }
 
 std::string CvSmooth::version() const
@@ -228,6 +231,7 @@ int CvSmooth::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
 	return HS_OK;
 }
 
+// 平滑滤波流水线：输入处理→算法→公差判定→写回结果与耗时
 int CvSmooth::execute(const AlgToolIn& in, AlgToolOut* out)
 {
 	if (out == nullptr) {

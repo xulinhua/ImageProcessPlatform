@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclFitCircle.cpp
  * @brief 三维圆拟合（PCL SACMODEL_CIRCLE3D）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclFitCircle::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，圆心半径法向在拟合时写入
 PclFitCircle::PclFitCircle() : shot_err_(0) {}
+// 析构体为空
 PclFitCircle::~PclFitCircle() {}
 
 int PclFitCircle::tool_reset()
@@ -127,9 +129,9 @@ int PclFitCircle::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -155,6 +157,7 @@ int PclFitCircle::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// RANSAC 三维圆：SACMODEL_CIRCLE3D 拟合，输出圆心、半径、平面法向与内点数
 int PclFitCircle::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

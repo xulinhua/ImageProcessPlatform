@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclCloudToDepth.cpp
  * @brief 点云投影成深度图
  * @author Hoson
@@ -25,7 +25,9 @@ std::vector<VerNote> PclCloudToDepth::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，深度图在投影后写入
 PclCloudToDepth::PclCloudToDepth() : shot_err_(0) {}
+// 析构体为空
 PclCloudToDepth::~PclCloudToDepth() {}
 
 int PclCloudToDepth::tool_reset()
@@ -119,9 +121,9 @@ int PclCloudToDepth::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -147,6 +149,7 @@ int PclCloudToDepth::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 点云投影深度：按 fx/fy/cx/cy 与宽高 cloud_to_depth，统计有效像素
 int PclCloudToDepth::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

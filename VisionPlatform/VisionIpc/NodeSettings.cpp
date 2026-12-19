@@ -46,20 +46,20 @@ bool writeAll(const std::string& path, const std::string& body)
 NodeRole roleFromText(const std::string& s)
 {
     if (s == "server") {
-        return NodeRoleServer;
+        return NodeRole::NodeRoleServer;
     }
     if (s == "client") {
-        return NodeRoleClient;
+        return NodeRole::NodeRoleClient;
     }
-    return NodeRoleStandalone;
+    return NodeRole::NodeRoleStandalone;
 }
 
 const char* roleText(NodeRole role)
 {
-    if (role == NodeRoleServer) {
+    if (role == NodeRole::NodeRoleServer) {
         return "server";
     }
-    if (role == NodeRoleClient) {
+    if (role == NodeRole::NodeRoleClient) {
         return "client";
     }
     return "standalone";
@@ -68,7 +68,7 @@ const char* roleText(NodeRole role)
 }
 
 NodeSettings::NodeSettings()
-    : role(NodeRoleStandalone)
+    : role(NodeRole::NodeRoleStandalone)
     , serverPort(9100)
     , listenPort(9100)
     , heartbeatMs(1000)
@@ -85,6 +85,7 @@ std::string NodeSettings::filePath()
     return AppPaths::dataDir() + "\\node.json";
 }
 
+// 从 node.json 读取节点设置，文件为空时保持默认值
 bool NodeSettings::load(std::string* err)
 {
     const std::string text = readAll(filePath());
@@ -117,12 +118,13 @@ bool NodeSettings::load(std::string* err)
         stationEnabled = services.stringOf("station") != "disabled";
         linkEnabled = services.stringOf("link") != "disabled";
     }
-    if (role == NodeRoleStandalone) {
+    if (role == NodeRole::NodeRoleStandalone) {
         linkEnabled = false;
     }
     return true;
 }
 
+// 把节点设置写成 node.json
 bool NodeSettings::save(std::string* err) const
 {
     JsonValue root;
@@ -152,6 +154,7 @@ bool NodeSettings::save(std::string* err) const
     return true;
 }
 
+// 构造空的部署表，方案标识和工站归属映射均为空
 DeployTable::DeployTable()
 {
 }

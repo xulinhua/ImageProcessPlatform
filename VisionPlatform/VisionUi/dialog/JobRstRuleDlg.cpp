@@ -1,6 +1,6 @@
 /**
  * @file JobRstRuleDlg.cpp
- * @brief JobRstRuleDlg实现
+ * @brief JobRstRuleDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

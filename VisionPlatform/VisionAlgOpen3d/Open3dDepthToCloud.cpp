@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Open3dDepthToCloud.cpp
  * @brief 深度图转点云（Open3D / 针孔模型）
  * @author Hoson
@@ -20,7 +20,9 @@ const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "深度图按内参转点云" } };
 }
 
 std::vector<VerNote> Open3dDepthToCloud::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 has_image_/shot_err_ 置初值，点云在深度反投影后写入
 Open3dDepthToCloud::Open3dDepthToCloud() : has_image_(false), shot_err_(0) {}
+// 析构体为空
 Open3dDepthToCloud::~Open3dDepthToCloud() {}
 
 int Open3dDepthToCloud::tool_reset()
@@ -77,8 +79,8 @@ int Open3dDepthToCloud::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -92,6 +94,7 @@ int Open3dDepthToCloud::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     *out = result_; return shot_err_;
 }
 
+// 深度转点云：优先 depth_to_cloud，否则有序云 organized_depth_to_cloud
 int Open3dDepthToCloud::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) return HS_ERR_NULL;

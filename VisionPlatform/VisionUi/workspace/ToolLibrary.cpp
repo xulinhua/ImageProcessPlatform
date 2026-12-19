@@ -1,6 +1,6 @@
 /**
  * @file ToolLibrary.cpp
- * @brief ToolLibrary实现
+ * @brief ToolLibrary 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -48,6 +48,61 @@ QColor categoryBadgeColor(ToolType ty)
     return QColor(0xEE, 0xEE, 0xEE);
 }
 
+// 工具库顶层大类：2D 工具、3D 工具、AI 工具
+enum class ToolFamily {
+    ToolFamily2D = 0,
+    ToolFamily3D,
+    ToolFamilyAi,
+    ToolFamilyCount
+};
+
+// 按 ToolType 归入顶层大类。三维大类进 3D，深度学习进 AI，其余进 2D
+ToolFamily toolFamilyOf(ToolType ty)
+{
+    switch (ty) {
+    case ToolType::Acquire3D:
+    case ToolType::Prepare3D:
+    case ToolType::Locate3D:
+    case ToolType::Measure3D:
+    case ToolType::Detect3D:
+    case ToolType::Calib3D:
+        return ToolFamily::ToolFamily3D;
+    case ToolType::Infer:
+        return ToolFamily::ToolFamilyAi;
+    default:
+        return ToolFamily::ToolFamily2D;
+    }
+}
+
+// 顶层大类显示名
+const char* toolFamilyTitle(ToolFamily fam)
+{
+    switch (fam) {
+    case ToolFamily::ToolFamily3D: return "3D工具";
+    case ToolFamily::ToolFamilyAi: return "AI工具";
+    default:           return "2D工具";
+    }
+}
+
+// 顶层大类底色
+QColor toolFamilyBadgeColor(ToolFamily fam)
+{
+    switch (fam) {
+    case ToolFamily::ToolFamily3D: return QColor(0xE0, 0xF7, 0xFA);
+    case ToolFamily::ToolFamilyAi: return QColor(0xFC, 0xE4, 0xEC);
+    default:           return QColor(0xE3, 0xF2, 0xFD);
+    }
+}
+
+// 顶层大类图标键
+int toolFamilyIconKey(ToolFamily fam)
+{
+    switch (fam) {
+    case ToolFamily::ToolFamily3D: return static_cast<int>(ToolTreeIconKey::ToolTreeIconLocate);
+    case ToolFamily::ToolFamilyAi: return static_cast<int>(ToolTreeIconKey::ToolTreeIconDetect);
+    default:           return static_cast<int>(ToolTreeIconKey::ToolTreeIconCamera);
+    }
+}
 } // namespace
 
 // 按 ToolType 填父节点，再把每个已注册具体工具挂到对应类型下
@@ -62,6 +117,16 @@ void fillRegisteredToolTree(QTreeWidget* lib, bool withFlowStructure)
     const int nShow = toolTypeDisplayCount();
     std::vector<QTreeWidgetItem*> cats;
     cats.resize(static_cast<size_t>(nType), 0);
+    // 顶层先放 2D 工具、3D 工具、AI 工具三个大类
+    QTreeWidgetItem* fams[ToolFamily::ToolFamilyCount] = { 0, 0, 0 };
+    for (int f = 0; f < static_cast<int>(ToolFamily::ToolFamilyCount); ++f) {
+        const ToolFamily fam = static_cast<ToolFamily>(f);
+        QTreeWidgetItem* fi = new QTreeWidgetItem(
+            lib, QStringList(T(toolFamilyTitle(fam))));
+        fi->setIcon(0, badgeVisionIcon(toolTreeIcon(toolFamilyIconKey(fam)), toolFamilyBadgeColor(fam), 20));
+        fams[f] = fi;
+    }
+
     for (int i = 0; i < nShow; ++i) {
         const ToolType ty = toolTypeDisplayAt(i);
         const int idx = toolTypeToInt(ty);
@@ -69,7 +134,7 @@ void fillRegisteredToolTree(QTreeWidget* lib, bool withFlowStructure)
             continue;
         }
         QTreeWidgetItem* cat = new QTreeWidgetItem(
-            lib, QStringList(QString::fromUtf8(toolTypeTitle(ty).c_str())));
+            fams[static_cast<int>(toolFamilyOf(ty))], QStringList(QString::fromUtf8(toolTypeTitle(ty).c_str())));
         const int key = toolTreeIconKeyForType(ty);
         const QIcon raw = toolTreeIcon(key);
         cat->setIcon(0, badgeVisionIcon(raw, categoryBadgeColor(ty), 20));
@@ -96,16 +161,16 @@ void fillRegisteredToolTree(QTreeWidget* lib, bool withFlowStructure)
     // 流程结构节点，UserRole 为 group.parallel / group.if / group.loop
     if (withFlowStructure) {
         QTreeWidgetItem* st = new QTreeWidgetItem(lib, QStringList(T("流程结构")));
-        st->setIcon(0, badgeVisionIcon(toolTreeIcon(ToolTreeIconParallel), QColor(0xE3, 0xF2, 0xFD), 20));
+        st->setIcon(0, badgeVisionIcon(toolTreeIcon(static_cast<int>(ToolTreeIconKey::ToolTreeIconParallel)), QColor(0xE3, 0xF2, 0xFD), 20));
         QTreeWidgetItem* pg = new QTreeWidgetItem(st, QStringList(T("并行组")));
         pg->setData(0, Qt::UserRole, QLatin1String("group.parallel"));
-        pg->setIcon(0, toolTreeIcon(ToolTreeIconParallel));
+        pg->setIcon(0, toolTreeIcon(static_cast<int>(ToolTreeIconKey::ToolTreeIconParallel)));
         QTreeWidgetItem* ig = new QTreeWidgetItem(st, QStringList(T("条件组 If/Else")));
         ig->setData(0, Qt::UserRole, QLatin1String("group.if"));
-        ig->setIcon(0, toolTreeIcon(ToolTreeIconIf));
+        ig->setIcon(0, toolTreeIcon(static_cast<int>(ToolTreeIconKey::ToolTreeIconIf)));
         QTreeWidgetItem* lg = new QTreeWidgetItem(st, QStringList(T("循环组")));
         lg->setData(0, Qt::UserRole, QLatin1String("group.loop"));
-        lg->setIcon(0, toolTreeIcon(ToolTreeIconBranch));
+        lg->setIcon(0, toolTreeIcon(static_cast<int>(ToolTreeIconKey::ToolTreeIconBranch)));
     }
     // 组合工具按作用域分两类，UserRole 为 composite:作用域:id
     QTreeWidgetItem* libCat = new QTreeWidgetItem(lib, QStringList(QString::fromUtf8("独立组合工具")));
@@ -115,7 +180,7 @@ void fillRegisteredToolTree(QTreeWidget* lib, bool withFlowStructure)
         if (!defs[i]) {
             continue;
         }
-        QTreeWidgetItem* parent = defs[i]->scope == CompositeLibrary ? libCat : solCat;
+        QTreeWidgetItem* parent = defs[i]->scope == CompositeScope::CompositeLibrary ? libCat : solCat;
         QTreeWidgetItem* it = new QTreeWidgetItem(parent, QStringList(qs(defs[i]->name)));
         const QString key = QLatin1String("composite:")
             + QString::number(static_cast<int>(defs[i]->scope))

@@ -16,7 +16,7 @@
 ## 工具版本
 
 - 接口：`ToolBase::version()`，写入 `ToolDesc.version`
-- 默认 `"1.0.0"`；采集工具用 `VISION_MODULE_GRABFILE_VERSION`，算法基类工具用 `VISION_MODULE_ALGOBASE_VERSION`
+- 默认 `"1.0.0"`；采集工具用 `VISION_MODULE_CAMVIRTUAL_VERSION`，算法基类工具用 `VISION_MODULE_ALGOBASE_VERSION`
 - 某工具行为不兼容升级时，只改该工具的 `version()`，并在发布说明写一句
 
 ## 方案文件
@@ -25,4 +25,4 @@
 
 ## 数据目录
 
-一律相对 exe：`exeDir/data/`（含 `logs/`、`solutions/`、`users.json`、`settings.json`），不使用 `%LOCALAPPDATA%`。
+一律相对 exe：`exeDir/data/`（含 `logs/`、`solutions/`、`auth.db`、`settings.json`），不使用 `%LOCALAPPDATA%`。

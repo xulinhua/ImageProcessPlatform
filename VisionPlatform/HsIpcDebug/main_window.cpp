@@ -85,6 +85,7 @@ void MainWindow::useExeIcon()
     setWindowIcon(icon);
 }
 
+// 设置窗口图标和标题，创建打开面板、组包面板和会话工作线程，搭好左侧面板、图像预览、日志表和状态栏，连接按钮、定时取消息和心跳，并建立菜单
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , m_sawOpen(false)
@@ -210,6 +211,7 @@ MainWindow::MainWindow(QWidget* parent)
     resize(1080, 700);
 }
 
+// 停止心跳定时器和取消息定时器，请求会话工作线程关闭并释放它
 MainWindow::~MainWindow()
 {
     m_heartbeat->stop();

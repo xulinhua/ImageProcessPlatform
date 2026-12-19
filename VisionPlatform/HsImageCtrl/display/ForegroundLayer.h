@@ -1,6 +1,6 @@
 /**
  * @file ForegroundLayer.h
- * @brief ForegroundLayer头文件
+ * @brief 声明叠加文字条目 DrawInfoEntry 和前景层 ForegroundLayer，保存叠加文字、信息条文本与 HUD 开关
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

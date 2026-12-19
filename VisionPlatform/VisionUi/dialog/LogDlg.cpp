@@ -1,6 +1,6 @@
 /**
  * @file LogDlg.cpp
- * @brief LogDlg实现
+ * @brief LogDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -132,14 +132,14 @@ LogDlg::LogDlg(Session* session, QWidget* parent)
 // 有删除权限才允许勾选删除
 bool LogDlg::canManage() const
 {
-    return m_session && m_session->has(PermManageLogs);
+    return m_session && m_session->has(Perm::PermManageLogs);
 }
 
 // 查询当前日期范围
 void LogDlg::onRefresh()
 {
-    fillTable(m_opTable, LogKindOp);
-    fillTable(m_dbgTable, LogKindDebug);
+    fillTable(m_opTable, LogKind::LogKindOp);
+    fillTable(m_dbgTable, LogKind::LogKindDebug);
     fillFiles();
 }
 
@@ -190,8 +190,8 @@ void LogDlg::fillFiles()
     const std::vector<LogFileInfo> files = LogMgr::listFiles();
     for (size_t i = 0; i < files.size(); ++i) {
         const LogFileInfo& fi = files[i];
-        const QString kind = (fi.kind == LogKindDebug) ? T("调试")
-            : (fi.kind == LogKindRun ? T("运行") : T("操作"));
+        const QString kind = (fi.kind == LogKind::LogKindDebug) ? T("调试")
+            : (fi.kind == LogKind::LogKindRun ? T("运行") : T("操作"));
         QListWidgetItem* it = new QListWidgetItem(kind + QLatin1String("  ") + qs(fi.fileName), m_files);
         it->setData(Qt::UserRole, qs(fi.path));
         if (manage) {

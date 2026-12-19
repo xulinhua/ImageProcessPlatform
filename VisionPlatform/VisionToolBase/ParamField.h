@@ -1,6 +1,6 @@
 /**
  * @file ParamField.h
- * @brief ParamField头文件
+ * @brief ParamField 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

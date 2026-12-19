@@ -1,3 +1,11 @@
+/**
+ * @file FitCylinderTool.cpp
+ * @brief FitCylinderTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "FitCylinderTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -31,6 +39,7 @@ PortDesc inlier(PortDir::Out, PortData::Cloud); inlier.slot.name = "inlier"; p.p
 p.push_back(PortDesc(PortDir::Out, PortData::Tuple)); p.push_back(PortDesc(PortDir::Out, PortData::Logic));
     return p;
 }
+// 执行
 ToolOut FitCylinderTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
@@ -39,6 +48,7 @@ ToolOut FitCylinderTool::execute(const ToolIn& in)
     if (out.errCode == HS_ERR_NO_ALG) { out.message = "鎷熷悎鍦嗘煴"; }
     return out;
 }
+// 克隆
 ToolBase* FitCylinderTool::clone() const
 {
     FitCylinderTool* p = new FitCylinderTool();

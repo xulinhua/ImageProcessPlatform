@@ -1,6 +1,6 @@
 /**
  * @file HsContour.h
- * @brief HsContour头文件
+ * @brief 声明二维轮廓 HsContour，保存图像坐标点列、闭合标志及可选的每点切向角和边缘响应，并提供点的读写与追加、包围盒和角度单位换算
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

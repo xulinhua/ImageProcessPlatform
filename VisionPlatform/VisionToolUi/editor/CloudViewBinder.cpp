@@ -13,6 +13,7 @@
 
 namespace Vision {
 
+// 把工具输出的点云、三维形状和位姿显示到点云窗口，按需切换到三维视图
 bool CloudViewBinder::apply(HsCtrl::HsViewShell* shell, const ToolIo& io, bool switchTo3d)
 {
     if (!shell) {
@@ -52,25 +53,25 @@ bool CloudViewBinder::apply(HsCtrl::HsViewShell* shell, const ToolIo& io, bool s
         HsCtrl::HsCloudShape s;
         switch (io.shapes3[i].kind) {
         case Shape3Kind::Plane:
-            s.kind = HsCtrl::HsCloudShape::Plane;
+            s.kind = HsCtrl::HsCloudShape::Kind::Plane;
             s.plane = io.shapes3[i].plane;
             break;
         case Shape3Kind::Box:
-            s.kind = HsCtrl::HsCloudShape::Box;
+            s.kind = HsCtrl::HsCloudShape::Kind::Box;
             s.box = io.shapes3[i].box;
             break;
         case Shape3Kind::Sphere:
-            s.kind = HsCtrl::HsCloudShape::Sphere;
+            s.kind = HsCtrl::HsCloudShape::Kind::Sphere;
             s.sphere = io.shapes3[i].sphere;
             break;
         case Shape3Kind::Cylinder:
             continue;
         case Shape3Kind::Line:
-            s.kind = HsCtrl::HsCloudShape::Line;
+            s.kind = HsCtrl::HsCloudShape::Kind::Line;
             s.line = io.shapes3[i].line;
             break;
         case Shape3Kind::Circle:
-            s.kind = HsCtrl::HsCloudShape::Circle;
+            s.kind = HsCtrl::HsCloudShape::Kind::Circle;
             s.circle = io.shapes3[i].circle;
             break;
         default:
@@ -88,7 +89,7 @@ bool CloudViewBinder::apply(HsCtrl::HsViewShell* shell, const ToolIo& io, bool s
 
     if (switchTo3d) {
         shell->setCloudModeEnabled(true);
-        shell->setViewMode(HsCtrl::ViewModeCloud3D);
+        shell->setViewMode(HsCtrl::ViewMode::ViewModeCloud3D);
     }
     return true;
 }

@@ -1,6 +1,6 @@
 /**
  * @file VisionAuthExport.h
- * @brief VisionAuthExport头文件
+ * @brief 声明认证模块导出宏 VISION_AUTH_API，按是否编译本库选择导出或导入
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

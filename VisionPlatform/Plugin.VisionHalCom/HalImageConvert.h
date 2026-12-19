@@ -1,6 +1,6 @@
 /**
  * @file HalImageConvert.h
- * @brief HalImageConvert头文件
+ * @brief 声明 Halcon 插件中 HsImage 与 Halcon 图像对象之间的转换函数、输入图像的选取转换函数和异常说明函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

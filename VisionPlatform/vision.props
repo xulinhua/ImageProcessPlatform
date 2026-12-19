@@ -66,15 +66,15 @@
         $(SolutionDir)VisionToolUi\debug;
         $(SolutionDir)VisionToolUi\register;
         $(SolutionDir)VisionAlgHal;
-        $(SolutionDir)VisionGrabFile;
-        $(SolutionDir)VisionGrabFile\grabber;
-        $(SolutionDir)VisionGrabFile\camera;
+        $(SolutionDir)VisionCamVirtual;$(SolutionDir)VisionCam;
+        $(SolutionDir)VisionCamVirtual\source;
+        $(SolutionDir)VisionCamVirtual\camera;
         $(SolutionDir)third_party\stb;
         %(AdditionalIncludeDirectories)
       </AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)third_party\VisionLicense\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)HsCommData\bin\$(Platform)\$(Configuration);$(SolutionDir)third_party\VisionLicense\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>HsCommData.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>

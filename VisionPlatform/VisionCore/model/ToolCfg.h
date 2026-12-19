@@ -1,6 +1,6 @@
 /**
  * @file ToolCfg.h
- * @brief ToolCfg头文件
+ * @brief ToolCfg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -48,7 +48,7 @@ struct ToolLink {
         , routeCustom(false)
         , index(-1)
         , use(RegionUse::Normal)
-        , origin(LinkOriginManual)
+        , origin(ToolLinkOrigin::LinkOriginManual)
     {}
 };
 

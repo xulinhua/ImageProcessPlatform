@@ -1,3 +1,11 @@
+/**
+ * @file Diff.cpp
+ * @brief Diff 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Open3dDiff.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -19,6 +27,7 @@ std::vector<VerNote> Open3dDiff::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 点云差分入口：当前实现为可选体素下采样后输出点云
 int Open3dDiff::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

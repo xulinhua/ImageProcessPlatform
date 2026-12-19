@@ -1,6 +1,6 @@
 /**
  * @file ToolParaBase.cpp
- * @brief ToolParaBase实现
+ * @brief ToolParaBase 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -100,7 +100,7 @@ bool ToolParaBase::adaptParam(ToolParam* src, const std::string& oldVer, const s
     }
     const std::string goal = firstVer(newVer.empty() ? std::string(paraVersion()) : newVer);
     std::string at = firstVer(oldVer.empty() ? src->paraVersion : oldVer);
-    const AdaptDir dir = cmpVer(at, goal) <= 0 ? AdaptUpgrade : AdaptDowngrade;
+    const AdaptDir dir = cmpVer(at, goal) <= 0 ? AdaptDir::AdaptUpgrade : AdaptDir::AdaptDowngrade;
     int guard = 0;
     while (cmpVer(at, goal) != 0 && guard < 32) {
         ++guard;
@@ -112,8 +112,8 @@ bool ToolParaBase::adaptParam(ToolParam* src, const std::string& oldVer, const s
             }
             const std::string from = normVer(step.fromVer);
             const std::string to = normVer(step.toVer);
-            const bool forward = (dir == AdaptUpgrade && from == at && cmpVer(to, at) > 0 && cmpVer(to, goal) <= 0);
-            const bool backward = (dir == AdaptDowngrade && to == at && cmpVer(from, at) < 0 && cmpVer(from, goal) >= 0);
+            const bool forward = (dir == AdaptDir::AdaptUpgrade && from == at && cmpVer(to, at) > 0 && cmpVer(to, goal) <= 0);
+            const bool backward = (dir == AdaptDir::AdaptDowngrade && to == at && cmpVer(from, at) < 0 && cmpVer(from, goal) >= 0);
             if (!forward && !backward) {
                 continue;
             }
@@ -149,7 +149,7 @@ void ToolParaBase::preview(const std::string& fromVer, const std::string& toVer,
     }
     const std::string goal = firstVer(toVer);
     std::string at = firstVer(fromVer);
-    const AdaptDir dir = cmpVer(at, goal) <= 0 ? AdaptUpgrade : AdaptDowngrade;
+    const AdaptDir dir = cmpVer(at, goal) <= 0 ? AdaptDir::AdaptUpgrade : AdaptDir::AdaptDowngrade;
     int guard = 0;
     while (names && cmpVer(at, goal) != 0 && guard < 32) {
         ++guard;
@@ -161,8 +161,8 @@ void ToolParaBase::preview(const std::string& fromVer, const std::string& toVer,
             }
             const std::string from = normVer(step.fromVer);
             const std::string to = normVer(step.toVer);
-            const bool forward = (dir == AdaptUpgrade && from == at && cmpVer(to, at) > 0 && cmpVer(to, goal) <= 0);
-            const bool backward = (dir == AdaptDowngrade && to == at && cmpVer(from, at) < 0 && cmpVer(from, goal) >= 0);
+            const bool forward = (dir == AdaptDir::AdaptUpgrade && from == at && cmpVer(to, at) > 0 && cmpVer(to, goal) <= 0);
+            const bool backward = (dir == AdaptDir::AdaptDowngrade && to == at && cmpVer(from, at) < 0 && cmpVer(from, goal) >= 0);
             if (!forward && !backward) {
                 continue;
             }

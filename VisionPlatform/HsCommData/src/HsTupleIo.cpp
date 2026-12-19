@@ -1,6 +1,6 @@
 /**
  * @file HsTupleIo.cpp
- * @brief HsTupleIo实现
+ * @brief HsTupleIo 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -131,13 +131,13 @@ void HsTuple::writeTuple(const char* fileName) const
             double d = 0.0;
             std::string text;
             if (getLong(i, &li)) {
-                putI32(f, static_cast<int32_t>(ElemLong), proc);
+                putI32(f, static_cast<int32_t>(TupleElemKind::ElemLong), proc);
                 putI64(f, li, proc);
             } else if (getDouble(i, &d)) {
-                putI32(f, static_cast<int32_t>(ElemDouble), proc);
+                putI32(f, static_cast<int32_t>(TupleElemKind::ElemDouble), proc);
                 putF64(f, d, proc);
             } else if (getString(i, &text)) {
-                putI32(f, static_cast<int32_t>(ElemString), proc);
+                putI32(f, static_cast<int32_t>(TupleElemKind::ElemString), proc);
                 putStr(f, text, proc);
             } else {
                 failTupleFile(proc, HS_ERR_TYPE);
@@ -180,11 +180,11 @@ void HsTuple::readTuple(const char* fileName)
         HsTuple out;
         for (int32_t i = 0; i < n; ++i) {
             const int32_t kind = getI32(f, proc);
-            if (kind == ElemLong) {
+            if (static_cast<int>(kind) == static_cast<int>(TupleElemKind::ElemLong)) {
                 out.append(getI64(f, proc));
-            } else if (kind == ElemDouble) {
+            } else if (static_cast<int>(kind) == static_cast<int>(TupleElemKind::ElemDouble)) {
                 out.append(getF64(f, proc));
-            } else if (kind == ElemString) {
+            } else if (static_cast<int>(kind) == static_cast<int>(TupleElemKind::ElemString)) {
                 out.append(getStr(f, proc));
             } else {
                 failTupleFile(proc, HS_ERR_FILE_FORMAT);

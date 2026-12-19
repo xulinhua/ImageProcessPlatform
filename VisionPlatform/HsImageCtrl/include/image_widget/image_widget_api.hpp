@@ -425,7 +425,7 @@ private:
   /// 跨线程 pending 里的原始深度，供 Ctrl 小窗显示距离
   struct PendingDepthProbe
   {
-    enum Kind { None = 0, U16, F32, F64 };
+    enum class Kind { None = 0, U16, F32, F64 };
     Kind kind;
     int w;
     int h;
@@ -433,7 +433,7 @@ private:
     std::vector<float> f32;
     std::vector<double> f64;
     PendingDepthProbe()
-    : kind(None),
+    : kind(Kind::None),
       w(0),
       h(0)
     {

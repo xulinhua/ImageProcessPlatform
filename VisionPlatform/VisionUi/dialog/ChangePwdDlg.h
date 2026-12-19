@@ -1,6 +1,6 @@
 /**
  * @file ChangePwdDlg.h
- * @brief ChangePwdDlg头文件
+ * @brief ChangePwdDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

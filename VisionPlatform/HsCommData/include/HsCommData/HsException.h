@@ -1,6 +1,6 @@
 /**
  * @file HsException.h
- * @brief HsException头文件
+ * @brief 声明接口异常 HsException 和元组访问异常 HsTupleAccessException，保存错误码、说明、算子名、附加错误信息和用户元组，并声明按系统异常方式处理异常的 raiseException
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

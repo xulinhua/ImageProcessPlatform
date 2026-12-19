@@ -1,6 +1,6 @@
 /**
  * @file ToolRstPanel.cpp
- * @brief ToolRstPanel实现
+ * @brief ToolRstPanel 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -30,7 +30,7 @@ namespace Vision {
 
 namespace {
 
-enum RunStatusKind {
+enum class RunStatusKind {
     RunStatusNone = 0,   ///< 未选中 / 无上下文
     RunStatusPending,    ///< 未运行
     RunStatusOk,         ///< OK
@@ -45,15 +45,15 @@ static void applyRunStatusLabel(QLabel* lab, RunStatusKind kind)
     }
     lab->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     switch (kind) {
-    case RunStatusOk:
+    case RunStatusKind::RunStatusOk:
         lab->setStyleSheet(
             QLatin1String("QLabel { color:#2e7d32; font-weight:bold; padding:2px 0; }"));
         break;
-    case RunStatusNg:
+    case RunStatusKind::RunStatusNg:
         lab->setStyleSheet(
             QLatin1String("QLabel { color:#c62828; font-weight:bold; padding:2px 0; }"));
         break;
-    case RunStatusPending:
+    case RunStatusKind::RunStatusPending:
         lab->setStyleSheet(
             QLatin1String("QLabel { color:#546e7a; padding:2px 0; }"));
         break;
@@ -214,7 +214,7 @@ void ToolRstPanel::refresh(Solution* sol, ToolCfg* tool, Job* job, const ToolOut
     if (!tool) {
         m_toolLab->setText(T("选中工具"));
         m_statusLab->setText(T("状态：") + T("未选中"));
-        applyRunStatusLabel(m_statusLab, RunStatusNone);
+        applyRunStatusLabel(m_statusLab, RunStatusKind::RunStatusNone);
         m_msgLab->clear();
         fillOutputTable(ParamMap(), 0);
         return;
@@ -265,7 +265,7 @@ void ToolRstPanel::refresh(Solution* sol, ToolCfg* tool, Job* job, const ToolOut
 
     if (!hasStatus) {
         m_statusLab->setText(T("状态：") + T("未运行"));
-        applyRunStatusLabel(m_statusLab, RunStatusPending);
+        applyRunStatusLabel(m_statusLab, RunStatusKind::RunStatusPending);
         m_msgLab->setText(T("点「运行本工具」或「运行本流程」查看结果。"));
     } else {
         const QString stText = ok ? T("OK") : T("NG");
@@ -274,7 +274,7 @@ void ToolRstPanel::refresh(Solution* sol, ToolCfg* tool, Job* job, const ToolOut
             line += QLatin1String("    ") + T("耗时：") + QString::number(ms) + T(" ms");
         }
         m_statusLab->setText(line);
-        applyRunStatusLabel(m_statusLab, ok ? RunStatusOk : RunStatusNg);
+        applyRunStatusLabel(m_statusLab, ok ? RunStatusKind::RunStatusOk : RunStatusKind::RunStatusNg);
         m_msgLab->setText(msg.isEmpty() ? T("（无说明）") : msg);
     }
     fillOutputTable(values, tool);
@@ -306,7 +306,7 @@ void ToolRstPanel::refreshJob(Solution* sol, const JobCfg* jobConfig, Job* job,
     if (!jobConfig) {
         m_toolLab->setText(T("选中流程"));
         m_statusLab->setText(T("状态：") + T("未选中"));
-        applyRunStatusLabel(m_statusLab, RunStatusNone);
+        applyRunStatusLabel(m_statusLab, RunStatusKind::RunStatusNone);
         m_msgLab->clear();
         fillOutputTable(ParamMap(), 0);
         return;
@@ -344,7 +344,7 @@ void ToolRstPanel::refreshJob(Solution* sol, const JobCfg* jobConfig, Job* job,
 
     if (!hasStatus) {
         m_statusLab->setText(T("状态：") + T("未运行"));
-        applyRunStatusLabel(m_statusLab, RunStatusPending);
+        applyRunStatusLabel(m_statusLab, RunStatusKind::RunStatusPending);
         m_msgLab->setText(T("点「运行本流程」查看本流程全部工具输出。"));
     } else {
         const QString stText = jobOk ? T("OK") : T("NG");
@@ -355,7 +355,7 @@ void ToolRstPanel::refreshJob(Solution* sol, const JobCfg* jobConfig, Job* job,
         line += QString::fromUtf8("    (") + QString::number(okCount)
             + QLatin1Char('/') + QString::number(ranCount) + T(" 工具 OK") + QLatin1Char(')');
         m_statusLab->setText(line);
-        applyRunStatusLabel(m_statusLab, jobOk ? RunStatusOk : RunStatusNg);
+        applyRunStatusLabel(m_statusLab, jobOk ? RunStatusKind::RunStatusOk : RunStatusKind::RunStatusNg);
         m_msgLab->setText(msg.isEmpty() ? T("（无说明）") : msg);
     }
 

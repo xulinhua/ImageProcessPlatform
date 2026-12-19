@@ -1,6 +1,6 @@
 /**
  * @file AppSettings.h
- * @brief AppSettings头文件
+ * @brief 声明本机设置，保存主题、语言、自动登录、启动与关闭偏好和权限勾选
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,15 +18,15 @@
 namespace Vision {
 
 /** @brief 启动后默认进入的主界面模式（本机偏好） */
-enum StartupAppMode {
+enum class StartupAppMode {
     StartupModeDesign = 0,  ///< 设计态
     StartupModeRuntime = 1  ///< 运行态
 };
 
-/** @brief 关闭主窗口时的行为（托盘项预留） */
-enum CloseMainWindowAction {
+/** @brief 关闭主窗口时的行为 */
+enum class CloseMainWindowAction {
     CloseActionExit = 0,         ///< 退出程序
-    CloseActionMinimizeTray = 1  ///< 最小化到托盘（首版未实现，UI 灰显）
+    CloseActionMinimizeTray = 1  ///< 最小化到托盘（非 --console 且本机设置选择此项时生效）
 };
 
 /**
@@ -62,12 +62,12 @@ struct VISION_AUTH_API AppSettings {
         : autoLoginOperator(false)
         , themeId("industrial")
         , language("zh-CN")
-        , startupMode(StartupModeDesign)
-        , closeAction(CloseActionExit)
+        , startupMode(StartupAppMode::StartupModeDesign)
+        , closeAction(CloseMainWindowAction::CloseActionExit)
         , popupJobOk(false)
         , popupJobNg(false)
         , popupJobException(false)
-        , permScope(PermScopeUnified)
+        , permScope(static_cast<int>(PermScope::PermScopeUnified))
     {}
 
     /** @brief 清掉树上的勾选，页面项回到内置默认 */

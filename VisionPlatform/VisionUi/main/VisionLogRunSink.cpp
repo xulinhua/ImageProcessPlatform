@@ -1,6 +1,6 @@
 /**
  * @file VisionLogRunSink.cpp
- * @brief VisionLogRunSink实现
+ * @brief VisionLogRunSink 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -14,7 +14,7 @@ namespace Vision {
 
 // 默认 Info 起落盘
 VisionLogRunSink::VisionLogRunSink()
-    : m_minLevel(RunLogInfo)
+    : m_minLevel(RunLogLevel::RunLogInfo)
 {
 }
 
@@ -54,9 +54,9 @@ void VisionLogRunSink::onRunLog(const RunLogEvent& ev)
         target += ev.toolId.toString();
     }
     std::string result = "ok";
-    if (ev.level == RunLogWarn) {
+    if (ev.level == RunLogLevel::RunLogWarn) {
         result = "warn";
-    } else if (ev.level == RunLogError) {
+    } else if (ev.level == RunLogLevel::RunLogError) {
         result = "fail";
     }
     LogMgr::appendDebug(m_user, m_role, "run_log", target, ev.formatLine(), result);

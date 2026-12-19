@@ -1,6 +1,6 @@
 /**
  * @file CalibMapPoseTool.h
- * @brief CalibMapPoseTool头文件
+ * @brief 声明位姿换算工具，把像素位姿转到毫米
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,1 +1,9 @@
-﻿// moved to /Open3dDownsample.cpp
+/**
+ * @file Open3dDownsample.cpp
+ * @brief Open3dDownsample 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+// moved to /Open3dDownsample.cpp

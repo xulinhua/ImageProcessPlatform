@@ -1,6 +1,6 @@
 /**
  * @file ToolIo.h
- * @brief ToolIo头文件
+ * @brief ToolIo 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -28,7 +28,7 @@
 namespace Vision {
 
 /** @brief 日志还是调试记录。数值与 LogKind 一致 */
-enum ToolTraceKind {
+enum class ToolTraceKind {
     ToolTraceLog = 0, ///< 操作日志
     ToolTraceDebug    ///< 调试记录
 };
@@ -57,7 +57,7 @@ struct NativeRef {
     AlgLibKind algLib; ///< 原生对象所属库
     void* ptr;           ///< 同库自行转换；跨库和界面只用旁边的 Hs 对象
     /** @brief 空指针 */
-    NativeRef() : algLib(AlgLibHal), ptr(nullptr) {}
+    NativeRef() : algLib(AlgLibKind::AlgLibHal), ptr(nullptr) {}
 };
 
 /** @class PortImage @brief 带口名的一张图 */
@@ -241,7 +241,7 @@ struct ToolIn {
     std::map<std::string, ParamMap> refValues;         ///< 其他工具数值，键为工具 id
     std::map<std::string, std::string> refNames;       ///< 其他工具显示名，键为工具 id
     /** @brief 自动模式、无参数对象、Halcon 库、ROI 未解析 */
-    ToolIn() : mode(RunMode::Auto), toolParam(nullptr), algLib(AlgLibHal), ownRoisResolved(false) {}
+    ToolIn() : mode(RunMode::Auto), toolParam(nullptr), algLib(AlgLibKind::AlgLibHal), ownRoisResolved(false) {}
 };
 
 
@@ -255,7 +255,7 @@ struct ToolTrace {
     std::string action;   ///< 短键
     std::string detail;   ///< 正文
     /** @brief 信息级操作日志 */
-    ToolTrace() : level(2), kind(ToolTraceLog) {}
+    ToolTrace() : level(2), kind(ToolTraceKind::ToolTraceLog) {}
 };
 
 /**

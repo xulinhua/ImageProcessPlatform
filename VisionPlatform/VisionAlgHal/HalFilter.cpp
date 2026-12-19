@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalFilter.cpp
  * @brief 图像滤波流水。增强、平滑和灰度形态学按步骤做（Halcon）
  * @author Hoson
@@ -37,7 +37,8 @@ HalFilter::FilterStep::FilterStep()
 }
 
 std::string HalFilter::tool_name() const { return kName; }
-AlgLibKind HalFilter::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalFilter::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 返回新建的 HalFilter 副本
 AlgToolBase* HalFilter::clone() const { return new HalFilter(); }
 std::string HalFilter::version() const { return kVer; }
 std::vector<VerNote> HalFilter::version_notes() const
@@ -45,6 +46,7 @@ std::vector<VerNote> HalFilter::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 清零宽高与错误码，并生成空的输入图与结果图 Halcon 对象
 HalFilter::HalFilter()
     : img_w_(0)
     , img_h_(0)
@@ -54,14 +56,17 @@ HalFilter::HalFilter()
     HalconCpp::GenEmptyObj(&result_image_);
 }
 
+// 无需显式清理，成员 HObject 随对象销毁
 HalFilter::~HalFilter()
 {
 }
 
+// 预留：按路径加载滤波工具状态（当前为空实现）
 void HalFilter::init(const std::string&)
 {
 }
 
+// 预留：把滤波工具状态写到路径（当前为空实现）
 void HalFilter::save(const std::string&)
 {
 }
@@ -468,7 +473,7 @@ int HalFilter::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
             *out = result;
             return HS_ERR_OPERATOR;
         }
-        result.image.native.algLib = AlgLibHal;
+        result.image.native.algLib = AlgLibKind::AlgLibHal;
         result.image.native.ptr = &result_image_;
         result.values.insert(FilterKey::outWidth, result.image.image.width);
         result.values.insert(FilterKey::outHeight, result.image.image.height);
@@ -500,6 +505,7 @@ int HalFilter::action(const std::string& id, const AlgToolIn& in, AlgToolOut* ou
     return execute(in, out);
 }
 
+// 图像滤波流水线：复位→输入处理→算法→公差判定→写回结果与耗时
 int HalFilter::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

@@ -1,9 +1,18 @@
-﻿#ifndef VISION_TOOLPARACROP_H
+/**
+ * @file ToolParaCrop.hpp
+ * @brief PCL 插件中点云裁剪的参数类型，保存包围盒下限 minX、minY、minZ 和上限 maxX、maxY、maxZ
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#ifndef VISION_TOOLPARACROP_H
 #define VISION_TOOLPARACROP_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief PCL 裁剪插件中运行参数的键名：包围盒下限 minX、minY、minZ，上限 maxX、maxY、maxZ */
 struct CropKey {
     static constexpr const char* minX = "minX";
     static constexpr const char* minY = "minY";
@@ -12,10 +21,12 @@ struct CropKey {
     static constexpr const char* maxY = "maxY";
     static constexpr const char* maxZ = "maxZ";
 };
+/** @brief PCL 裁剪插件的参数对象，从 ToolParam 的 run 段读出包围盒范围 */
 class ToolParaCrop : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaCrop"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief PCL 裁剪的运行参数：包围盒下限 minX、minY、minZ 默认 -1e9，上限 maxX、maxY、maxZ 默认 1e9 */
     struct Run {
         double minX;
         double minY;

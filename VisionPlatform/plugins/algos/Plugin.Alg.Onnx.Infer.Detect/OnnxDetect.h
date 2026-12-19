@@ -22,7 +22,7 @@ public:
     /** @brief 挂到 infer.detect 工具壳 */
     std::string toolName() const { return "infer.detect"; }
     /** @brief 算法库为 ONNX */
-    AlgLibKind algLib() const { return AlgLibOnnx; }
+    AlgLibKind algLib() const { return AlgLibKind::AlgLibOnnx; }
     /** @brief 算法版本号 */
     std::string version() const { return std::string("1.0.0.0"); }
     /** @brief 版本变更记录 */

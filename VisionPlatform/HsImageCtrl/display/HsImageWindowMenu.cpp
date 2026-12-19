@@ -1,6 +1,6 @@
 /**
  * @file HsImageWindowMenu.cpp
- * @brief HsImageWindowMenu实现
+ * @brief HsImageWindowMenu 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -16,17 +16,17 @@ namespace HsCtrl {
 static QString measureToolTitle(DrawTool tool)
 {
     switch (tool) {
-    case ToolBrowse:
+    case DrawTool::ToolBrowse:
         return QString::fromUtf8("浏览");
-    case ToolMeasureDist:
+    case DrawTool::ToolMeasureDist:
         return QString::fromUtf8("距离");
-    case ToolMeasureAngle:
+    case DrawTool::ToolMeasureAngle:
         return QString::fromUtf8("夹角");
-    case ToolMeasureRadius:
+    case DrawTool::ToolMeasureRadius:
         return QString::fromUtf8("半径");
-    case ToolMeasureRect:
+    case DrawTool::ToolMeasureRect:
         return QString::fromUtf8("矩形");
-    case ToolMeasureEllipse:
+    case DrawTool::ToolMeasureEllipse:
         return QString::fromUtf8("椭圆");
     default:
         return QString();
@@ -78,7 +78,7 @@ void HsImageWindowMenu::popup(HsImageWindow* window, const QPoint& globalPos,
         measureGroup = new QActionGroup(measureMenu);
         measureGroup->setExclusive(true);
         const DrawTool current = window->drawTool();
-        addMeasureTool(measureMenu, measureGroup, ToolBrowse, current);
+        addMeasureTool(measureMenu, measureGroup, DrawTool::ToolBrowse, current);
         for (size_t i = 0; i < measureShown.size(); ++i) {
             const QString title = measureToolTitle(measureShown[i]);
             if (title.isEmpty()) {
@@ -96,7 +96,7 @@ void HsImageWindowMenu::popup(HsImageWindow* window, const QPoint& globalPos,
     QAction* imageAct = showMenu->addAction(QString::fromUtf8("底图"));
     QAction* stackAct = showMenu->addAction(QString::fromUtf8("叠层"));
     QAction* drawAct = nullptr;
-    if (window->windowMode() != WindowRuntime) {
+    if (window->windowMode() != WindowMode::WindowRuntime) {
         drawAct = showMenu->addAction(QString::fromUtf8("绘制"));
         drawAct->setCheckable(true);
         drawAct->setChecked(window->isDrawingVisible());

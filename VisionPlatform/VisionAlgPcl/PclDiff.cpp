@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclDiff.cpp
  * @brief 点云差分：相对参考云超距的点（KdTree）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclDiff::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，差分点云在 KdTree 距离筛选后写入
 PclDiff::PclDiff() : shot_err_(0) {}
+// 析构体为空
 PclDiff::~PclDiff() {}
 
 int PclDiff::tool_reset()
@@ -128,9 +130,9 @@ int PclDiff::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -156,6 +158,7 @@ int PclDiff::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 点云差分：场景相对参考 KdTree nearestKSearch，保留距参考大于阈值的点
 int PclDiff::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

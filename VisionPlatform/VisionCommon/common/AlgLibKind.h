@@ -1,6 +1,6 @@
 /**
  * @file AlgLibKind.h
- * @brief AlgLibKind头文件
+ * @brief AlgLibKind 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@ namespace Vision {
  * @brief 算法库种类（与插件 algLib() 登记名对应；UI 列名用短标题）
  * @note 新增时同步 AlgLibKindMax 与注册名表
  */
-enum AlgLibKind {
+enum class AlgLibKind {
     AlgLibHal = 0,   ///< Halcon，登记名 halcon，列名 Hal
     AlgLibHik = 1,   ///< 海康，登记名 hik，列名 Hik
     AlgLibHray = 2,  ///< 华睿等，登记名 hray，列名 Hray

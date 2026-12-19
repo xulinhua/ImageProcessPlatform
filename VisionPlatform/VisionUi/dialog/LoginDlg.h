@@ -1,6 +1,6 @@
 /**
  * @file LoginDlg.h
- * @brief LoginDlg头文件
+ * @brief LoginDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

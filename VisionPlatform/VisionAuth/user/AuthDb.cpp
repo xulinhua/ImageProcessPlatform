@@ -1,6 +1,6 @@
 /**
  * @file AuthDb.cpp
- * @brief AuthDb实现
+ * @brief AuthDb 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -35,10 +35,10 @@ DbValue blobVal(const std::vector<unsigned char>& b)
 // 从单元格取出二进制
 std::vector<unsigned char> asBlob(const DbValue& v)
 {
-    if (v.kind == DbValue::Blob) {
+    if (v.kind == DbValue::Kind::Blob) {
         return v.blob;
     }
-    if (v.kind == DbValue::Text) {
+    if (v.kind == DbValue::Kind::Text) {
         return std::vector<unsigned char>(v.text.begin(), v.text.end());
     }
     return std::vector<unsigned char>();
@@ -47,10 +47,10 @@ std::vector<unsigned char> asBlob(const DbValue& v)
 // 从单元格取出文本
 std::string asText(const DbValue& v)
 {
-    if (v.kind == DbValue::Text) {
+    if (v.kind == DbValue::Kind::Text) {
         return v.text;
     }
-    if (v.kind == DbValue::Int) {
+    if (v.kind == DbValue::Kind::Int) {
         char buf[32];
         sprintf(buf, "%lld", static_cast<long long>(v.i));
         return std::string(buf);
@@ -61,10 +61,10 @@ std::string asText(const DbValue& v)
 // 从单元格取出整数
 int64_t asInt(const DbValue& v)
 {
-    if (v.kind == DbValue::Int) {
+    if (v.kind == DbValue::Kind::Int) {
         return v.i;
     }
-    if (v.kind == DbValue::Text) {
+    if (v.kind == DbValue::Kind::Text) {
         return atoi(v.text.c_str());
     }
     return 0;
@@ -147,13 +147,13 @@ bool AuthDb::migrateSchema(std::string* error)
 bool AuthDb::writeRolePerms(int role, uint32_t mask, std::string* error)
 {
     std::vector<DbValue> del;
-    del.push_back(DbValue::fromInt(role));
+    del.push_back(DbValue::fromInt(static_cast<int64_t>(role)));
     if (!db().exec("DELETE FROM perm WHERE role=?1;", del, error)) {
         return false;
     }
     for (int i = 0; i < permissionCount(); ++i) {
         const Perm bit = permissionAt(i);
-        if (bit == PermNone) {
+        if (bit == Perm::PermNone) {
             continue;
         }
         const char* id = permissionId(bit);
@@ -161,7 +161,7 @@ bool AuthDb::writeRolePerms(int role, uint32_t mask, std::string* error)
             continue;
         }
         std::vector<DbValue> a;
-        a.push_back(DbValue::fromInt(role));
+        a.push_back(DbValue::fromInt(static_cast<int64_t>(role)));
         a.push_back(DbValue::fromText(id));
         a.push_back(DbValue::fromInt((mask & static_cast<uint32_t>(bit)) != 0 ? 1 : 0));
         if (!db().exec(
@@ -319,10 +319,10 @@ bool AuthDb::saveUsers(const AuthMgr& users, std::string* error)
         a.push_back(DbValue::fromText(u.id));
         a.push_back(DbValue::fromText(u.loginName));
         a.push_back(DbValue::fromText(u.displayName));
-        a.push_back(DbValue::fromInt(u.role));
+        a.push_back(DbValue::fromInt(static_cast<int64_t>(u.role)));
         a.push_back(blobVal(u.salt));
         a.push_back(blobVal(u.pwdHash));
-        a.push_back(DbValue::fromInt(u.hashKind));
+        a.push_back(DbValue::fromInt(static_cast<int64_t>(u.hashKind)));
         a.push_back(DbValue::fromInt(u.enabled ? 1 : 0));
         a.push_back(DbValue::fromInt(u.mustChangePwd ? 1 : 0));
         a.push_back(DbValue::fromText(u.createdAt));
@@ -348,7 +348,7 @@ bool AuthDb::loadRoleMask(UserRole role, uint32_t* mask, std::string* error)
         return false;
     }
     std::vector<DbValue> args;
-    args.push_back(DbValue::fromInt(role));
+    args.push_back(DbValue::fromInt(static_cast<int64_t>(role)));
     std::vector<std::vector<DbValue> > rows;
     if (!db().query("SELECT perm_id, allowed FROM perm WHERE role=?1;", args, &rows, error)) {
         return false;
@@ -362,7 +362,7 @@ bool AuthDb::loadRoleMask(UserRole role, uint32_t* mask, std::string* error)
             continue;
         }
         const Perm bit = permissionFromId(asText(rows[i][0]).c_str());
-        if (bit != PermNone) {
+        if (bit != Perm::PermNone) {
             bits |= static_cast<uint32_t>(bit);
         }
     }

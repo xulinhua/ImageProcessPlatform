@@ -1,6 +1,6 @@
 /**
  * @file ToolBase.cpp
- * @brief ToolBase实现
+ * @brief ToolBase 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -50,7 +50,7 @@ const ToolInfo& ToolBase::info() const
     return m_info;
 }
 
-// 写入身份
+// 写入工具身份信息（名称、类型、版本等）
 void ToolBase::setInfo(const ToolInfo& value)
 {
     m_info = value;
@@ -68,7 +68,7 @@ const std::vector<ToolInputLink>& ToolBase::links() const
     return m_links;
 }
 
-// 写入输入连线
+// 写入本工具的输入端口连线表
 void ToolBase::setLinks(const std::vector<ToolInputLink>& value)
 {
     m_links = value;
@@ -512,6 +512,7 @@ TolSpec ToolBase::cfg_tol() const { return TolSpec(); }
 DisplaySpec ToolBase::cfg_display() const { return DisplaySpec(); }
 ToolCaps ToolBase::cfg_roi() const { return capabilities(); }
 std::vector<ToolAction> ToolBase::cfg_action() const { return std::vector<ToolAction>(); }
+// 运行工具主逻辑：解析输入、调用 onExecute、回填输出
 int ToolBase::execute(const ToolIn& in, ToolOut* out)
 {
     if (out == nullptr) {
@@ -532,7 +533,9 @@ int ToolBase::action(const std::string&, const ToolIn&, ToolOut* out)
     }
     return HS_ERR_OPERATOR;
 }
+// 转调 saveAlg，把算法侧状态保存到算法目录
 int ToolBase::save() { return saveAlg(); }
+// 转调 clearAlg，清空并销毁算法实例
 void ToolBase::clear(const std::string& toolDataDir) { clearAlg(toolDataDir); }
 void ToolBase::log_result(ToolOut*) const {}
 void ToolBase::disp_extra(const ToolIn&, ToolOut*) const {}

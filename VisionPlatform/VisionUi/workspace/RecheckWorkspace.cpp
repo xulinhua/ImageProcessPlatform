@@ -1,6 +1,6 @@
 /**
  * @file RecheckWorkspace.cpp
- * @brief RecheckWorkspace实现
+ * @brief RecheckWorkspace 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -8,7 +8,7 @@
 
 #include "RecheckWorkspace.h"
 #include "AppPaths.h"
-#include "FileGrabber.h"
+#include "VirtualCamFileSource.h"
 #include "Job.h"
 #include "QtConv.h"
 #include "Session.h"
@@ -195,9 +195,9 @@ RecheckWorkspace::RecheckWorkspace(Session* session, Solution* solution, QWidget
     bindTrKey(m_detailTitle, "详情（选中结果行）");
     m_detailTitle->setObjectName(QLatin1String("section"));
     m_view = new HsCtrl::HsImageWindow(this);
-    m_view->setWindowMode(HsCtrl::WindowRuntime);
+    m_view->setWindowMode(HsCtrl::WindowMode::WindowRuntime);
     m_view->setOverlayToolbarVisible(true);
-    m_view->setDrawTool(HsCtrl::ToolBrowse);
+    m_view->setDrawTool(HsCtrl::DrawTool::ToolBrowse);
 
     m_toolTable = new QTableWidget(this);
     m_toolTable->setColumnCount(4);
@@ -320,7 +320,7 @@ void RecheckWorkspace::onBrowseFolder()
         return;
     }
     m_folder->setText(dir);
-    const std::vector<std::string> files = FileGrabber::imageFiles(ss(dir));
+    const std::vector<std::string> files = VirtualCamFileSource::imageFiles(ss(dir));
     m_fileCount->setText(Tf("已扫描 {0} 张", QString::number(static_cast<int>(files.size()))));
 }
 
@@ -394,10 +394,10 @@ void RecheckWorkspace::collectToolRows(Job* job, const JobCfg* formal, Item* ite
 // 判定文案
 QString RecheckWorkspace::verdictText(Verdict v)
 {
-    if (v == VerdictOk) {
+    if (v == Verdict::VerdictOk) {
         return T("OK");
     }
-    if (v == VerdictNg) {
+    if (v == Verdict::VerdictNg) {
         return T("NG");
     }
     return T("失败");
@@ -424,7 +424,7 @@ void RecheckWorkspace::onStart()
         QMessageBox::information(this, T("复检"), T("请选择图像文件夹。"));
         return;
     }
-    m_queue = FileGrabber::imageFiles(ss(folder));
+    m_queue = VirtualCamFileSource::imageFiles(ss(folder));
     if (m_queue.empty()) {
         QMessageBox::information(this, T("复检"), T("文件夹中没有支持的图像文件。"));
         return;
@@ -553,7 +553,7 @@ void RecheckWorkspace::onStepNext()
         item->path = qs(path);
         item->fileName = QFileInfo(item->path).fileName();
         item->ran = true;
-        item->verdict = VerdictFail;
+        item->verdict = Verdict::VerdictFail;
         item->message = err;
         item->elapsedMs = 0;
         onStepFinished(item);
@@ -577,7 +577,7 @@ void RecheckWorkspace::onStepNext()
         watch.end("recheck");
         const double elapsed = watch.ms("recheck");
         item->ran = true;
-        item->verdict = out.ok ? VerdictOk : VerdictNg;
+        item->verdict = out.ok ? Verdict::VerdictOk : Verdict::VerdictNg;
         item->message = qs(out.message);
         item->elapsedMs = elapsed < 0 ? 0 : static_cast<int>(elapsed);
         item->source = out.source;
@@ -624,9 +624,9 @@ void RecheckWorkspace::onStepFinished(void* itemPtr)
     const Item& last = m_items.back();
     const int filter = m_filter->currentData().toInt();
     const bool wantSelect = (filter == 0)
-                            || (filter == 1 && last.verdict != VerdictOk)
-                            || (filter == 2 && last.verdict == VerdictNg)
-                            || (filter == 3 && last.verdict == VerdictFail);
+                            || (filter == 1 && last.verdict != Verdict::VerdictOk)
+                            || (filter == 2 && last.verdict == Verdict::VerdictNg)
+                            || (filter == 3 && last.verdict == Verdict::VerdictFail);
     if (wantSelect) {
         for (int r = m_table->rowCount() - 1; r >= 0; --r) {
             if (itemIndexFromRow(r) == m_items.size() - 1) {
@@ -650,9 +650,9 @@ void RecheckWorkspace::updateProgressLabels()
         if (!m_items[i].ran) {
             continue;
         }
-        if (m_items[i].verdict == VerdictOk) {
+        if (m_items[i].verdict == Verdict::VerdictOk) {
             ++ok;
-        } else if (m_items[i].verdict == VerdictNg) {
+        } else if (m_items[i].verdict == Verdict::VerdictNg) {
             ++ng;
         } else {
             ++fail;
@@ -692,13 +692,13 @@ void RecheckWorkspace::refillTable()
     int restoreRow = -1;
     for (int i = 0; i < m_items.size(); ++i) {
         const Item& it = m_items[i];
-        if (filter == 1 && it.ran && it.verdict == VerdictOk) {
+        if (filter == 1 && it.ran && it.verdict == Verdict::VerdictOk) {
             continue;
         }
-        if (filter == 2 && !(it.ran && it.verdict == VerdictNg)) {
+        if (filter == 2 && !(it.ran && it.verdict == Verdict::VerdictNg)) {
             continue;
         }
-        if (filter == 3 && !(it.ran && it.verdict == VerdictFail)) {
+        if (filter == 3 && !(it.ran && it.verdict == Verdict::VerdictFail)) {
             continue;
         }
         const int r = m_table->rowCount();
@@ -711,9 +711,9 @@ void RecheckWorkspace::refillTable()
         m_table->setItem(r, 1, c1);
         QTableWidgetItem* c2 = new QTableWidgetItem(it.ran ? verdictText(it.verdict) : T("-"));
         if (it.ran) {
-            if (it.verdict == VerdictOk) {
+            if (it.verdict == Verdict::VerdictOk) {
                 c2->setForeground(QColor(QLatin1String("#52C41A")));
-            } else if (it.verdict == VerdictNg) {
+            } else if (it.verdict == Verdict::VerdictNg) {
                 c2->setForeground(QColor(QLatin1String("#F5222D")));
             } else {
                 c2->setForeground(QColor(QLatin1String("#FA8C16")));
@@ -877,9 +877,9 @@ bool RecheckWorkspace::writeReportFile(const QString& path, QString* err) const
         if (!m_items[i].ran) {
             continue;
         }
-        if (m_items[i].verdict == VerdictOk) {
+        if (m_items[i].verdict == Verdict::VerdictOk) {
             ++ok;
-        } else if (m_items[i].verdict == VerdictNg) {
+        } else if (m_items[i].verdict == Verdict::VerdictNg) {
             ++ng;
         } else {
             ++fail;

@@ -48,6 +48,7 @@ public:
     static const char* typeId() { return "ToolParaLocate3dTmpl"; }
     const char* typeName() const override { return typeId(); }
 
+    /** @brief Open3D 点云模板定位的示教参数：降采样体素边长 leafSize 和模型文件名 modelFile */
     struct Teach {
         double leafSize;       ///< 体素边长
         std::string modelFile; ///< 模型文件名
@@ -57,6 +58,7 @@ public:
         {}
     };
 
+    /** @brief Open3D 点云模板定位的运行参数：最大对应距离、最大迭代次数和 fitness 上限 */
     struct Run {
         double maxCorr;     ///< 最大对应距离
         int maxIter;        ///< 最大迭代

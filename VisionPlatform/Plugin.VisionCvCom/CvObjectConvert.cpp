@@ -1,6 +1,6 @@
 /**
  * @file CvObjectConvert.cpp
- * @brief CvObjectConvert实现
+ * @brief CvObjectConvert 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -76,7 +76,7 @@ static void drawGeomCell(cv::Mat* mask, const HsCommData::HsObject& obj, int ind
     }
     const ObjectKind k = obj.kindAt(index);
     // 面状几何直接填充；角度存弧度，OpenCV 要角度
-    if (k == ObjRect1) {
+    if (k == ObjectKind::ObjRect1) {
         const Rect1P* rc = obj.rect1At(index);
         if (!rc) {
             return;
@@ -88,7 +88,7 @@ static void drawGeomCell(cv::Mat* mask, const HsCommData::HsObject& obj, int ind
         cv::rectangle(*mask, cv::Rect(x, y, w < 1 ? 1 : w, h < 1 ? 1 : h), cv::Scalar(255), cv::FILLED);
         return;
     }
-    if (k == ObjRect2) {
+    if (k == ObjectKind::ObjRect2) {
         const Rect2P* rc = obj.rect2At(index);
         if (!rc) {
             return;
@@ -105,7 +105,7 @@ static void drawGeomCell(cv::Mat* mask, const HsCommData::HsObject& obj, int ind
         cv::fillConvexPoly(*mask, ipt, 4, cv::Scalar(255));
         return;
     }
-    if (k == ObjEllipse) {
+    if (k == ObjectKind::ObjEllipse) {
         const EllipseP* e = obj.ellipseAt(index);
         if (!e) {
             return;
@@ -116,7 +116,7 @@ static void drawGeomCell(cv::Mat* mask, const HsCommData::HsObject& obj, int ind
                     e->phi * 180.0 / M_PI, 0.0, 360.0, cv::Scalar(255), cv::FILLED);
         return;
     }
-    if (k == ObjCircle) {
+    if (k == ObjectKind::ObjCircle) {
         const CircleP* c = obj.circleAt(index);
         if (!c) {
             return;
@@ -126,7 +126,7 @@ static void drawGeomCell(cv::Mat* mask, const HsCommData::HsObject& obj, int ind
         return;
     }
     // 线和两点轮廓画成约 16 像素宽的条带；多点轮廓按闭合多边形填充
-    if (k == ObjLine) {
+    if (k == ObjectKind::ObjLine) {
         const LineP* ln = obj.lineAt(index);
         if (!ln) {
             return;
@@ -134,7 +134,7 @@ static void drawGeomCell(cv::Mat* mask, const HsCommData::HsObject& obj, int ind
         drawLineStrip(mask, ln->a.x, ln->a.y, ln->b.x, ln->b.y, 8.0);
         return;
     }
-    if (k == ObjContour) {
+    if (k == ObjectKind::ObjContour) {
         const HsContour* c = obj.contourAt(index);
         if (!c || c->ptCount() < 2) {
             return;
@@ -154,7 +154,7 @@ static void drawGeomCell(cv::Mat* mask, const HsCommData::HsObject& obj, int ind
         return;
     }
     // 行程区域并入已有掩膜
-    if (k == ObjRegion) {
+    if (k == ObjectKind::ObjRegion) {
         const HsRegion* reg = obj.regionAt(index);
         if (!reg || reg->runsEmpty()) {
             return;
@@ -173,7 +173,7 @@ cv::Mat hsObjectToMask(const HsCommData::HsObject& obj, int imgW, int imgH)
     cv::Mat acc = cv::Mat::zeros(imgH, imgW, CV_8UC1);
     const int n = obj.count();
     for (int i = 0; i < n; ++i) {
-        if (obj.kindAt(i) == HsCommData::ObjImage) {
+        if (obj.kindAt(i) == HsCommData::ObjectKind::ObjImage) {
             continue;
         }
         drawGeomCell(&acc, obj, i, imgW, imgH);
@@ -198,7 +198,7 @@ cv::Mat hsRegionsToMask(const std::vector<HsCommData::HsObject>& regs, int imgW,
         }
         const int n = obj.count();
         for (int ei = 0; ei < n; ++ei) {
-            if (obj.kindAt(ei) != HsCommData::ObjRegion) {
+            if (obj.kindAt(ei) != HsCommData::ObjectKind::ObjRegion) {
                 continue;
             }
             const HsCommData::HsRegion* reg = obj.regionAt(ei);

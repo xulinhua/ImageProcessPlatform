@@ -1,6 +1,6 @@
 /**
  * @file HsMat.cpp
- * @brief HsMat实现
+ * @brief HsMat 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -175,7 +175,7 @@ double* HsMat::data()
     return &m_body->values[0];
 }
 
-// 深拷
+// 深拷贝，返回一个独立持有行列数和全部元素副本的新矩阵
 HsMat HsMat::clone() const
 {
     HsMat out;

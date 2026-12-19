@@ -1,6 +1,6 @@
 /**
  * @file CvImageConvert.h
- * @brief CvImageConvert头文件
+ * @brief 声明 OpenCV 插件中 HsImage 与 cv::Mat 之间的互相转换函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

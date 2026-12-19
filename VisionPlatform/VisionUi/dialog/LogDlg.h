@@ -1,6 +1,6 @@
 /**
  * @file LogDlg.h
- * @brief LogDlg头文件
+ * @brief LogDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

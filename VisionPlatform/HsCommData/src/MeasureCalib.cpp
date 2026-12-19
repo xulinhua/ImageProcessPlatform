@@ -1,6 +1,6 @@
 /**
  * @file MeasureCalib.cpp
- * @brief MeasureCalib实现
+ * @brief MeasureCalib 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,7 +18,7 @@ namespace HsCommData {
 // 默认只显示像素，比例 1:1
 ImageCalib::ImageCalib()
 {
-    show.push_back(UnitPx);
+    show.push_back(LengthUnit::UnitPx);
 }
 
 namespace {
@@ -56,10 +56,10 @@ bool findFactor(const ImageCalib& calib, LengthUnit unit, UnitFactor* out)
 const char* unitName(LengthUnit unit)
 {
     switch (unit) {
-    case UnitMm: return "mm";
-    case UnitUm: return "\xCE\xBCm";
-    case UnitPulse: return "pulse";
-    case UnitPx:
+    case LengthUnit::UnitMm: return "mm";
+    case LengthUnit::UnitUm: return "\xCE\xBCm";
+    case LengthUnit::UnitPulse: return "pulse";
+    case LengthUnit::UnitPx:
     default: return "px";
     }
 }
@@ -68,10 +68,10 @@ const char* unitName(LengthUnit unit)
 int decimals(LengthUnit unit)
 {
     switch (unit) {
-    case UnitUm: return 1;
-    case UnitPulse: return 1;
-    case UnitPx: return 2;
-    case UnitMm:
+    case LengthUnit::UnitUm: return 1;
+    case LengthUnit::UnitPulse: return 1;
+    case LengthUnit::UnitPx: return 2;
+    case LengthUnit::UnitMm:
     default: return 3;
     }
 }
@@ -91,7 +91,7 @@ std::vector<LengthUnit> shown(const ImageCalib& calib)
         return calib.show;
     }
     std::vector<LengthUnit> one;
-    one.push_back(UnitPx);
+    one.push_back(LengthUnit::UnitPx);
     return one;
 }
 
@@ -100,7 +100,7 @@ bool physicalShown(const ImageCalib& calib)
 {
     const std::vector<LengthUnit> units = shown(calib);
     for (size_t i = 0; i < units.size(); ++i) {
-        if (units[i] != UnitPx) {
+        if (units[i] != LengthUnit::UnitPx) {
             return true;
         }
     }
@@ -112,14 +112,14 @@ UnitFactor scaleForAngle(const ImageCalib& calib)
 {
     const std::vector<LengthUnit> units = shown(calib);
     for (size_t i = 0; i < units.size(); ++i) {
-        if (units[i] != UnitPx) {
+        if (units[i] != LengthUnit::UnitPx) {
             return resolveFactor(calib, units[i]);
         }
     }
     if (!calib.factors.empty()) {
         return resolveFactor(calib, calib.factors[0].unit);
     }
-    return resolveFactor(calib, UnitPx);
+    return resolveFactor(calib, LengthUnit::UnitPx);
 }
 
 }
@@ -157,24 +157,24 @@ UnitFactor resolveFactor(const ImageCalib& calib, LengthUnit unit)
     factor.unit = unit;
     factor.xPerPixel = 1.0;
     factor.yPerPixel = 1.0;
-    if (unit == UnitPx) {
+    if (unit == LengthUnit::UnitPx) {
         return factor;
     }
     if (findFactor(calib, unit, &factor)) {
         factor.unit = unit;
         return factor;
     }
-    if (unit == UnitUm) {
+    if (unit == LengthUnit::UnitUm) {
         UnitFactor mm;
-        if (findFactor(calib, UnitMm, &mm)) {
+        if (findFactor(calib, LengthUnit::UnitMm, &mm)) {
             factor.xPerPixel = mm.xPerPixel * 1000.0;
             factor.yPerPixel = mm.yPerPixel * 1000.0;
             return factor;
         }
     }
-    if (unit == UnitMm) {
+    if (unit == LengthUnit::UnitMm) {
         UnitFactor um;
-        if (findFactor(calib, UnitUm, &um)) {
+        if (findFactor(calib, LengthUnit::UnitUm, &um)) {
             factor.xPerPixel = um.xPerPixel / 1000.0;
             factor.yPerPixel = um.yPerPixel / 1000.0;
             return factor;
@@ -217,7 +217,7 @@ std::string formatPoint(double xPx, double yPx, const ImageCalib& calib)
     const std::vector<LengthUnit> units = shown(calib);
     std::string text;
     for (size_t i = 0; i < units.size(); ++i) {
-        if (units[i] == UnitPx) {
+        if (units[i] == LengthUnit::UnitPx) {
             continue;
         }
         const UnitFactor factor = resolveFactor(calib, units[i]);
@@ -303,7 +303,7 @@ std::string formatAngle(const Point2d& a, const Point2d& vertex, const Point2d& 
         cosv = -1.0;
     }
     const double rad = std::acos(cosv);
-    if (HsSystem::instance().angleUnit == HsSystem::UnitDegree) {
+    if (HsSystem::instance().angleUnit == HsSystem::AngleUnit::UnitDegree) {
         return num(toDegree(rad), 2) + " deg";
     }
     return num(rad, 4) + " rad";

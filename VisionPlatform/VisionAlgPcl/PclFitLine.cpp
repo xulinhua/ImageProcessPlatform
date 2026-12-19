@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclFitLine.cpp
  * @brief 三维直线拟合（PCL SACMODEL_LINE）
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclFitLine::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，直线点向在拟合时写入
 PclFitLine::PclFitLine() : shot_err_(0) {}
+// 析构体为空
 PclFitLine::~PclFitLine() {}
 
 int PclFitLine::tool_reset()
@@ -129,9 +131,9 @@ int PclFitLine::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -157,6 +159,7 @@ int PclFitLine::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// RANSAC 直线：SACMODEL_LINE 拟合，输出线上点、单位方向与内点数
 int PclFitLine::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

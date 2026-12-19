@@ -1,6 +1,6 @@
 /**
  * @file HsImageWindow.h
- * @brief HsImageWindow头文件
+ * @brief 声明图像显示与交互窗口 HsImageWindow，提供底图显示、结果叠加、ROI 绘制与测量、视口缩放和叠加文字等接口
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

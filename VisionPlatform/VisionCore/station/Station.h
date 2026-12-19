@@ -1,6 +1,6 @@
 /**
  * @file Station.h
- * @brief Station头文件
+ * @brief Station 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

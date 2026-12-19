@@ -42,8 +42,8 @@ Vision::ToolCaps Vision::EnhanceTool::roi_caps()
     Vision::RoiSlotRule slot;
     slot.slot = "roi";
     slot.maxCount = 1;
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjCircle, 0));
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjRect1, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjCircle, 0));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjRect1, 0));
     slot.itemKinds.push_back(Vision::RoiItemKind::DrawRoi);
     c.slotRules.push_back(slot);
     return c;

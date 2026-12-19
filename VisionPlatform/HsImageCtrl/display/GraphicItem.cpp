@@ -1,6 +1,6 @@
 /**
  * @file GraphicItem.cpp
- * @brief GraphicItem实现
+ * @brief GraphicItem 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -26,7 +26,7 @@ namespace HsCtrl {
 // 十字尺寸小于 0：任一臂长随当前窗口
 static bool isWindowCross(const HsCommData::Graphic& g)
 {
-    if (g.kind != HsCommData::KindCross) {
+    if (g.kind != HsCommData::GraphicKind::KindCross) {
         return false;
     }
     for (size_t i = 0; i < g.cross.size(); ++i) {
@@ -40,17 +40,17 @@ static bool isWindowCross(const HsCommData::Graphic& g)
 // KindObject 且元素全是区域时走行程缓存
 static bool regionGraphic(const HsCommData::Graphic& g)
 {
-    return g.kind == HsCommData::KindObject
+    return g.kind == HsCommData::GraphicKind::KindObject
         && g.geom.isInitialized()
-        && g.geom.kind() == HsCommData::ObjRegion;
+        && g.geom.kind() == HsCommData::ObjectKind::ObjRegion;
 }
 
 // Stack 的 geom 里种类不一致
 static bool stackMixed(const HsCommData::Graphic& g)
 {
-    return g.role == HsCommData::RoleStack
+    return g.role == HsCommData::GraphicRole::RoleStack
         && g.geom.isInitialized()
-        && g.geom.kind() == HsCommData::ObjMixed;
+        && g.geom.kind() == HsCommData::ObjectKind::ObjMixed;
 }
 
 // Stack 把区域行程拼成一块来画；混放时跳过不是区域的元素。Drawing 只用第 0 个
@@ -71,7 +71,7 @@ static HsCommData::HsRegion shownRegion(const HsCommData::Graphic& g)
     int x1 = -1;
     int y1 = -1;
     for (int i = 0; i < n; ++i) {
-        if (stackMixed(g) && g.geom.kindAt(i) != HsCommData::ObjRegion) {
+        if (stackMixed(g) && g.geom.kindAt(i) != HsCommData::ObjectKind::ObjRegion) {
             continue;
         }
         const HsCommData::HsRegion* r = g.geom.regionAt(i);
@@ -132,7 +132,7 @@ GraphicItem::GraphicItem(const HsCommData::Graphic& g, QGraphicsItem* parent)
     , m_viewScale(1.0)
 {
     setAcceptedMouseButtons(Qt::NoButton);
-    setZValue(m_g.role == HsCommData::RoleDrawing ? 20 : 10);
+    setZValue(m_g.role == HsCommData::GraphicRole::RoleDrawing ? 20 : 10);
     setVisible(m_g.visible);
     ensureRegionDisplay();
     rebuildBounds();
@@ -180,7 +180,7 @@ void GraphicItem::setViewScale(qreal s)
     if (qAbs(m_viewScale - s) < 1e-4) {
         return;
     }
-    const bool handles = m_selected && m_g.role == HsCommData::RoleDrawing;
+    const bool handles = m_selected && m_g.role == HsCommData::GraphicRole::RoleDrawing;
     if (handles) {
         prepareGeometryChange();
     }
@@ -201,13 +201,13 @@ void GraphicItem::setViewScale(qreal s)
 // 是否为旋转手柄
 bool GraphicItem::isRotationHandle(int index) const
 {
-    if (m_g.kind == HsCommData::KindObject && m_g.geom.kind() == HsCommData::ObjRect2) {
+    if (m_g.kind == HsCommData::GraphicKind::KindObject && m_g.geom.kind() == HsCommData::ObjectKind::ObjRect2) {
         return index == 8;
     }
-    if (m_g.kind == HsCommData::KindObject && m_g.geom.kind() == HsCommData::ObjEllipse) {
+    if (m_g.kind == HsCommData::GraphicKind::KindObject && m_g.geom.kind() == HsCommData::ObjectKind::ObjEllipse) {
         return index == 4;
     }
-    if (m_g.kind == HsCommData::KindCross) {
+    if (m_g.kind == HsCommData::GraphicKind::KindCross) {
         return index == 5;
     }
     return false;
@@ -270,24 +270,24 @@ QCursor GraphicItem::cursorForHandle(int index, const QTransform& sceneToView) c
     }
 
     QPointF center;
-    if (m_g.kind == HsCommData::KindObject) {
+    if (m_g.kind == HsCommData::GraphicKind::KindObject) {
         switch (m_g.geom.kind()) {
-        case HsCommData::ObjCircle:
+        case HsCommData::ObjectKind::ObjCircle:
             center = toQ(m_g.geom.circleAt(0)->c);
             break;
-        case HsCommData::ObjEllipse:
+        case HsCommData::ObjectKind::ObjEllipse:
             center = toQ(m_g.geom.ellipseAt(0)->c);
             break;
-        case HsCommData::ObjRect1:
+        case HsCommData::ObjectKind::ObjRect1:
             center = toQ(normalized(m_g.geom.rect1At(0)->r)).center();
             break;
-        case HsCommData::ObjRect2:
+        case HsCommData::ObjectKind::ObjRect2:
             center = toQ(m_g.geom.rect2At(0)->c);
             break;
         default:
             return QCursor(Qt::SizeAllCursor);
         }
-    } else if (m_g.kind == HsCommData::KindCross && !m_g.cross.empty()) {
+    } else if (m_g.kind == HsCommData::GraphicKind::KindCross && !m_g.cross.empty()) {
         if (index <= 0) {
             return QCursor(Qt::SizeAllCursor);
         }
@@ -324,7 +324,7 @@ void GraphicItem::rebuildBounds()
     } else {
         m_bounds = toQ(m_g.boundsImage).adjusted(-4, -4, 4, 4);
     }
-    if (m_selected && m_g.role == HsCommData::RoleDrawing) {
+    if (m_selected && m_g.role == HsCommData::GraphicRole::RoleDrawing) {
         const QVector<QPointF> hs = handleScenePositions();
         const qreal pad = 12.0 / m_viewScale;
         for (int i = 0; i < hs.size(); ++i) {
@@ -346,7 +346,7 @@ void GraphicItem::ensureRegionDisplay()
     m_regionDisp.path = QPainterPath();
     m_regionDisp.outline = QPainterPath();
     // 填充用行程或 mask，描边才要边缘。两边不要一起做
-    if (m_g.geomStyle.draw == HsCommData::DrawFill) {
+    if (m_g.geomStyle.draw == HsCommData::DrawMode::DrawFill) {
         if (RegionDisplay::preferMask(m_regionDisp.rle)) {
             const qreal lod = RegionDisplay::clampLodScale(m_viewScale);
             m_regionDisp.rebuildMask(regionFillColor(), lod);
@@ -423,33 +423,33 @@ QPainterPath GraphicItem::outlinePath() const
 {
     QPainterPath path;
     // 几何部分：Stack 取全部格，其它只取第 0 格。区域用外接矩形代替
-    if (m_g.kind == HsCommData::KindObject || stackMixed(m_g)) {
-        const int n = (m_g.role == HsCommData::RoleStack) ? m_g.geom.count() : 1;
+    if (m_g.kind == HsCommData::GraphicKind::KindObject || stackMixed(m_g)) {
+        const int n = (m_g.role == HsCommData::GraphicRole::RoleStack) ? m_g.geom.count() : 1;
         for (int gi = 0; gi < n; ++gi) {
             switch (m_g.geom.kindAt(gi)) {
-            case HsCommData::ObjCircle:
+            case HsCommData::ObjectKind::ObjCircle:
                 path.addEllipse(toQ(m_g.geom.circleAt(gi)->c), m_g.geom.circleAt(gi)->r, m_g.geom.circleAt(gi)->r);
                 break;
-            case HsCommData::ObjEllipse: {
+            case HsCommData::ObjectKind::ObjEllipse: {
                 QPainterPath e;
                 e.addEllipse(QPointF(0, 0), 1.0, 1.0);
                 path.addPath(ellipseTransform(toQ(m_g.geom.ellipseAt(gi)->c), m_g.geom.ellipseAt(gi)->ra, m_g.geom.ellipseAt(gi)->rb, m_g.geom.ellipseAt(gi)->phi).map(e));
                 break;
             }
-            case HsCommData::ObjRect1:
+            case HsCommData::ObjectKind::ObjRect1:
                 path.addRect(toQ(normalized(m_g.geom.rect1At(gi)->r)));
                 break;
-            case HsCommData::ObjRect2:
+            case HsCommData::ObjectKind::ObjRect2:
                 path.addPolygon(rect2Polygon(*m_g.geom.rect2At(gi)));
                 path.closeSubpath();
                 break;
-            case HsCommData::ObjLine:
+            case HsCommData::ObjectKind::ObjLine:
                 path.moveTo(toQ(m_g.geom.lineAt(gi)->a));
                 path.lineTo(toQ(m_g.geom.lineAt(gi)->b));
                 break;
-            case HsCommData::ObjContour:
-            case HsCommData::ObjPoly: {
-                if (m_g.geom.kindAt(gi) == HsCommData::ObjPoly) {
+            case HsCommData::ObjectKind::ObjContour:
+            case HsCommData::ObjectKind::ObjPoly: {
+                if (m_g.geom.kindAt(gi) == HsCommData::ObjectKind::ObjPoly) {
                     const HsCommData::HsPoly* p = m_g.geom.polyAt(gi);
                     if (!p->segsEmpty()) {
                         path.moveTo(toQ(p->segAt(0).pt));
@@ -474,16 +474,16 @@ QPainterPath GraphicItem::outlinePath() const
                 }
                 break;
             }
-            case HsCommData::ObjRegion:
+            case HsCommData::ObjectKind::ObjRegion:
                 path.addRect(toQ(m_g.geom.regionAt(gi)->bounds));
                 break;
             default:
                 break;
             }
         }
-        if (m_g.kind == HsCommData::KindObject
-            || m_g.kind == HsCommData::KindKeypoints
-            || m_g.kind == HsCommData::KindSkeleton) {
+        if (m_g.kind == HsCommData::GraphicKind::KindObject
+            || m_g.kind == HsCommData::GraphicKind::KindKeypoints
+            || m_g.kind == HsCommData::GraphicKind::KindSkeleton) {
             return path;
         }
     }
@@ -491,7 +491,7 @@ QPainterPath GraphicItem::outlinePath() const
     const int n = m_g.geomSpan();
     for (int gi = 0; gi < n; ++gi) {
     switch (m_g.kind) {
-    case HsCommData::KindArrow: {
+    case HsCommData::GraphicKind::KindArrow: {
         if (gi < 0 || gi >= static_cast<int>(m_g.arrow.size())) {
             break;
         }
@@ -508,7 +508,7 @@ QPainterPath GraphicItem::outlinePath() const
         }
         break;
     }
-    case HsCommData::KindCross: {
+    case HsCommData::GraphicKind::KindCross: {
         if (gi < 0 || gi >= static_cast<int>(m_g.cross.size())) {
             break;
         }
@@ -525,24 +525,24 @@ QPainterPath GraphicItem::outlinePath() const
         path.lineTo(p + ay);
         break;
     }
-    case HsCommData::KindPoint:
+    case HsCommData::GraphicKind::KindPoint:
         if (gi >= 0 && gi < static_cast<int>(m_g.point.size())) {
             path.addEllipse(toQ(m_g.point[static_cast<size_t>(gi)]), 3.0, 3.0);
         }
         break;
-    case HsCommData::KindText:
+    case HsCommData::GraphicKind::KindText:
         if (gi >= 0 && gi < static_cast<int>(m_g.text.size())) {
             path.addRect(QRectF(toQ(m_g.text[static_cast<size_t>(gi)].anchor), QSizeF(8, 8)));
         }
         break;
-    case HsCommData::KindKeypoints: {
+    case HsCommData::GraphicKind::KindKeypoints: {
         const qreal r = qMax(1.0, (m_g.geomStyle.widthPx > 0.0 ? m_g.geomStyle.widthPx : 1.0) * 2.0);
         for (size_t i = 0; i < m_g.geom.contourAt(gi)->ptCount(); ++i) {
             path.addEllipse(toQ(m_g.geom.contourAt(gi)->ptAt(i)), r, r);
         }
         break;
     }
-    case HsCommData::KindSkeleton: {
+    case HsCommData::GraphicKind::KindSkeleton: {
         const HsCommData::HsContour* ctPts = m_g.geom.contourAt(gi);
         for (size_t i = 0; i + 1 < ctPts->ptCount(); i += 2) {
             path.moveTo(toQ(ctPts->ptAt(i)));
@@ -550,12 +550,12 @@ QPainterPath GraphicItem::outlinePath() const
         }
         break;
     }
-    case HsCommData::KindTextBadge:
+    case HsCommData::GraphicKind::KindTextBadge:
         if (gi >= 0 && gi < static_cast<int>(m_g.text.size())) {
             path.addRect(QRectF(toQ(m_g.text[static_cast<size_t>(gi)].anchor), QSizeF(8, 8)));
         }
         break;
-    case HsCommData::KindMask:
+    case HsCommData::GraphicKind::KindMask:
         if (!m_g.mask.isEmpty()) {
             path.addRect(QRectF(0, 0, m_g.mask.width, m_g.mask.height));
         }
@@ -598,9 +598,9 @@ void GraphicItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* optio
         pen.setCosmetic(st.cosmetic);
         pen.setStyle(toQ(st.line));
         pen.setJoinStyle(Qt::RoundJoin);
-        pen.setCapStyle(st.line == HsCommData::LineSolid ? Qt::RoundCap : Qt::FlatCap);
+        pen.setCapStyle(st.line == HsCommData::LineStyle::LineSolid ? Qt::RoundCap : Qt::FlatCap);
         painter->setPen(pen);
-        if (st.draw == HsCommData::DrawFill) {
+        if (st.draw == HsCommData::DrawMode::DrawFill) {
             QColor body = toQ(st.fill);
             if (body.alpha() <= 0) {
                 body = toQ(st.stroke);
@@ -634,7 +634,7 @@ void GraphicItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* optio
         OverlayRender::paintScene(painter, m_g, m_selected);
     }
 
-    if (m_g.role == HsCommData::RoleDrawing) {
+    if (m_g.role == HsCommData::GraphicRole::RoleDrawing) {
         painter->save();
         const QTransform wt = painter->worldTransform();
         painter->resetTransform();
@@ -643,23 +643,23 @@ void GraphicItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* optio
         painter->setFont(f);
         painter->setPen(toQ(m_g.geomStyle.stroke));
         QString name;
-        if (m_g.kind == HsCommData::KindObject) {
+        if (m_g.kind == HsCommData::GraphicKind::KindObject) {
             switch (m_g.geom.kind()) {
-            case HsCommData::ObjCircle:  name = QStringLiteral("Circle"); break;
-            case HsCommData::ObjEllipse: name = QStringLiteral("Ellipse"); break;
-            case HsCommData::ObjRect1:   name = QStringLiteral("Rect1"); break;
-            case HsCommData::ObjRect2:   name = QStringLiteral("Rect2"); break;
-            case HsCommData::ObjLine:    name = QStringLiteral("Line"); break;
-            case HsCommData::ObjContour: name = QStringLiteral("XLD"); break;
-            case HsCommData::ObjRegion:  name = QStringLiteral("Region"); break;
+            case HsCommData::ObjectKind::ObjCircle:  name = QStringLiteral("Circle"); break;
+            case HsCommData::ObjectKind::ObjEllipse: name = QStringLiteral("Ellipse"); break;
+            case HsCommData::ObjectKind::ObjRect1:   name = QStringLiteral("Rect1"); break;
+            case HsCommData::ObjectKind::ObjRect2:   name = QStringLiteral("Rect2"); break;
+            case HsCommData::ObjectKind::ObjLine:    name = QStringLiteral("Line"); break;
+            case HsCommData::ObjectKind::ObjContour: name = QStringLiteral("XLD"); break;
+            case HsCommData::ObjectKind::ObjRegion:  name = QStringLiteral("Region"); break;
             default: break;
             }
         }
         switch (m_g.kind) {
-        case HsCommData::KindKeypoints:  name = QStringLiteral("Keypoints"); break;
-        case HsCommData::KindSkeleton:   name = QStringLiteral("Skeleton"); break;
-        case HsCommData::KindTextBadge:  name = QStringLiteral("Badge"); break;
-        case HsCommData::KindMask:       name = QStringLiteral("Mask"); break;
+        case HsCommData::GraphicKind::KindKeypoints:  name = QStringLiteral("Keypoints"); break;
+        case HsCommData::GraphicKind::KindSkeleton:   name = QStringLiteral("Skeleton"); break;
+        case HsCommData::GraphicKind::KindTextBadge:  name = QStringLiteral("Badge"); break;
+        case HsCommData::GraphicKind::KindMask:       name = QStringLiteral("Mask"); break;
         default: break;
         }
         if (!name.isEmpty()) {
@@ -669,7 +669,7 @@ void GraphicItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* optio
         painter->restore();
     }
 
-    if (m_selected && m_g.role == HsCommData::RoleDrawing) {
+    if (m_selected && m_g.role == HsCommData::GraphicRole::RoleDrawing) {
         paintHandles(painter);
     }
 }
@@ -690,9 +690,9 @@ void GraphicItem::paintHandles(QPainter* painter) const
     hp.setCosmetic(true);
     painter->setPen(hp);
 
-    if (m_g.kind == HsCommData::KindObject && m_g.geom.kind() == HsCommData::ObjRect2 && hs.size() >= 9) {
+    if (m_g.kind == HsCommData::GraphicKind::KindObject && m_g.geom.kind() == HsCommData::ObjectKind::ObjRect2 && hs.size() >= 9) {
         painter->drawLine(hs[4], hs[8]);
-    } else if (m_g.kind == HsCommData::KindObject && m_g.geom.kind() == HsCommData::ObjEllipse && hs.size() >= 5) {
+    } else if (m_g.kind == HsCommData::GraphicKind::KindObject && m_g.geom.kind() == HsCommData::ObjectKind::ObjEllipse && hs.size() >= 5) {
         painter->drawLine(hs[0], hs[4]);
     }
 
@@ -713,15 +713,15 @@ QVector<QPointF> GraphicItem::handleScenePositions() const
 {
     QVector<QPointF> hs;
     const qreal pad = 18.0 / qMax(m_viewScale, 1e-6);
-    if (m_g.kind == HsCommData::KindObject && m_g.geom.isInitialized()) {
+    if (m_g.kind == HsCommData::GraphicKind::KindObject && m_g.geom.isInitialized()) {
         switch (m_g.geom.kind()) {
-        case HsCommData::ObjCircle:
+        case HsCommData::ObjectKind::ObjCircle:
             hs << (toQ(m_g.geom.circleAt(0)->c) + QPointF(m_g.geom.circleAt(0)->r, 0));
             hs << (toQ(m_g.geom.circleAt(0)->c) + QPointF(0, m_g.geom.circleAt(0)->r));
             hs << (toQ(m_g.geom.circleAt(0)->c) + QPointF(-m_g.geom.circleAt(0)->r, 0));
             hs << (toQ(m_g.geom.circleAt(0)->c) + QPointF(0, -m_g.geom.circleAt(0)->r));
             break;
-        case HsCommData::ObjEllipse: {
+        case HsCommData::ObjectKind::ObjEllipse: {
             const qreal c = qCos(m_g.geom.ellipseAt(0)->phi);
             const qreal s = qSin(m_g.geom.ellipseAt(0)->phi);
             const QPointF ax(c, s);
@@ -734,7 +734,7 @@ QVector<QPointF> GraphicItem::handleScenePositions() const
             hs << (org + ax * (m_g.geom.ellipseAt(0)->ra + pad));
             break;
         }
-        case HsCommData::ObjRect1: {
+        case HsCommData::ObjectKind::ObjRect1: {
             const QRectF r = toQ(normalized(m_g.geom.rect1At(0)->r));
             hs << r.topLeft() << r.topRight() << r.bottomRight() << r.bottomLeft();
             hs << QPointF(r.center().x(), r.top());
@@ -743,7 +743,7 @@ QVector<QPointF> GraphicItem::handleScenePositions() const
             hs << QPointF(r.left(), r.center().y());
             break;
         }
-        case HsCommData::ObjRect2: {
+        case HsCommData::ObjectKind::ObjRect2: {
             const qreal c = qCos(m_g.geom.rect2At(0)->phi);
             const qreal s = qSin(m_g.geom.rect2At(0)->phi);
             const QPointF ax(c, s);
@@ -760,10 +760,10 @@ QVector<QPointF> GraphicItem::handleScenePositions() const
             hs << (org + ax * (m_g.geom.rect2At(0)->l1 + pad));
             break;
         }
-        case HsCommData::ObjLine:
+        case HsCommData::ObjectKind::ObjLine:
             hs << toQ(m_g.geom.lineAt(0)->a) << toQ(m_g.geom.lineAt(0)->b);
             break;
-        case HsCommData::ObjContour:
+        case HsCommData::ObjectKind::ObjContour:
             for (size_t i = 0; i < m_g.geom.contourAt(0)->ptCount(); ++i) {
                 hs << toQ(m_g.geom.contourAt(0)->ptAt(i));
             }
@@ -774,12 +774,12 @@ QVector<QPointF> GraphicItem::handleScenePositions() const
         return hs;
     }
     switch (m_g.kind) {
-    case HsCommData::KindArrow:
+    case HsCommData::GraphicKind::KindArrow:
         if (!m_g.arrow.empty()) {
             hs << toQ(m_g.arrow[0].tail) << toQ(m_g.arrow[0].head);
         }
         break;
-    case HsCommData::KindCross: {
+    case HsCommData::GraphicKind::KindCross: {
         if (m_g.cross.empty()) {
             break;
         }
@@ -800,12 +800,12 @@ QVector<QPointF> GraphicItem::handleScenePositions() const
         hs << (p + ax * (s + pad));
         break;
     }
-    case HsCommData::KindPoint:
+    case HsCommData::GraphicKind::KindPoint:
         if (!m_g.point.empty()) {
             hs << toQ(m_g.point[0]);
         }
         break;
-    case HsCommData::KindText:
+    case HsCommData::GraphicKind::KindText:
         if (!m_g.text.empty()) {
             hs << toQ(m_g.text[0].anchor);
         }
@@ -820,7 +820,7 @@ QVector<QPointF> GraphicItem::handleScenePositions() const
 HandleHit GraphicItem::hitHandle(const QPointF& viewPos, const QTransform& sceneToView, qreal hotPx) const
 {
     HandleHit hit;
-    if (m_g.role != HsCommData::RoleDrawing || !m_selected) {
+    if (m_g.role != HsCommData::GraphicRole::RoleDrawing || !m_selected) {
         return hit;
     }
     const QVector<QPointF> hs = handleScenePositions();
@@ -840,14 +840,14 @@ HandleHit GraphicItem::hitHandle(const QPointF& viewPos, const QTransform& scene
 // 图像坐标命中轮廓或填充
 bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
 {
-    const bool fillBody = (m_g.role == HsCommData::RoleDrawing);
+    const bool fillBody = (m_g.role == HsCommData::GraphicRole::RoleDrawing);
     // Stack 混放：区域按像素判，其余用轮廓路径；填充样式判内部，否则只判描边带
     if (stackMixed(m_g)) {
         const int row = qFloor(scenePos.y());
         const int col = qFloor(scenePos.x());
         const int n = m_g.geom.count();
         for (int gi = 0; gi < n; ++gi) {
-            if (m_g.geom.kindAt(gi) != HsCommData::ObjRegion) {
+            if (m_g.geom.kindAt(gi) != HsCommData::ObjectKind::ObjRegion) {
                 continue;
             }
             const QRectF b = QRectF(toQ(m_g.geom.regionAt(gi)->bounds)).adjusted(-imageTol, -imageTol, imageTol, imageTol);
@@ -856,7 +856,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
             }
         }
         const QPainterPath p = outlinePath();
-        if (m_g.geomStyle.draw == HsCommData::DrawFill) {
+        if (m_g.geomStyle.draw == HsCommData::DrawMode::DrawFill) {
             if (p.contains(scenePos)) {
                 return true;
             }
@@ -866,13 +866,13 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         return stroker.createStroke(p).contains(scenePos);
     }
     // 几何对象：ROI 与填充样式命中内部，否则只命中边线附近 imageTol 内
-    if (m_g.kind == HsCommData::KindObject && m_g.geom.isInitialized()) {
+    if (m_g.kind == HsCommData::GraphicKind::KindObject && m_g.geom.isInitialized()) {
     switch (m_g.geom.kind()) {
-    case HsCommData::ObjCircle: {
+    case HsCommData::ObjectKind::ObjCircle: {
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
             const qreal d = QLineF(scenePos, toQ(m_g.geom.circleAt(gi)->c)).length();
-            const bool hit = (fillBody || m_g.geomStyle.draw == HsCommData::DrawFill)
+            const bool hit = (fillBody || m_g.geomStyle.draw == HsCommData::DrawMode::DrawFill)
                 ? (d <= m_g.geom.circleAt(gi)->r + imageTol)
                 : (qAbs(d - m_g.geom.circleAt(gi)->r) <= imageTol);
             if (hit) {
@@ -881,19 +881,19 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::ObjEllipse:
-    case HsCommData::ObjRect1:
-    case HsCommData::ObjRect2:
-    case HsCommData::ObjContour: {
+    case HsCommData::ObjectKind::ObjEllipse:
+    case HsCommData::ObjectKind::ObjRect1:
+    case HsCommData::ObjectKind::ObjRect2:
+    case HsCommData::ObjectKind::ObjContour: {
         const QPainterPath p = outlinePath();
         bool anyClosed = false;
-        if (m_g.geom.kind() == HsCommData::ObjContour) {
+        if (m_g.geom.kind() == HsCommData::ObjectKind::ObjContour) {
             const int n = m_g.geomSpan();
             for (int gi = 0; gi < n && !anyClosed; ++gi) {
                 anyClosed = m_g.geom.contourAt(gi)->closed;
             }
         }
-        if (fillBody || m_g.geomStyle.draw == HsCommData::DrawFill || anyClosed) {
+        if (fillBody || m_g.geomStyle.draw == HsCommData::DrawMode::DrawFill || anyClosed) {
             if (p.contains(scenePos)) {
                 return true;
             }
@@ -902,7 +902,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         stroker.setWidth(qMax(imageTol * 2.0, 1.0));
         return stroker.createStroke(p).contains(scenePos);
     }
-    case HsCommData::ObjRegion: {
+    case HsCommData::ObjectKind::ObjRegion: {
         const int row = qFloor(scenePos.y());
         const int col = qFloor(scenePos.x());
         const int n = m_g.geomSpan();
@@ -914,7 +914,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::ObjLine: {
+    case HsCommData::ObjectKind::ObjLine: {
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
             const QPointF a = toQ(m_g.geom.lineAt(gi)->a);
@@ -940,7 +940,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
     }
     // 附加字段：箭头、骨架按线段距离，十字按两轴，文字按估算的文字框，掩膜按像素
     switch (m_g.kind) {
-    case HsCommData::KindArrow: {
+    case HsCommData::GraphicKind::KindArrow: {
         if (m_g.arrow.empty()) {
             return false;
         }
@@ -964,7 +964,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::KindCross: {
+    case HsCommData::GraphicKind::KindCross: {
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
             const HsCommData::HsCross& c = m_g.cross[static_cast<size_t>(gi)];
@@ -986,7 +986,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::KindPoint: {
+    case HsCommData::GraphicKind::KindPoint: {
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
             if (QLineF(scenePos, toQ(m_g.point[static_cast<size_t>(gi)])).length() <= qMax(imageTol, m_g.markerSize)) {
@@ -995,7 +995,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::KindText: {
+    case HsCommData::GraphicKind::KindText: {
         const qreal s = qMax(m_viewScale, 1e-6);
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
@@ -1009,7 +1009,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::KindKeypoints: {
+    case HsCommData::GraphicKind::KindKeypoints: {
         const qreal r = qMax(imageTol, qMax(1.0, (m_g.geomStyle.widthPx > 0.0 ? m_g.geomStyle.widthPx : 1.0) * 2.0));
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
@@ -1021,7 +1021,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::KindSkeleton: {
+    case HsCommData::GraphicKind::KindSkeleton: {
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
             const HsCommData::HsContour* ctPts = m_g.geom.contourAt(gi);
@@ -1044,7 +1044,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::KindTextBadge: {
+    case HsCommData::GraphicKind::KindTextBadge: {
         const qreal h = qMax(8.0, (m_g.geomStyle.widthPx > 0.0 ? m_g.geomStyle.widthPx : 1.0) * 8.0);
         const int n = m_g.geomSpan();
         for (int gi = 0; gi < n; ++gi) {
@@ -1057,7 +1057,7 @@ bool GraphicItem::hitShape(const QPointF& scenePos, qreal imageTol) const
         }
         return false;
     }
-    case HsCommData::KindMask: {
+    case HsCommData::GraphicKind::KindMask: {
         if (m_g.mask.isEmpty()) {
             return false;
         }

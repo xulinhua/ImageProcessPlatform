@@ -12,11 +12,11 @@ namespace HsCommData {
 
 // 默认绿描边、淡绿填充、实线、只描边
 GeomStyle::GeomStyle()
-    : stroke(Color4::of(ColorGreen))
-    , fill(Color4::of(ColorGreen, 40))
+    : stroke(Color4::of(ColorId::ColorGreen))
+    , fill(Color4::of(ColorId::ColorGreen, 40))
     , widthPx(2.0)
-    , line(LineSolid)
-    , draw(DrawMargin)
+    , line(LineStyle::LineSolid)
+    , draw(DrawMode::DrawMargin)
     , opacity(1.0)
     , cosmetic(true)
 {
@@ -29,7 +29,7 @@ GeomStyle GeomStyle::stackStyle()
     s.stroke = Color4(0x52, 0xC4, 0x1A, 255);
     s.fill = Color4(0x52, 0xC4, 0x1A, 40);
     s.widthPx = 2.0;
-    s.draw = DrawMargin;
+    s.draw = DrawMode::DrawMargin;
     s.opacity = 1.0;
     s.cosmetic = true;
     return s;
@@ -42,7 +42,7 @@ GeomStyle GeomStyle::drawingStyle()
     s.stroke = Color4(0xFA, 0xAD, 0x14, 255);
     s.fill = Color4(0xFA, 0xAD, 0x14, 40);
     s.widthPx = 2.0;
-    s.draw = DrawMargin;
+    s.draw = DrawMode::DrawMargin;
     s.opacity = 1.0;
     s.cosmetic = true;
     return s;
@@ -55,7 +55,7 @@ GeomStyle GeomStyle::highlightStyle()
     s.stroke = Color4(0x18, 0x90, 0xFF, 255);
     s.fill = Color4(0x18, 0x90, 0xFF, 50);
     s.widthPx = 2.5;
-    s.draw = DrawMargin;
+    s.draw = DrawMode::DrawMargin;
     s.opacity = 1.0;
     s.cosmetic = true;
     return s;
@@ -65,10 +65,10 @@ GeomStyle GeomStyle::highlightStyle()
 GeomStyle GeomStyle::annotationStyle()
 {
     GeomStyle s;
-    s.stroke = Color4::of(ColorGreen);
-    s.fill = Color4::of(ColorGreen, 40);
+    s.stroke = Color4::of(ColorId::ColorGreen);
+    s.fill = Color4::of(ColorId::ColorGreen, 40);
     s.widthPx = 1.0;
-    s.draw = DrawMargin;
+    s.draw = DrawMode::DrawMargin;
     s.opacity = 1.0;
     s.cosmetic = false;
     return s;

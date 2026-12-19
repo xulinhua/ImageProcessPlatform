@@ -1,6 +1,6 @@
 /**
  * @file CvOps.h
- * @brief CvOps头文件
+ * @brief 声明 OpenCV 插件中对掩膜做开运算和闭运算的函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

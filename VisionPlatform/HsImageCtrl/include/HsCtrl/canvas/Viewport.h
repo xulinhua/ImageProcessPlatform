@@ -1,6 +1,6 @@
 /**
  * @file Viewport.h
- * @brief Viewport头文件
+ * @brief 声明视口 Viewport，管理可见图像矩形的适应窗口、缩放和平移，并提供场景坐标到像素格和设备矩形的换算函数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file ToolParaSmooth.hpp
- * @brief ToolParaSmooth头文件
+ * @brief 工具中图像平滑的参数类型，保存步骤数和第一步的算子、掩膜尺寸以及双边滤波的灰度域、空间域 sigma
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

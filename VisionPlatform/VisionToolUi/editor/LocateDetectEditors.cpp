@@ -1,6 +1,6 @@
 /**
  * @file LocateDetectEditors.cpp
- * @brief LocateDetectEditors实现
+ * @brief LocateDetectEditors 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

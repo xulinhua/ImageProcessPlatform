@@ -16,7 +16,7 @@
 namespace Vision {
 
 /** @brief 自定义 UI 控件种类（存盘为整型） */
-enum UiWidgetKind {
+enum class UiWidgetKind {
     UiWImageView = 0, ///< 图像窗
     UiWLabel = 1,     ///< 静态文字
     UiWValue = 2,     ///< 绑定数值/文本
@@ -45,7 +45,7 @@ struct VISIONCORE_API UiWidget {
     std::string action; ///< 按钮动作
     /** @brief 标签、位置 0，尺寸 120×32 */
     UiWidget()
-        : kind(UiWLabel)
+        : kind(UiWidgetKind::UiWLabel)
         , x(0)
         , y(0)
         , w(120)

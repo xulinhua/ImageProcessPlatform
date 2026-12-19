@@ -1,18 +1,29 @@
+/**
+ * @file ToolParaIcp.hpp
+ * @brief PCL 算法库中 ICP 配准的参数类型，保存最大对应距离 maxCorr、最大迭代次数 maxIter 和 fitness 上限 minFitness
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #ifndef VISION_TOOLPARAICP_H
 #define VISION_TOOLPARAICP_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief PCL 算法库中 ICP 运行参数的键名 */
 struct IcpKey {
     static constexpr const char* maxCorr = "maxCorr";
     static constexpr const char* maxIter = "maxIter";
     static constexpr const char* minFitness = "minFitness";
 };
+/** @brief PCL 算法库的 ICP 配准参数对象，保存从 ToolParam 读出的运行参数 */
 class ToolParaIcp : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaIcp"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief PCL 版 ICP 的运行参数：最大对应距离、最大迭代次数和 fitness 上限 */
     struct Run {
         double maxCorr;
         int maxIter;

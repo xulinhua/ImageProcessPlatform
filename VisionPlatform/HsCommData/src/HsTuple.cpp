@@ -1,6 +1,6 @@
 /**
  * @file HsTuple.cpp
- * @brief HsTuple实现
+ * @brief HsTuple 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -25,13 +25,13 @@ namespace HsCommData {
 
 struct HsTuple::Body {
     TupleType type;                 ///< 当前种类
-    std::vector<int64_t> longs;     ///< TupleLong
-    std::vector<double> doubles;    ///< TupleDouble
-    std::vector<std::string> texts; ///< TupleString
-    std::vector<TupleElem> mixed;   ///< TupleMixed
+    std::vector<int64_t> longs;     ///< TupleType::TupleLong
+    std::vector<double> doubles;    ///< TupleType::TupleDouble
+    std::vector<std::string> texts; ///< TupleType::TupleString
+    std::vector<TupleElem> mixed;   ///< TupleType::TupleMixed
 
     Body()
-        : type(TupleEmpty)
+        : type(TupleType::TupleEmpty)
     {
     }
 };
@@ -39,43 +39,43 @@ struct HsTuple::Body {
 // 纯数组升成混合，原数组清空
 void HsTuple::promote(Body* body)
 {
-    if (!body || body->type == TupleMixed || body->type == TupleEmpty) {
-        if (body && body->type == TupleEmpty) {
-            body->type = TupleMixed;
+    if (!body || body->type == TupleType::TupleMixed || body->type == TupleType::TupleEmpty) {
+        if (body && body->type == TupleType::TupleEmpty) {
+            body->type = TupleType::TupleMixed;
         }
         return;
     }
     std::vector<TupleElem> mixed;
-    if (body->type == TupleLong) {
+    if (body->type == TupleType::TupleLong) {
         mixed.reserve(body->longs.size());
         for (size_t i = 0; i < body->longs.size(); ++i) {
             TupleElem elem;
-            elem.kind = ElemLong;
+            elem.kind = TupleElemKind::ElemLong;
             elem.num.i = body->longs[i];
             mixed.push_back(elem);
         }
         body->longs.clear();
-    } else if (body->type == TupleDouble) {
+    } else if (body->type == TupleType::TupleDouble) {
         mixed.reserve(body->doubles.size());
         for (size_t i = 0; i < body->doubles.size(); ++i) {
             TupleElem elem;
-            elem.kind = ElemDouble;
+            elem.kind = TupleElemKind::ElemDouble;
             elem.num.d = body->doubles[i];
             mixed.push_back(elem);
         }
         body->doubles.clear();
-    } else if (body->type == TupleString) {
+    } else if (body->type == TupleType::TupleString) {
         mixed.reserve(body->texts.size());
         for (size_t i = 0; i < body->texts.size(); ++i) {
             TupleElem elem;
-            elem.kind = ElemString;
+            elem.kind = TupleElemKind::ElemString;
             elem.text = body->texts[i];
             mixed.push_back(elem);
         }
         body->texts.clear();
     }
     body->mixed.swap(mixed);
-    body->type = TupleMixed;
+    body->type = TupleType::TupleMixed;
 }
 
 // 追加一个混合元素
@@ -87,7 +87,7 @@ void HsTuple::pushMixed(Body* body, const TupleElem& elem)
 
 // 整数 0
 TupleElem::TupleElem()
-    : kind(ElemLong)
+    : kind(TupleElemKind::ElemLong)
 {
     num.i = 0;
 }
@@ -147,7 +147,7 @@ HsTuple::HsTuple(const int64_t* data, int count)
         return;
     }
     ensure();
-    m_body->type = TupleLong;
+    m_body->type = TupleType::TupleLong;
     m_body->longs.assign(data, data + count);
 }
 
@@ -158,7 +158,7 @@ HsTuple::HsTuple(const double* data, int count)
         return;
     }
     ensure();
-    m_body->type = TupleDouble;
+    m_body->type = TupleType::TupleDouble;
     m_body->doubles.assign(data, data + count);
 }
 
@@ -205,13 +205,13 @@ int HsTuple::length() const
         return 0;
     }
     switch (m_body->type) {
-    case TupleLong:
+    case TupleType::TupleLong:
         return static_cast<int>(m_body->longs.size());
-    case TupleDouble:
+    case TupleType::TupleDouble:
         return static_cast<int>(m_body->doubles.size());
-    case TupleString:
+    case TupleType::TupleString:
         return static_cast<int>(m_body->texts.size());
-    case TupleMixed:
+    case TupleType::TupleMixed:
         return static_cast<int>(m_body->mixed.size());
     default:
         return 0;
@@ -222,12 +222,12 @@ int HsTuple::length() const
 TupleType HsTuple::type() const
 {
     if (!m_body) {
-        return TupleEmpty;
+        return TupleType::TupleEmpty;
     }
     return m_body->type;
 }
 
-// 清空
+// 释放共享的内部数据体，使元组变为空
 void HsTuple::clear()
 {
     m_body.reset();
@@ -249,13 +249,13 @@ void HsTuple::append(int64_t value)
 {
     ensure();
     detach();
-    if (m_body->type == TupleEmpty || m_body->type == TupleLong) {
-        m_body->type = TupleLong;
+    if (m_body->type == TupleType::TupleEmpty || m_body->type == TupleType::TupleLong) {
+        m_body->type = TupleType::TupleLong;
         m_body->longs.push_back(value);
         return;
     }
     TupleElem elem;
-    elem.kind = ElemLong;
+    elem.kind = TupleElemKind::ElemLong;
     elem.num.i = value;
     pushMixed(m_body.get(), elem);
 }
@@ -265,13 +265,13 @@ void HsTuple::append(double value)
 {
     ensure();
     detach();
-    if (m_body->type == TupleEmpty || m_body->type == TupleDouble) {
-        m_body->type = TupleDouble;
+    if (m_body->type == TupleType::TupleEmpty || m_body->type == TupleType::TupleDouble) {
+        m_body->type = TupleType::TupleDouble;
         m_body->doubles.push_back(value);
         return;
     }
     TupleElem elem;
-    elem.kind = ElemDouble;
+    elem.kind = TupleElemKind::ElemDouble;
     elem.num.d = value;
     pushMixed(m_body.get(), elem);
 }
@@ -287,13 +287,13 @@ void HsTuple::append(const std::string& value)
 {
     ensure();
     detach();
-    if (m_body->type == TupleEmpty || m_body->type == TupleString) {
-        m_body->type = TupleString;
+    if (m_body->type == TupleType::TupleEmpty || m_body->type == TupleType::TupleString) {
+        m_body->type = TupleType::TupleString;
         m_body->texts.push_back(value);
         return;
     }
     TupleElem elem;
-    elem.kind = ElemString;
+    elem.kind = TupleElemKind::ElemString;
     elem.text = value;
     pushMixed(m_body.get(), elem);
 }
@@ -315,29 +315,29 @@ void HsTuple::append(const HsTuple& other)
     }
     detach();
     // 同为单一类型直接拼数组；否则逐个追加，由单元素 append 决定是否转成混合
-    if (m_body->type == other.m_body->type && m_body->type != TupleMixed) {
-        if (m_body->type == TupleLong) {
+    if (m_body->type == other.m_body->type && m_body->type != TupleType::TupleMixed) {
+        if (m_body->type == TupleType::TupleLong) {
             m_body->longs.insert(m_body->longs.end(), other.m_body->longs.begin(), other.m_body->longs.end());
-        } else if (m_body->type == TupleDouble) {
+        } else if (m_body->type == TupleType::TupleDouble) {
             m_body->doubles.insert(m_body->doubles.end(), other.m_body->doubles.begin(), other.m_body->doubles.end());
-        } else if (m_body->type == TupleString) {
+        } else if (m_body->type == TupleType::TupleString) {
             m_body->texts.insert(m_body->texts.end(), other.m_body->texts.begin(), other.m_body->texts.end());
         }
         return;
     }
-    if (other.m_body->type == TupleLong) {
+    if (other.m_body->type == TupleType::TupleLong) {
         for (size_t i = 0; i < other.m_body->longs.size(); ++i) {
             append(other.m_body->longs[i]);
         }
         return;
     }
-    if (other.m_body->type == TupleDouble) {
+    if (other.m_body->type == TupleType::TupleDouble) {
         for (size_t i = 0; i < other.m_body->doubles.size(); ++i) {
             append(other.m_body->doubles[i]);
         }
         return;
     }
-    if (other.m_body->type == TupleString) {
+    if (other.m_body->type == TupleType::TupleString) {
         for (size_t i = 0; i < other.m_body->texts.size(); ++i) {
             append(other.m_body->texts[i]);
         }
@@ -345,9 +345,9 @@ void HsTuple::append(const HsTuple& other)
     }
     for (size_t i = 0; i < other.m_body->mixed.size(); ++i) {
         const TupleElem& elem = other.m_body->mixed[i];
-        if (elem.kind == ElemLong) {
+        if (elem.kind == TupleElemKind::ElemLong) {
             append(elem.num.i);
-        } else if (elem.kind == ElemDouble) {
+        } else if (elem.kind == TupleElemKind::ElemDouble) {
             append(elem.num.d);
         } else {
             append(elem.text);
@@ -368,11 +368,11 @@ bool HsTuple::getLong(int index, int64_t* out) const
     if (index < 0 || index >= n) {
         return false;
     }
-    if (m_body->type == TupleLong) {
+    if (m_body->type == TupleType::TupleLong) {
         *out = m_body->longs[static_cast<size_t>(index)];
         return true;
     }
-    if (m_body->type == TupleMixed && m_body->mixed[static_cast<size_t>(index)].kind == ElemLong) {
+    if (m_body->type == TupleType::TupleMixed && m_body->mixed[static_cast<size_t>(index)].kind == TupleElemKind::ElemLong) {
         *out = m_body->mixed[static_cast<size_t>(index)].num.i;
         return true;
     }
@@ -392,11 +392,11 @@ bool HsTuple::getDouble(int index, double* out) const
     if (index < 0 || index >= n) {
         return false;
     }
-    if (m_body->type == TupleDouble) {
+    if (m_body->type == TupleType::TupleDouble) {
         *out = m_body->doubles[static_cast<size_t>(index)];
         return true;
     }
-    if (m_body->type == TupleMixed && m_body->mixed[static_cast<size_t>(index)].kind == ElemDouble) {
+    if (m_body->type == TupleType::TupleMixed && m_body->mixed[static_cast<size_t>(index)].kind == TupleElemKind::ElemDouble) {
         *out = m_body->mixed[static_cast<size_t>(index)].num.d;
         return true;
     }
@@ -416,11 +416,11 @@ bool HsTuple::getString(int index, std::string* out) const
     if (index < 0 || index >= n) {
         return false;
     }
-    if (m_body->type == TupleString) {
+    if (m_body->type == TupleType::TupleString) {
         *out = m_body->texts[static_cast<size_t>(index)];
         return true;
     }
-    if (m_body->type == TupleMixed && m_body->mixed[static_cast<size_t>(index)].kind == ElemString) {
+    if (m_body->type == TupleType::TupleMixed && m_body->mixed[static_cast<size_t>(index)].kind == TupleElemKind::ElemString) {
         *out = m_body->mixed[static_cast<size_t>(index)].text;
         return true;
     }
@@ -430,7 +430,7 @@ bool HsTuple::getString(int index, std::string* out) const
 // 纯整数连续缓冲。类型不符抛异常
 const int64_t* HsTuple::longData() const
 {
-    if (!m_body || m_body->type != TupleLong) {
+    if (!m_body || m_body->type != TupleType::TupleLong) {
         raiseException(HsTupleAccessException(HS_ERR_TYPE));
     }
     return m_body->longs.empty() ? 0 : m_body->longs.data();
@@ -439,7 +439,7 @@ const int64_t* HsTuple::longData() const
 // 可写整数缓冲。类型不符抛异常
 int64_t* HsTuple::longData()
 {
-    if (!m_body || m_body->type != TupleLong) {
+    if (!m_body || m_body->type != TupleType::TupleLong) {
         raiseException(HsTupleAccessException(HS_ERR_TYPE));
     }
     detach();
@@ -449,7 +449,7 @@ int64_t* HsTuple::longData()
 // 纯浮点连续缓冲。类型不符抛异常
 const double* HsTuple::doubleData() const
 {
-    if (!m_body || m_body->type != TupleDouble) {
+    if (!m_body || m_body->type != TupleType::TupleDouble) {
         raiseException(HsTupleAccessException(HS_ERR_TYPE));
     }
     return m_body->doubles.empty() ? 0 : m_body->doubles.data();
@@ -458,7 +458,7 @@ const double* HsTuple::doubleData() const
 // 可写浮点缓冲。类型不符抛异常
 double* HsTuple::doubleData()
 {
-    if (!m_body || m_body->type != TupleDouble) {
+    if (!m_body || m_body->type != TupleType::TupleDouble) {
         raiseException(HsTupleAccessException(HS_ERR_TYPE));
     }
     detach();
@@ -470,12 +470,12 @@ bool HsTuple::setLong(int index, int64_t value)
 {
     index = resolveIndex(index);
     detach();
-    if (m_body->type == TupleLong) {
+    if (m_body->type == TupleType::TupleLong) {
         m_body->longs[static_cast<size_t>(index)] = value;
         return true;
     }
     promote(m_body.get());
-    m_body->mixed[static_cast<size_t>(index)].kind = ElemLong;
+    m_body->mixed[static_cast<size_t>(index)].kind = TupleElemKind::ElemLong;
     m_body->mixed[static_cast<size_t>(index)].num.i = value;
     m_body->mixed[static_cast<size_t>(index)].text.clear();
     return true;
@@ -486,12 +486,12 @@ bool HsTuple::setDouble(int index, double value)
 {
     index = resolveIndex(index);
     detach();
-    if (m_body->type == TupleDouble) {
+    if (m_body->type == TupleType::TupleDouble) {
         m_body->doubles[static_cast<size_t>(index)] = value;
         return true;
     }
     promote(m_body.get());
-    m_body->mixed[static_cast<size_t>(index)].kind = ElemDouble;
+    m_body->mixed[static_cast<size_t>(index)].kind = TupleElemKind::ElemDouble;
     m_body->mixed[static_cast<size_t>(index)].num.d = value;
     m_body->mixed[static_cast<size_t>(index)].text.clear();
     return true;
@@ -502,12 +502,12 @@ bool HsTuple::setString(int index, const std::string& value)
 {
     index = resolveIndex(index);
     detach();
-    if (m_body->type == TupleString) {
+    if (m_body->type == TupleType::TupleString) {
         m_body->texts[static_cast<size_t>(index)] = value;
         return true;
     }
     promote(m_body.get());
-    m_body->mixed[static_cast<size_t>(index)].kind = ElemString;
+    m_body->mixed[static_cast<size_t>(index)].kind = TupleElemKind::ElemString;
     m_body->mixed[static_cast<size_t>(index)].num.i = 0;
     m_body->mixed[static_cast<size_t>(index)].text = value;
     return true;
@@ -634,11 +634,11 @@ const char* HsTuple::C(int index) const
         raiseException(HsTupleAccessException(HS_ERR_TYPE));
         return 0;
     }
-    if (m_body->type == TupleString) {
+    if (m_body->type == TupleType::TupleString) {
         return m_body->texts[static_cast<size_t>(index)].c_str();
     }
-    if (m_body->type == TupleMixed
-        && m_body->mixed[static_cast<size_t>(index)].kind == ElemString) {
+    if (m_body->type == TupleType::TupleMixed
+        && m_body->mixed[static_cast<size_t>(index)].kind == TupleElemKind::ElemString) {
         return m_body->mixed[static_cast<size_t>(index)].text.c_str();
     }
     raiseException(HsTupleAccessException(HS_ERR_TYPE));
@@ -647,7 +647,7 @@ const char* HsTuple::C(int index) const
 
 namespace {
 
-enum ElemClass {
+enum class ElemClass {
     ElemNone = 0,
     ElemNumLong,
     ElemNumDouble,
@@ -661,28 +661,28 @@ struct ElemSnap {
     std::string text;
 
     ElemSnap()
-        : cls(ElemNone)
+        : cls(ElemClass::ElemNone)
         , i(0)
         , d(0.0)
     {
     }
 };
 
-// 取出一格。越界为 ElemNone
+// 取出一格。越界为 ElemClass::ElemNone
 ElemSnap snapAt(const HsTuple& t, int index)
 {
     ElemSnap s;
     if (t.getLong(index, &s.i)) {
-        s.cls = ElemNumLong;
+        s.cls = ElemClass::ElemNumLong;
         s.d = static_cast<double>(s.i);
         return s;
     }
     if (t.getDouble(index, &s.d)) {
-        s.cls = ElemNumDouble;
+        s.cls = ElemClass::ElemNumDouble;
         return s;
     }
     if (t.getString(index, &s.text)) {
-        s.cls = ElemText;
+        s.cls = ElemClass::ElemText;
         return s;
     }
     return s;
@@ -691,10 +691,10 @@ ElemSnap snapAt(const HsTuple& t, int index)
 // 单格比较：-1/0/1 为小于、相等、大于；-2 表示数字与字符串不可比，或出现 NaN
 int cmpElem(const ElemSnap& a, const ElemSnap& b)
 {
-    const bool aNum = a.cls == ElemNumLong || a.cls == ElemNumDouble;
-    const bool bNum = b.cls == ElemNumLong || b.cls == ElemNumDouble;
+    const bool aNum = a.cls == ElemClass::ElemNumLong || a.cls == ElemClass::ElemNumDouble;
+    const bool bNum = b.cls == ElemClass::ElemNumLong || b.cls == ElemClass::ElemNumDouble;
     if (aNum && bNum) {
-        if (a.cls == ElemNumLong && b.cls == ElemNumLong) {
+        if (a.cls == ElemClass::ElemNumLong && b.cls == ElemClass::ElemNumLong) {
             if (a.i < b.i) {
                 return -1;
             }
@@ -703,8 +703,8 @@ int cmpElem(const ElemSnap& a, const ElemSnap& b)
             }
             return 0;
         }
-        const double da = (a.cls == ElemNumLong) ? static_cast<double>(a.i) : a.d;
-        const double db = (b.cls == ElemNumLong) ? static_cast<double>(b.i) : b.d;
+        const double da = (a.cls == ElemClass::ElemNumLong) ? static_cast<double>(a.i) : a.d;
+        const double db = (b.cls == ElemClass::ElemNumLong) ? static_cast<double>(b.i) : b.d;
         if (da < db) {
             return -1;
         }
@@ -716,7 +716,7 @@ int cmpElem(const ElemSnap& a, const ElemSnap& b)
         }
         return -2;
     }
-    if (a.cls == ElemText && b.cls == ElemText) {
+    if (a.cls == ElemClass::ElemText && b.cls == ElemClass::ElemText) {
         const int c = a.text.compare(b.text);
         if (c < 0) {
             return -1;
@@ -755,7 +755,7 @@ int cmpTuples(const HsTuple& a, const HsTuple& b, bool* bad)
     return 0;
 }
 
-enum ElemPred {
+enum class ElemPred {
     PredEq = 0,
     PredNe,
     PredLt,
@@ -764,7 +764,7 @@ enum ElemPred {
     PredGe
 };
 
-enum ArithOp {
+enum class ArithOp {
     ArithAdd = 0,
     ArithSub,
     ArithMul,
@@ -806,7 +806,7 @@ HsTuple elemPred(const HsTuple& a, const HsTuple& b, ElemPred pred)
     if (empty) {
         return HsTuple();
     }
-    const bool ordered = pred != PredEq && pred != PredNe;
+    const bool ordered = pred != ElemPred::PredEq && pred != ElemPred::PredNe;
     HsTuple out;
     for (int i = 0; i < n; ++i) {
         int ia = 0;
@@ -817,15 +817,15 @@ HsTuple elemPred(const HsTuple& a, const HsTuple& b, ElemPred pred)
             raiseException(HsTupleAccessException(HS_ERR_TYPE));
         }
         int64_t bit = 0;
-        if (pred == PredEq) {
+        if (pred == ElemPred::PredEq) {
             bit = (c == 0) ? 1 : 0;
-        } else if (pred == PredNe) {
+        } else if (pred == ElemPred::PredNe) {
             bit = (c != 0) ? 1 : 0;
-        } else if (pred == PredLt) {
+        } else if (pred == ElemPred::PredLt) {
             bit = (c < 0) ? 1 : 0;
-        } else if (pred == PredGt) {
+        } else if (pred == ElemPred::PredGt) {
             bit = (c > 0) ? 1 : 0;
-        } else if (pred == PredLe) {
+        } else if (pred == ElemPred::PredLe) {
             bit = (c <= 0) ? 1 : 0;
         } else {
             bit = (c >= 0) ? 1 : 0;
@@ -916,7 +916,7 @@ int64_t div64(int64_t a, int64_t b)
 // 数字转成拼接用的文本。整数不带小数，浮点用紧凑格
 std::string numText(const ElemSnap& e)
 {
-    if (e.cls == ElemNumLong) {
+    if (e.cls == ElemClass::ElemNumLong) {
         return std::to_string(e.i);
     }
     char buf[64];
@@ -927,46 +927,46 @@ std::string numText(const ElemSnap& e)
 // 一格的四则运算，结果追加到 out
 void appendArith(HsTuple* out, const ElemSnap& a, const ElemSnap& b, ArithOp op)
 {
-    const bool aNum = a.cls == ElemNumLong || a.cls == ElemNumDouble;
-    const bool bNum = b.cls == ElemNumLong || b.cls == ElemNumDouble;
-    if (op == ArithAdd && (a.cls == ElemText || b.cls == ElemText)) {
-        if (!aNum && a.cls != ElemText) {
+    const bool aNum = a.cls == ElemClass::ElemNumLong || a.cls == ElemClass::ElemNumDouble;
+    const bool bNum = b.cls == ElemClass::ElemNumLong || b.cls == ElemClass::ElemNumDouble;
+    if (op == ArithOp::ArithAdd && (a.cls == ElemClass::ElemText || b.cls == ElemClass::ElemText)) {
+        if (!aNum && a.cls != ElemClass::ElemText) {
             raiseException(HsTupleAccessException(HS_ERR_TYPE));
         }
-        if (!bNum && b.cls != ElemText) {
+        if (!bNum && b.cls != ElemClass::ElemText) {
             raiseException(HsTupleAccessException(HS_ERR_TYPE));
         }
-        const std::string left = (a.cls == ElemText) ? a.text : numText(a);
-        const std::string right = (b.cls == ElemText) ? b.text : numText(b);
+        const std::string left = (a.cls == ElemClass::ElemText) ? a.text : numText(a);
+        const std::string right = (b.cls == ElemClass::ElemText) ? b.text : numText(b);
         out->append(left + right);
         return;
     }
     if (!aNum || !bNum) {
         raiseException(HsTupleAccessException(HS_ERR_TYPE));
     }
-    if (a.cls == ElemNumLong && b.cls == ElemNumLong) {
-        if (op == ArithAdd) {
+    if (a.cls == ElemClass::ElemNumLong && b.cls == ElemClass::ElemNumLong) {
+        if (op == ArithOp::ArithAdd) {
             out->append(add64(a.i, b.i));
-        } else if (op == ArithSub) {
+        } else if (op == ArithOp::ArithSub) {
             out->append(sub64(a.i, b.i));
-        } else if (op == ArithMul) {
+        } else if (op == ArithOp::ArithMul) {
             out->append(mul64(a.i, b.i));
         } else {
             out->append(div64(a.i, b.i));
         }
         return;
     }
-    const double da = (a.cls == ElemNumLong) ? static_cast<double>(a.i) : a.d;
-    const double db = (b.cls == ElemNumLong) ? static_cast<double>(b.i) : b.d;
-    if (op == ArithDiv && db == 0.0) {
+    const double da = (a.cls == ElemClass::ElemNumLong) ? static_cast<double>(a.i) : a.d;
+    const double db = (b.cls == ElemClass::ElemNumLong) ? static_cast<double>(b.i) : b.d;
+    if (op == ArithOp::ArithDiv && db == 0.0) {
         raiseException(HsTupleAccessException(HS_ERR_TYPE));
     }
     double r = 0.0;
-    if (op == ArithAdd) {
+    if (op == ArithOp::ArithAdd) {
         r = da + db;
-    } else if (op == ArithSub) {
+    } else if (op == ArithOp::ArithSub) {
         r = da - db;
-    } else if (op == ArithMul) {
+    } else if (op == ArithOp::ArithMul) {
         r = da * db;
     } else {
         r = da / db;
@@ -1060,61 +1060,61 @@ bool HsTuple::operator>=(const HsTuple& other) const
 // 逐元素相等
 HsTuple HsTuple::equalElem(const HsTuple& other) const
 {
-    return elemPred(*this, other, PredEq);
+    return elemPred(*this, other, ElemPred::PredEq);
 }
 
 // 逐元素不等
 HsTuple HsTuple::notEqualElem(const HsTuple& other) const
 {
-    return elemPred(*this, other, PredNe);
+    return elemPred(*this, other, ElemPred::PredNe);
 }
 
 // 逐元素小于
 HsTuple HsTuple::lessElem(const HsTuple& other) const
 {
-    return elemPred(*this, other, PredLt);
+    return elemPred(*this, other, ElemPred::PredLt);
 }
 
 // 逐元素大于
 HsTuple HsTuple::greaterElem(const HsTuple& other) const
 {
-    return elemPred(*this, other, PredGt);
+    return elemPred(*this, other, ElemPred::PredGt);
 }
 
 // 逐元素小于等于
 HsTuple HsTuple::lessEqualElem(const HsTuple& other) const
 {
-    return elemPred(*this, other, PredLe);
+    return elemPred(*this, other, ElemPred::PredLe);
 }
 
 // 逐元素大于等于
 HsTuple HsTuple::greaterEqualElem(const HsTuple& other) const
 {
-    return elemPred(*this, other, PredGe);
+    return elemPred(*this, other, ElemPred::PredGe);
 }
 
 // 逐元素加
 HsTuple HsTuple::operator+(const HsTuple& other) const
 {
-    return arithTuples(*this, other, ArithAdd);
+    return arithTuples(*this, other, ArithOp::ArithAdd);
 }
 
 // 逐元素减
 HsTuple HsTuple::operator-(const HsTuple& other) const
 {
-    return arithTuples(*this, other, ArithSub);
+    return arithTuples(*this, other, ArithOp::ArithSub);
 }
 
 // 逐元素乘
 HsTuple HsTuple::operator*(const HsTuple& other) const
 {
-    return arithTuples(*this, other, ArithMul);
+    return arithTuples(*this, other, ArithOp::ArithMul);
 }
 
 // 逐元素除
 HsTuple HsTuple::operator/(const HsTuple& other) const
 {
-    return arithTuples(*this, other, ArithDiv);
+    return arithTuples(*this, other, ArithOp::ArithDiv);
 }
 
 // 逐元素取负
@@ -1124,12 +1124,12 @@ HsTuple HsTuple::operator-() const
     const int n = length();
     for (int i = 0; i < n; ++i) {
         const ElemSnap s = snapAt(*this, i);
-        if (s.cls == ElemNumLong) {
+        if (s.cls == ElemClass::ElemNumLong) {
             if (s.i == INT64_MIN) {
                 raiseException(HsTupleAccessException(HS_ERR_INT_RANGE));
             }
             out.append(-s.i);
-        } else if (s.cls == ElemNumDouble) {
+        } else if (s.cls == ElemClass::ElemNumDouble) {
             out.append(-s.d);
         } else {
             raiseException(HsTupleAccessException(HS_ERR_TYPE));
@@ -1307,6 +1307,7 @@ HsTuple HsTuple::selectMask(const HsTuple& mask) const
     return out;
 }
 
+// 按给定下标从元组中删除对应元素，其余元素保持原顺序
 void HsTuple::remove(const HsTuple& indices)
 {
     const int n = length();

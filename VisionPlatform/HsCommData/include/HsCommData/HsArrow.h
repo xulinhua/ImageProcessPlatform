@@ -1,6 +1,6 @@
 /**
  * @file HsArrow.h
- * @brief HsArrow头文件
+ * @brief 声明箭头标记 HsArrow，保存箭尾、箭头位置和箭头长度、半宽，并可计算箭头两翼的端点
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

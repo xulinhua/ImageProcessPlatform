@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclSection.cpp
  * @brief 点云截面：相对最佳拟合平面带状切片
  * @author Hoson
@@ -30,7 +30,9 @@ std::vector<VerNote> PclSection::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，截面点云在拟合平面后写入
 PclSection::PclSection() : shot_err_(0) {}
+// 析构体为空
 PclSection::~PclSection() {}
 
 int PclSection::tool_reset()
@@ -138,9 +140,9 @@ int PclSection::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -166,6 +168,7 @@ int PclSection::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 截面：RANSAC 平面后按 band 半宽筛点，输出截面云与法向
 int PclSection::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

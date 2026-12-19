@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclNormals.cpp
  * @brief 点云法向估计（PCL NormalEstimation）
  * @author Hoson
@@ -31,7 +31,9 @@ std::vector<VerNote> PclNormals::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，法向在 NormalEstimation 后写入点云
 PclNormals::PclNormals() : shot_err_(0) {}
+// 析构体为空
 PclNormals::~PclNormals() {}
 
 int PclNormals::tool_reset()
@@ -123,9 +125,9 @@ int PclNormals::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -151,6 +153,7 @@ int PclNormals::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 法向估计：KdTree + NormalEstimation(radius)，非法向回退 (0,0,1)
 int PclNormals::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

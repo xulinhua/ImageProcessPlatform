@@ -1,3 +1,11 @@
+/**
+ * @file Camera3DTool.cpp
+ * @brief Camera3DTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "Camera3DTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -20,6 +28,7 @@ std::vector<PortDesc> Camera3DTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Cloud));
     return p;
 }
+// 三维相机采集占位：当前未接线，直接返回“未接三维相机”错误
 ToolOut Camera3DTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -29,6 +38,7 @@ ToolOut Camera3DTool::execute(const ToolIn& in)
     out.message = "未接三维相机";
     return out;
 }
+// 复制实例参数后返回新的 Camera3DTool
 ToolBase* Camera3DTool::clone() const
 {
     Camera3DTool* p = new Camera3DTool();

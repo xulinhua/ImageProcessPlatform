@@ -1,6 +1,6 @@
 /**
  * @file main.cpp
- * @brief main实现
+ * @brief main 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -18,6 +18,7 @@
 #include "Translate.h"
 #include "QtConv.h"
 #include "PluginHost.h"
+#include "CameraLibMgr.h"
 #include "LogMgr.h"
 #include "LoginDlg.h"
 #include "ToolEditorRegistry.h"
@@ -212,6 +213,7 @@ int main(int argc, char* argv[])
     {
         Vision::PluginHost host;
         Vision::loadVisionPlugins(&host);
+    Vision::loadCameraPlugins();
     }
     Vision::LogMgr::startup();
     Vision::registerToolEditors();
@@ -223,18 +225,18 @@ int main(int argc, char* argv[])
         session.users().ensureDefaults();
         if (!session.users().save(&loadErr)) {
             QMessageBox::warning(0,
-                                 QString::fromUtf8(Vision::Translate::tr("用户库").c_str()),
-                                 QString::fromUtf8(Vision::Translate::tr("无法读取本机设置").c_str())
+                                 QString::fromUtf8(Vision::Translate::tr("Users").c_str()),
+                                 QString::fromUtf8(Vision::Translate::tr("鏃犳硶璇诲彇鏈満璁剧疆").c_str())
                                  + QLatin1Char('\n') + QString::fromUtf8(loadErr.c_str()));
         }
     } else if (repairDisplayNames(&session.users())) {
         session.users().save(0);
     }
     const Vision::FileLoadStatus sst = Vision::VisionCfgMgr::loadSettings(&session.settings(), &loadErr);
-    if (sst == Vision::FileLoadCorrupt) {
+    if (sst == Vision::FileLoadStatus::FileLoadCorrupt) {
         QMessageBox::warning(0,
-                             QString::fromUtf8(Vision::Translate::tr("本机设置").c_str()),
-                             QString::fromUtf8(Vision::Translate::tr("本机设置损坏，已使用默认设置。").c_str())
+                             QString::fromUtf8(Vision::Translate::tr("鏈満璁剧疆").c_str()),
+                             QString::fromUtf8(Vision::Translate::tr("Local settings corrupt; defaults applied.").c_str())
                              + QLatin1Char('\n') + QString::fromUtf8(loadErr.c_str()));
     }
     Vision::Translate::setLanguageKey(session.settings().language);
@@ -250,8 +252,8 @@ int main(int argc, char* argv[])
     }
     if (!session.enterAdminForDev()) {
         QMessageBox::critical(0,
-                              QString::fromUtf8(Vision::Translate::tr("用户库").c_str()),
-                              QString::fromUtf8(Vision::Translate::tr("无法进入系统：没有可用账户。").c_str()));
+                              QString::fromUtf8(Vision::Translate::tr("Users").c_str()),
+                              QString::fromUtf8(Vision::Translate::tr("Cannot enter system: no available account.").c_str()));
         Vision::LogMgr::shutdown();
         return 1;
     }
@@ -269,7 +271,7 @@ int main(int argc, char* argv[])
 
     Vision::NodeSettings node;
     node.load(0);
-    const bool serviceRun = node.role != Vision::NodeRoleStandalone;
+    const bool serviceRun = node.role != Vision::NodeRole::NodeRoleStandalone;
     const bool stationSvc = serviceRun && node.stationEnabled;
     const bool linkSvc = serviceRun && node.linkEnabled;
     std::string ipcErr;
@@ -278,7 +280,9 @@ int main(int argc, char* argv[])
     }
     const bool consoleMode = app.arguments().contains(QStringLiteral("--console"));
     Vision::MainWindow w(&session);
-    w.setResidentTray(!consoleMode);
+    const bool preferTray = !consoleMode
+        && session.settings().closeAction == Vision::CloseMainWindowAction::CloseActionMinimizeTray;
+    w.setResidentTray(preferTray);
     w.setServiceRun(serviceRun);
     ConsoleHost console;
     TrayApp* tray = 0;
@@ -297,3 +301,4 @@ int main(int argc, char* argv[])
     Vision::LogMgr::shutdown();
     return rc;
 }
+

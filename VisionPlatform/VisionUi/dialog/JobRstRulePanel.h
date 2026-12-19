@@ -1,6 +1,6 @@
 /**
  * @file JobRstRulePanel.h
- * @brief JobRstRulePanel头文件
+ * @brief JobRstRulePanel 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

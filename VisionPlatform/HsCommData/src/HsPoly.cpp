@@ -1,6 +1,6 @@
 /**
  * @file HsPoly.cpp
- * @brief HsPoly实现
+ * @brief HsPoly 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

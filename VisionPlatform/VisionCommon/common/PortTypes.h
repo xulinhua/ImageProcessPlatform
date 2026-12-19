@@ -1,6 +1,6 @@
 /**
  * @file PortTypes.h
- * @brief PortTypes头文件
+ * @brief PortTypes 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file OverlayRender.h
- * @brief OverlayRender头文件
+ * @brief 声明叠加绘制类 OverlayRender，在图像坐标系中绘制一条或一批 Graphic
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

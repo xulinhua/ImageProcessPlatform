@@ -21,15 +21,18 @@ const Vision::VerNoteRaw kNotes_CvUndistort[] = {
 };
 }
 
+// 将 shot_err_ 置 HS_OK，校正图在 remap 后写入 dst_
 CvUndistort::CvUndistort()
 	: shot_err_(HS_OK)
 {
 }
 
+// 析构体为空
 CvUndistort::~CvUndistort()
 {
 }
 
+// 返回新建的空 CvUndistort 实例
 AlgToolBase* CvUndistort::clone() const
 {
 	return new CvUndistort();
@@ -42,7 +45,7 @@ std::string CvUndistort::tool_name() const
 
 AlgLibKind CvUndistort::alg_lib() const
 {
-	return AlgLibCv;
+	return AlgLibKind::AlgLibCv;
 }
 
 std::string CvUndistort::version() const
@@ -55,10 +58,12 @@ std::vector<VerNote> CvUndistort::version_notes() const
 	return verNotesFrom(kNotes_CvUndistort, static_cast<int>(sizeof(kNotes_CvUndistort) / sizeof(kNotes_CvUndistort[0])));
 }
 
+// 无持久化模型，函数体为空（内参来自当拍 run）
 void CvUndistort::init(const std::string&)
 {
 }
 
+// 无落盘内容，函数体为空
 void CvUndistort::save(const std::string&)
 {
 }
@@ -152,6 +157,7 @@ int CvUndistort::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
 	return HS_OK;
 }
 
+// 畸变校正流水线：输入处理→算法→公差判定→写回结果与耗时
 int CvUndistort::execute(const AlgToolIn& in, AlgToolOut* out)
 {
 	if (out == nullptr) {

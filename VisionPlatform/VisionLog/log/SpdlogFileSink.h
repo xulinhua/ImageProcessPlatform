@@ -1,6 +1,6 @@
 /**
  * @file SpdlogFileSink.h
- * @brief SpdlogFileSink头文件
+ * @brief SpdlogFileSink 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file ToolParaCalibRotate.hpp
- * @brief ToolParaCalibRotate头文件
+ * @brief 工具中旋转标定的参数类型，保存点表文件路径 tablePath
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

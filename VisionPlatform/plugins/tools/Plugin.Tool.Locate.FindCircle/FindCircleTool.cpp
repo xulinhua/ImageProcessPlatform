@@ -146,7 +146,7 @@ Vision::ToolCaps Vision::FindCircleTool::cfg_roi() const
     Vision::RoiSlotRule slot;
     slot.slot = kRoi;
     slot.maxCount = 1;
-    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjCircle, 1));
+    slot.shapes.push_back(Vision::RoiShapeRule(HsCommData::ObjectKind::ObjCircle, 1));
     slot.itemKinds.push_back(Vision::RoiItemKind::DrawRoi);
     c.slotRules.push_back(slot);
     return c;

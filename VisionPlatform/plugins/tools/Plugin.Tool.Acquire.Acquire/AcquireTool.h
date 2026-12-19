@@ -1,6 +1,6 @@
 /**
  * @file AcquireTool.h
- * @brief AcquireTool头文件
+ * @brief 采集工具声明（camera.acquire）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

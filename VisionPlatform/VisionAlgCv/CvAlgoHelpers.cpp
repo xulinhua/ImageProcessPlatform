@@ -1,6 +1,6 @@
 /**
  * @file CvAlgoHelpers.cpp
- * @brief CvAlgoHelpers实现
+ * @brief CvAlgoHelpers 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

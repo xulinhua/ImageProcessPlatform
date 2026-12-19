@@ -32,13 +32,14 @@ public:
         , cloud(0)
         , stack(0)
         , actSwitchCloud(0)
-        , mode(ViewModeImage2D)
+        , mode(ViewMode::ViewModeImage2D)
         , cloudEnabled(true)
         , autoFollow(false)
     {
     }
 };
 
+// 创建私有数据，在堆叠布局中放入图像窗口，连接右键菜单扩展，并准备“切换到点云视图”动作
 HsViewShell::HsViewShell(QWidget* parent)
     : QWidget(parent)
     , d(new Private)
@@ -59,6 +60,7 @@ HsViewShell::HsViewShell(QWidget* parent)
     applyStackedVisibility();
 }
 
+// 释放私有数据
 HsViewShell::~HsViewShell()
 {
     delete d;
@@ -112,7 +114,7 @@ HsCloudWindow* HsViewShell::ensureCloudWindow()
 
 void HsViewShell::setViewMode(ViewMode mode)
 {
-    if (mode == ViewModeCloud3D) {
+    if (mode == ViewMode::ViewModeCloud3D) {
         if (!d->cloudEnabled) {
             return;
         }
@@ -135,11 +137,11 @@ void HsViewShell::applyStackedVisibility()
     if (!d->stack) {
         return;
     }
-    if (d->mode == ViewModeCloud3D && d->cloud) {
+    if (d->mode == ViewMode::ViewModeCloud3D && d->cloud) {
         d->stack->setCurrentWidget(d->cloud);
     } else {
         d->stack->setCurrentWidget(d->image);
-        d->mode = ViewModeImage2D;
+        d->mode = ViewMode::ViewModeImage2D;
     }
 }
 
@@ -154,12 +156,12 @@ void HsViewShell::onImageMenuExtras(QList<QAction*>* out)
 
 void HsViewShell::onSwitchToCloud()
 {
-    setViewMode(ViewModeCloud3D);
+    setViewMode(ViewMode::ViewModeCloud3D);
 }
 
 void HsViewShell::onSwitchToImage()
 {
-    setViewMode(ViewModeImage2D);
+    setViewMode(ViewMode::ViewModeImage2D);
 }
 
 void HsViewShell::onCloudResetView()

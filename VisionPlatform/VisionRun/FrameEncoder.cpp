@@ -45,13 +45,13 @@ bool FrameEncoder::encode(const HsCommData::HsImage& image, int quality, std::ve
     // 只编 8 位单通道、BGR、RGB；其他格式发空图
     GUID format = GUID_WICPixelFormat8bppGray;
     int channels = 1;
-    if (image.encoding == HsCommData::EncodeBgr && image.kind == HsCommData::PixelByte) {
+    if (image.encoding == HsCommData::PixelEncoding::EncodeBgr && image.kind == HsCommData::PixelKind::PixelByte) {
         format = GUID_WICPixelFormat24bppBGR;
         channels = 3;
-    } else if (image.encoding == HsCommData::EncodeRgb && image.kind == HsCommData::PixelByte) {
+    } else if (image.encoding == HsCommData::PixelEncoding::EncodeRgb && image.kind == HsCommData::PixelKind::PixelByte) {
         format = GUID_WICPixelFormat24bppRGB;
         channels = 3;
-    } else if (!(image.encoding == HsCommData::EncodeMono && image.kind == HsCommData::PixelByte)) {
+    } else if (!(image.encoding == HsCommData::PixelEncoding::EncodeMono && image.kind == HsCommData::PixelKind::PixelByte)) {
         return true;
     }
     if (quality < 1) {

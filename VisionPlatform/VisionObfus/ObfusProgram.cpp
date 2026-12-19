@@ -157,25 +157,25 @@ bool parseReg(const std::string& s, int regCount, int* out, std::string* error, 
 
 int opcodeOf(const std::string& name)
 {
-    if (name == "LoadImm") return ObfusLoadImm;
-    if (name == "Move") return ObfusMove;
-    if (name == "Add") return ObfusAdd;
-    if (name == "Sub") return ObfusSub;
-    if (name == "Xor") return ObfusXor;
-    if (name == "And") return ObfusAnd;
-    if (name == "Shl") return ObfusShl;
-    if (name == "Cmp") return ObfusCmp;
-    if (name == "Jump") return ObfusJump;
-    if (name == "JumpIf") return ObfusJumpIf;
-    if (name == "CallOut") return ObfusCallOut;
-    if (name == "Return") return ObfusReturn;
+    if (name == "LoadImm") return static_cast<int>(ObfusOpcode::ObfusLoadImm);
+    if (name == "Move") return static_cast<int>(ObfusOpcode::ObfusMove);
+    if (name == "Add") return static_cast<int>(ObfusOpcode::ObfusAdd);
+    if (name == "Sub") return static_cast<int>(ObfusOpcode::ObfusSub);
+    if (name == "Xor") return static_cast<int>(ObfusOpcode::ObfusXor);
+    if (name == "And") return static_cast<int>(ObfusOpcode::ObfusAnd);
+    if (name == "Shl") return static_cast<int>(ObfusOpcode::ObfusShl);
+    if (name == "Cmp") return static_cast<int>(ObfusOpcode::ObfusCmp);
+    if (name == "Jump") return static_cast<int>(ObfusOpcode::ObfusJump);
+    if (name == "JumpIf") return static_cast<int>(ObfusOpcode::ObfusJumpIf);
+    if (name == "CallOut") return static_cast<int>(ObfusOpcode::ObfusCallOut);
+    if (name == "Return") return static_cast<int>(ObfusOpcode::ObfusReturn);
     return 0;
 }
 
 bool isBinary(int code)
 {
-    return code == ObfusAdd || code == ObfusSub || code == ObfusXor
-        || code == ObfusAnd || code == ObfusShl || code == ObfusCmp;
+    return code == static_cast<int>(ObfusOpcode::ObfusAdd) || code == static_cast<int>(ObfusOpcode::ObfusSub) || code == static_cast<int>(ObfusOpcode::ObfusXor)
+        || code == static_cast<int>(ObfusOpcode::ObfusAnd) || code == static_cast<int>(ObfusOpcode::ObfusShl) || code == static_cast<int>(ObfusOpcode::ObfusCmp);
 }
 
 struct DraftOp {
@@ -195,6 +195,7 @@ void failLine(std::string* error, int lineNo, const char* text)
 
 }
 
+// 默认构造一个无效的空程序，有效标志为 false，寄存器数和入口都置为 0
 ObfusProgram::ObfusProgram()
     : m_valid(false)
     , m_regCount(0)
@@ -202,6 +203,7 @@ ObfusProgram::ObfusProgram()
 {
 }
 
+// 先置为无效程序，再按 VOB1 格式解码给定字节码的头部、常量池和指令，全部校验通过且恰好读完时才保存并置为有效
 ObfusProgram::ObfusProgram(const unsigned char* bytes, int size)
     : m_valid(false)
     , m_regCount(0)
@@ -254,7 +256,7 @@ ObfusProgram::ObfusProgram(const unsigned char* bytes, int size)
             || !readU16(bytes, size, &off, &src0) || !readU16(bytes, size, &off, &src1)) {
             return;
         }
-        if (code < ObfusLoadImm || code > ObfusReturn) {
+        if (code < static_cast<int>(ObfusOpcode::ObfusLoadImm) || code > static_cast<int>(ObfusOpcode::ObfusReturn)) {
             return;
         }
         ops.push_back(ObfusOp(static_cast<int>(code), static_cast<int>(dest),
@@ -383,7 +385,7 @@ bool ObfusProgram::encode(const std::string& text, std::vector<unsigned char>* o
         op.src0 = 0;
         op.src1 = 0;
         op.lineNo = lineNo;
-        if (code == ObfusLoadImm) {
+        if (code == static_cast<int>(ObfusOpcode::ObfusLoadImm)) {
             std::int64_t pool = 0;
             if (tok.size() != 3 || !parseReg(tok[1], regCount, &op.dest, error, lineNo)
                 || !parseI64(tok[2], &pool) || pool < 0 || pool >= static_cast<std::int64_t>(constants.size())) {
@@ -393,12 +395,12 @@ bool ObfusProgram::encode(const std::string& text, std::vector<unsigned char>* o
                 return false;
             }
             op.src0 = static_cast<int>(pool);
-        } else if (code == ObfusMove) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusMove)) {
             if (tok.size() != 3 || !parseReg(tok[1], regCount, &op.dest, error, lineNo)
                 || !parseReg(tok[2], regCount, &op.src0, error, lineNo)) {
                 return false;
             }
-        } else if (code == ObfusReturn) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusReturn)) {
             if (tok.size() != 2 || !parseReg(tok[1], regCount, &op.dest, error, lineNo)) {
                 return false;
             }
@@ -408,14 +410,14 @@ bool ObfusProgram::encode(const std::string& text, std::vector<unsigned char>* o
                 || !parseReg(tok[3], regCount, &op.src1, error, lineNo)) {
                 return false;
             }
-        } else if (code == ObfusJump) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusJump)) {
             std::int64_t target = 0;
             if (tok.size() != 2 || !parseI64(tok[1], &target) || target < 0) {
                 failLine(error, lineNo, "Jump needs an instruction index");
                 return false;
             }
             op.src0 = static_cast<int>(target);
-        } else if (code == ObfusJumpIf) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusJumpIf)) {
             std::int64_t target = 0;
             if (tok.size() != 3 || !parseReg(tok[1], regCount, &op.dest, error, lineNo)
                 || !parseI64(tok[2], &target) || target < 0) {
@@ -425,7 +427,7 @@ bool ObfusProgram::encode(const std::string& text, std::vector<unsigned char>* o
                 return false;
             }
             op.src0 = static_cast<int>(target);
-        } else if (code == ObfusCallOut) {
+        } else if (code == static_cast<int>(ObfusOpcode::ObfusCallOut)) {
             // 两个参数寄存器各占 8 位，打包进 src1
             std::int64_t fn = 0;
             int arg0 = 0;
@@ -466,7 +468,7 @@ bool ObfusProgram::encode(const std::string& text, std::vector<unsigned char>* o
     }
     for (std::size_t i = 0; i < ops.size(); ++i) {
         const DraftOp& op = ops[i];
-        if ((op.code == ObfusJump || op.code == ObfusJumpIf) && op.src0 >= static_cast<int>(ops.size())) {
+        if ((static_cast<int>(op.code) == static_cast<int>(ObfusOpcode::ObfusJump) || static_cast<int>(op.code) == static_cast<int>(ObfusOpcode::ObfusJumpIf)) && op.src0 >= static_cast<int>(ops.size())) {
             failLine(error, op.lineNo, "jump target is outside the instruction list");
             return false;
         }

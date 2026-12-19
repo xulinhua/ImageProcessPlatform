@@ -246,6 +246,7 @@ private:
 
 }
 
+// 创建消息类型下拉框和各类型表单，放入堆叠控件并随类型切换，再放上发送按钮
 ComposePanel::ComposePanel(QWidget* parent)
     : QWidget(parent)
 {

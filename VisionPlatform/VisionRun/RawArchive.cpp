@@ -31,6 +31,7 @@ void RawArchive::setRoot(const std::string& rawDir)
     m_root = rawDir;
 }
 
+// 把图像按工站和日期目录保存为以帧序号命名的 PNG，返回路径
 std::string RawArchive::save(const std::string& stationId, uint32_t frameSeq, const HsCommData::HsImage& image) const
 {
     if (m_root.empty() || image.isNull() || stationId.empty()) {
@@ -47,7 +48,7 @@ std::string RawArchive::save(const std::string& stationId, uint32_t frameSeq, co
     ensureDir(utf8ToWide(m_root + "/" + stationId));
     ensureDir(utf8ToWide(dir));
     const std::string path = dir + "/" + name;
-    if (!image.save(path, HsCommData::ImageFormatPng)) {
+    if (!image.save(path, HsCommData::ImageFileFormat::ImageFormatPng)) {
         return std::string();
     }
     return path;

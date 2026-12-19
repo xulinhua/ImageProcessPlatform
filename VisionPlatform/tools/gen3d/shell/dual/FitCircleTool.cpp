@@ -1,3 +1,11 @@
+/**
+ * @file FitCircleTool.cpp
+ * @brief FitCircleTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "FitCircleTool.h"
 #include "AlgToolBase.h"
 #include "VisionVersion.h"
@@ -31,6 +39,7 @@ std::vector<PortDesc> FitCircleTool::ports() const
     
     return p;
 }
+// 执行
 ToolOut FitCircleTool::execute(const ToolIn& in)
 {
     ToolIn shot = in;
@@ -39,6 +48,7 @@ ToolOut FitCircleTool::execute(const ToolIn& in)
     if (out.errCode == HS_ERR_NO_ALG) { out.message = ""; }
     return out;
 }
+// 克隆
 ToolBase* FitCircleTool::clone() const
 {
     FitCircleTool* p = new FitCircleTool();

@@ -1,6 +1,6 @@
 /**
  * @file Perm.cpp
- * @brief Perm实现
+ * @brief Perm 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -14,22 +14,22 @@ namespace Vision {
 Perm permissionAt(int i)
 {
     static const Perm k[] = {
-        PermRuntimeView,
-        PermRuntimeStartStop,
-        PermRuntimeResetCount,
-        PermRuntimeSwitchSolution,
-        PermEnterDesign,
-        PermEditSolution,
-        PermEditDevice,
-        PermRunJobDebug,
-        PermManageUsers,
-        PermEditAppSettings,
-        PermViewLogs,
-        PermManageLogs,
-        PermEditComm
+        Perm::PermRuntimeView,
+        Perm::PermRuntimeStartStop,
+        Perm::PermRuntimeResetCount,
+        Perm::PermRuntimeSwitchSolution,
+        Perm::PermEnterDesign,
+        Perm::PermEditSolution,
+        Perm::PermEditDevice,
+        Perm::PermRunJobDebug,
+        Perm::PermManageUsers,
+        Perm::PermEditAppSettings,
+        Perm::PermViewLogs,
+        Perm::PermManageLogs,
+        Perm::PermEditComm
     };
     if (i < 0 || i >= 13) {
-        return PermNone;
+        return Perm::PermNone;
     }
     return k[i];
 }
@@ -38,19 +38,19 @@ Perm permissionAt(int i)
 const char* permissionId(Perm p)
 {
     switch (p) {
-    case PermRuntimeView:           return "runtime.view";
-    case PermRuntimeStartStop:      return "runtime.start_stop";
-    case PermRuntimeResetCount:     return "runtime.reset_count";
-    case PermRuntimeSwitchSolution: return "runtime.switch_solution";
-    case PermEnterDesign:           return "design.enter";
-    case PermEditSolution:          return "design.edit_solution";
-    case PermEditDevice:            return "device.edit";
-    case PermEditComm:              return "comm.edit";
-    case PermRunJobDebug:           return "design.run_debug";
-    case PermManageUsers:           return "user.manage";
-    case PermEditAppSettings:       return "app.settings";
-    case PermViewLogs:              return "log.view";
-    case PermManageLogs:            return "log.manage";
+    case Perm::PermRuntimeView:           return "runtime.view";
+    case Perm::PermRuntimeStartStop:      return "runtime.start_stop";
+    case Perm::PermRuntimeResetCount:     return "runtime.reset_count";
+    case Perm::PermRuntimeSwitchSolution: return "runtime.switch_solution";
+    case Perm::PermEnterDesign:           return "design.enter";
+    case Perm::PermEditSolution:          return "design.edit_solution";
+    case Perm::PermEditDevice:            return "device.edit";
+    case Perm::PermEditComm:              return "comm.edit";
+    case Perm::PermRunJobDebug:           return "design.run_debug";
+    case Perm::PermManageUsers:           return "user.manage";
+    case Perm::PermEditAppSettings:       return "app.settings";
+    case Perm::PermViewLogs:              return "log.view";
+    case Perm::PermManageLogs:            return "log.manage";
     default:                        return "";
     }
 }
@@ -59,7 +59,7 @@ const char* permissionId(Perm p)
 Perm permissionFromId(const char* id)
 {
     if (!id || !*id) {
-        return PermNone;
+        return Perm::PermNone;
     }
     for (int i = 0; i < permissionCount(); ++i) {
         const Perm p = permissionAt(i);
@@ -67,26 +67,26 @@ Perm permissionFromId(const char* id)
             return p;
         }
     }
-    return PermNone;
+    return Perm::PermNone;
 }
 
 // 权限中文标题（设置表左侧）
 std::string permissionTitle(Perm p)
 {
     switch (p) {
-    case PermRuntimeView:           return Translate::tr("查看运行界面");
-    case PermRuntimeStartStop:      return Translate::tr("开始 / 停止");
-    case PermRuntimeResetCount:     return Translate::tr("清零产量");
-    case PermRuntimeSwitchSolution: return Translate::tr("运行态切换方案");
-    case PermEnterDesign:           return Translate::tr("进入设计态");
-    case PermEditSolution:          return Translate::tr("编辑方案 / 工站 / 流程");
-    case PermEditDevice:            return Translate::tr("设备管理");
-    case PermEditComm:              return Translate::tr("通信管理");
-    case PermRunJobDebug:           return Translate::tr("调试运行本工具 / 流程");
-    case PermManageUsers:           return Translate::tr("用户管理");
-    case PermEditAppSettings:       return Translate::tr("系统设置、控件权限");
-    case PermViewLogs:              return Translate::tr("查看日志");
-    case PermManageLogs:            return Translate::tr("日志管理");
+    case Perm::PermRuntimeView:           return Translate::tr("查看运行界面");
+    case Perm::PermRuntimeStartStop:      return Translate::tr("开始 / 停止");
+    case Perm::PermRuntimeResetCount:     return Translate::tr("清零产量");
+    case Perm::PermRuntimeSwitchSolution: return Translate::tr("运行态切换方案");
+    case Perm::PermEnterDesign:           return Translate::tr("进入设计态");
+    case Perm::PermEditSolution:          return Translate::tr("编辑方案 / 工站 / 流程");
+    case Perm::PermEditDevice:            return Translate::tr("设备管理");
+    case Perm::PermEditComm:              return Translate::tr("通信管理");
+    case Perm::PermRunJobDebug:           return Translate::tr("调试运行本工具 / 流程");
+    case Perm::PermManageUsers:           return Translate::tr("用户管理");
+    case Perm::PermEditAppSettings:       return Translate::tr("系统设置、控件权限");
+    case Perm::PermViewLogs:              return Translate::tr("查看日志");
+    case Perm::PermManageLogs:            return Translate::tr("日志管理");
     default:                        return "";
     }
 }
@@ -95,19 +95,19 @@ std::string permissionTitle(Perm p)
 std::string permissionHint(Perm p)
 {
     switch (p) {
-    case PermRuntimeView:           return Translate::tr("运行页图像、统计、结果历史");
-    case PermRuntimeStartStop:      return Translate::tr("左侧开始、停止按钮与菜单");
-    case PermRuntimeResetCount:     return Translate::tr("清零按钮与菜单");
-    case PermRuntimeSwitchSolution: return Translate::tr("运行页「切换方案」");
-    case PermEnterDesign:           return Translate::tr("顶栏切到设计；无权限时弹登录提权");
-    case PermEditSolution:          return Translate::tr("改工站、流程、工具、ROI");
-    case PermEditDevice:            return Translate::tr("设备台账与连接参数");
-    case PermEditComm:              return Translate::tr("串口 / TCP / UDP / MODBUS 通道");
-    case PermRunJobDebug:           return Translate::tr("设计态「运行本工具 / 本流程」");
-    case PermManageUsers:           return Translate::tr("增减用户、改角色、重置口令");
-    case PermEditAppSettings:       return Translate::tr("开机自动登录、角色权限表");
-    case PermViewLogs:              return Translate::tr("打开日志管控，查看操作与调试记录");
-    case PermManageLogs:            return Translate::tr("按日删除操作日志、调试日志文件");
+    case Perm::PermRuntimeView:           return Translate::tr("运行页图像、统计、结果历史");
+    case Perm::PermRuntimeStartStop:      return Translate::tr("左侧开始、停止按钮与菜单");
+    case Perm::PermRuntimeResetCount:     return Translate::tr("清零按钮与菜单");
+    case Perm::PermRuntimeSwitchSolution: return Translate::tr("运行页「切换方案」");
+    case Perm::PermEnterDesign:           return Translate::tr("顶栏切到设计；无权限时弹登录提权");
+    case Perm::PermEditSolution:          return Translate::tr("改工站、流程、工具、ROI");
+    case Perm::PermEditDevice:            return Translate::tr("设备台账与连接参数");
+    case Perm::PermEditComm:              return Translate::tr("串口 / TCP / UDP / MODBUS 通道");
+    case Perm::PermRunJobDebug:           return Translate::tr("设计态「运行本工具 / 本流程」");
+    case Perm::PermManageUsers:           return Translate::tr("增减用户、改角色、重置口令");
+    case Perm::PermEditAppSettings:       return Translate::tr("开机自动登录、角色权限表");
+    case Perm::PermViewLogs:              return Translate::tr("打开日志管控，查看操作与调试记录");
+    case Perm::PermManageLogs:            return Translate::tr("按日删除操作日志、调试日志文件");
     default:                        return "";
     }
 }
@@ -127,66 +127,66 @@ std::string permPageNodeId(int page)
 std::string permNodeId(Perm p)
 {
     switch (p) {
-    case PermRuntimeView:           return "page|runtime|view";
-    case PermRuntimeStartStop:      return "page|runtime|start_stop";
-    case PermRuntimeResetCount:     return "page|runtime|reset_count";
-    case PermRuntimeSwitchSolution: return "page|runtime|switch_solution";
-    case PermEnterDesign:           return "page|design|enter";
-    case PermEditSolution:          return "page|design|edit_solution";
-    case PermRunJobDebug:           return "page|design|run_debug";
-    case PermEditDevice:            return "page|device|edit";
-    case PermEditComm:              return "page|device|comm";
-    case PermManageUsers:           return "page|system|users";
-    case PermEditAppSettings:       return "page|system|settings";
-    case PermViewLogs:              return "page|log|view";
-    case PermManageLogs:            return "page|log|manage";
+    case Perm::PermRuntimeView:           return "page|runtime|view";
+    case Perm::PermRuntimeStartStop:      return "page|runtime|start_stop";
+    case Perm::PermRuntimeResetCount:     return "page|runtime|reset_count";
+    case Perm::PermRuntimeSwitchSolution: return "page|runtime|switch_solution";
+    case Perm::PermEnterDesign:           return "page|design|enter";
+    case Perm::PermEditSolution:          return "page|design|edit_solution";
+    case Perm::PermRunJobDebug:           return "page|design|run_debug";
+    case Perm::PermEditDevice:            return "page|device|edit";
+    case Perm::PermEditComm:              return "page|device|comm";
+    case Perm::PermManageUsers:           return "page|system|users";
+    case Perm::PermEditAppSettings:       return "page|system|settings";
+    case Perm::PermViewLogs:              return "page|log|view";
+    case Perm::PermManageLogs:            return "page|log|manage";
     default:                        return std::string();
     }
 }
 
 bool permDefaultOn(UserRole role, Perm p)
 {
-    if (role == RoleFactory || p == PermRuntimeView || p == PermRuntimeStartStop) {
+    if (role == UserRole::RoleFactory || p == Perm::PermRuntimeView || p == Perm::PermRuntimeStartStop) {
         return true;
     }
-    if (role == RoleOperator) {
+    if (role == UserRole::RoleOperator) {
         return false;
     }
-    if (p == PermManageUsers || p == PermEditAppSettings || p == PermManageLogs) {
-        return role == RoleAdmin;
+    if (p == Perm::PermManageUsers || p == Perm::PermEditAppSettings || p == Perm::PermManageLogs) {
+        return role == UserRole::RoleAdmin;
     }
     return true;
 }
 
 bool permNodeLocked(UserRole role, Perm p)
 {
-    if (p == PermRuntimeView) {
+    if (p == Perm::PermRuntimeView) {
         return true;
     }
-    if (role != RoleAdmin) {
+    if (role != UserRole::RoleAdmin) {
         return false;
     }
-    return p == PermManageUsers || p == PermEditAppSettings || p == PermViewLogs || p == PermManageLogs;
+    return p == Perm::PermManageUsers || p == Perm::PermEditAppSettings || p == Perm::PermViewLogs || p == Perm::PermManageLogs;
 }
 
 // 角色出厂权限掩码。只给旧的角色表读取，界面判断走权限树
 uint32_t defaultPerms(UserRole role)
 {
-    if (role == RoleFactory) {
+    if (role == UserRole::RoleFactory) {
         uint32_t all = 0;
         for (int i = 0; i < permissionCount(); ++i) {
             all |= static_cast<uint32_t>(permissionAt(i));
         }
         return all;
     }
-    uint32_t p = PermRuntimeView | PermRuntimeStartStop;
-    if (role == RoleOperator) {
+    uint32_t p = static_cast<uint32_t>(Perm::PermRuntimeView | Perm::PermRuntimeStartStop);
+    if (role == UserRole::RoleOperator) {
         return p;
     }
-    p |= PermRuntimeResetCount | PermRuntimeSwitchSolution | PermEnterDesign
-         | PermEditSolution | PermEditDevice | PermEditComm | PermRunJobDebug | PermViewLogs;
-    if (role == RoleAdmin) {
-        p |= PermManageUsers | PermEditAppSettings | PermManageLogs;
+    p |= static_cast<uint32_t>(Perm::PermRuntimeResetCount | Perm::PermRuntimeSwitchSolution | Perm::PermEnterDesign
+         | Perm::PermEditSolution | Perm::PermEditDevice | Perm::PermEditComm | Perm::PermRunJobDebug | Perm::PermViewLogs);
+    if (role == UserRole::RoleAdmin) {
+        p |= static_cast<uint32_t>(Perm::PermManageUsers | Perm::PermEditAppSettings | Perm::PermManageLogs);
     }
     return p;
 }
@@ -194,12 +194,12 @@ uint32_t defaultPerms(UserRole role)
 // 角色锁定位：不能在设置里关掉
 uint32_t lockedPerms(UserRole role)
 {
-    if (role == RoleFactory) {
-        return defaultPerms(RoleFactory);
+    if (role == UserRole::RoleFactory) {
+        return defaultPerms(UserRole::RoleFactory);
     }
-    uint32_t p = PermRuntimeView;
-    if (role == RoleAdmin) {
-        p |= PermManageUsers | PermEditAppSettings | PermViewLogs | PermManageLogs;
+    uint32_t p = static_cast<uint32_t>(Perm::PermRuntimeView);
+    if (role == UserRole::RoleAdmin) {
+        p |= static_cast<uint32_t>(Perm::PermManageUsers | Perm::PermEditAppSettings | Perm::PermViewLogs | Perm::PermManageLogs);
     }
     return p;
 }
@@ -207,16 +207,16 @@ uint32_t lockedPerms(UserRole role)
 // 结合操作员两项开关后的有效掩码
 uint32_t permissionsForRole(UserRole role, bool operatorReset, bool operatorSwitch)
 {
-    if (role == RoleFactory) {
-        return defaultPerms(RoleFactory);
+    if (role == UserRole::RoleFactory) {
+        return defaultPerms(UserRole::RoleFactory);
     }
     uint32_t p = defaultPerms(role);
-    if (role == RoleOperator) {
+    if (role == UserRole::RoleOperator) {
         if (operatorReset) {
-            p |= PermRuntimeResetCount;
+            p |= static_cast<uint32_t>(Perm::PermRuntimeResetCount);
         }
         if (operatorSwitch) {
-            p |= PermRuntimeSwitchSolution;
+            p |= static_cast<uint32_t>(Perm::PermRuntimeSwitchSolution);
         }
     }
     return p;
@@ -226,19 +226,19 @@ uint32_t permissionsForRole(UserRole role, bool operatorReset, bool operatorSwit
 PermPageDesc permPageAt(int page)
 {
     static const Perm kRuntime[] = {
-        PermRuntimeView, PermRuntimeStartStop, PermRuntimeResetCount, PermRuntimeSwitchSolution
+        Perm::PermRuntimeView, Perm::PermRuntimeStartStop, Perm::PermRuntimeResetCount, Perm::PermRuntimeSwitchSolution
     };
     static const Perm kDesign[] = {
-        PermEnterDesign, PermEditSolution, PermRunJobDebug
+        Perm::PermEnterDesign, Perm::PermEditSolution, Perm::PermRunJobDebug
     };
     static const Perm kDevice[] = {
-        PermEditDevice, PermEditComm
+        Perm::PermEditDevice, Perm::PermEditComm
     };
     static const Perm kSystem[] = {
-        PermManageUsers, PermEditAppSettings
+        Perm::PermManageUsers, Perm::PermEditAppSettings
     };
     static const Perm kLog[] = {
-        PermViewLogs, PermManageLogs
+        Perm::PermViewLogs, Perm::PermManageLogs
     };
     PermPageDesc d;
     d.title = "";
@@ -280,9 +280,9 @@ void migrateLogPermBits(uint32_t* op, uint32_t* eng, uint32_t* admin)
     if (!op || !eng || !admin) {
         return;
     }
-    const uint32_t logBits = static_cast<uint32_t>(PermViewLogs) | static_cast<uint32_t>(PermManageLogs);
+    const uint32_t logBits = static_cast<uint32_t>(Perm::PermViewLogs) | static_cast<uint32_t>(Perm::PermManageLogs);
     if (((*op | *eng | *admin) & logBits) == 0) {
-        *eng |= static_cast<uint32_t>(PermViewLogs);
+        *eng |= static_cast<uint32_t>(Perm::PermViewLogs);
         *admin |= logBits;
     }
 }
@@ -291,10 +291,10 @@ void migrateLogPermBits(uint32_t* op, uint32_t* eng, uint32_t* admin)
 std::string roleTitle(UserRole role)
 {
     switch (role) {
-    case RoleAdmin:    return Translate::tr("管理员");
-    case RoleEngineer: return Translate::tr("工程师");
-    case RoleOperator: return Translate::tr("操作员");
-    case RoleFactory:  return Translate::tr("厂家");
+    case UserRole::RoleAdmin:    return Translate::tr("管理员");
+    case UserRole::RoleEngineer: return Translate::tr("工程师");
+    case UserRole::RoleOperator: return Translate::tr("操作员");
+    case UserRole::RoleFactory:  return Translate::tr("厂家");
     default:           return Translate::tr("操作员");
     }
 }

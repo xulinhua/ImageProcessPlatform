@@ -1,6 +1,6 @@
 /**
  * @file AuditLog.h
- * @brief AuditLog头文件
+ * @brief 声明审计日志函数，把登录、改密、改权限等事件追加到 logs 目录文本
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

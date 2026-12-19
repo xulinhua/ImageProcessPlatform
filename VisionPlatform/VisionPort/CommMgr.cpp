@@ -1,6 +1,6 @@
 /**
  * @file CommMgr.cpp
- * @brief CommMgr实现
+ * @brief CommMgr 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -42,19 +42,19 @@ struct Session {
 // 按通道类型创建传输对象
 ICommChannel* createChannel(CommChannelType type)
 {
-    if (type == CommTcpClient) {
+    if (type == CommChannelType::CommTcpClient) {
         return new TcpClientChannel();
     }
-    if (type == CommTcpServer) {
+    if (type == CommChannelType::CommTcpServer) {
         return new TcpServerChannel();
     }
-    if (type == CommUdp) {
+    if (type == CommChannelType::CommUdp) {
         return new UdpChannel();
     }
-    if (type == CommHttp) {
+    if (type == CommChannelType::CommHttp) {
         return new HttpClient();
     }
-    if (type == CommWebSocket) {
+    if (type == CommChannelType::CommWebSocket) {
         return new WebSocketClient();
     }
     return new SerialChannel();
@@ -63,7 +63,7 @@ ICommChannel* createChannel(CommChannelType type)
 // 服务端必须指定客户端，其它通道忽略对端 id
 bool usePeer(ICommChannel* ch, const std::string& peerId, std::string* out, std::string* err)
 {
-    if (ch->transport() == TransportTcpServer) {
+    if (ch->transport() == CommTransport::TransportTcpServer) {
         if (peerId.empty()) {
             setCommErr(err, "未选择客户端");
             return false;
@@ -128,15 +128,15 @@ bool CommMgr::openChannel(const CommChannel& ch, std::string* err)
     const std::string protocol = ch.params.value("protocol").toString();
     const bool modbus = (protocol == "modbus");
     const bool master = ch.params.value("role").toString() != "slave";
-    if (modbus && ch.type == CommUdp) {
+    if (modbus && ch.type == CommChannelType::CommUdp) {
         setCommErr(err, "UDP 不支持 MODBUS");
         return false;
     }
-    if (modbus && ch.type == CommHttp) {
+    if (modbus && ch.type == CommChannelType::CommHttp) {
         setCommErr(err, "HTTP 不支持 MODBUS");
         return false;
     }
-    if (modbus && ch.type == CommWebSocket) {
+    if (modbus && ch.type == CommChannelType::CommWebSocket) {
         setCommErr(err, "WebSocket 不支持 MODBUS");
         return false;
     }
@@ -282,7 +282,7 @@ bool CommMgr::modbusReadBits(const ObjectId& id, const std::string& peerId, int 
                              int address, int count, std::vector<unsigned char>* bits, std::string* err,
                              CommBytes* sent, CommBytes* received)
 {
-    if (table != ModbusCoil && table != ModbusDiscrete) {
+    if (table != ModbusTable::ModbusCoil && table != ModbusTable::ModbusDiscrete) {
         setCommErr(err, "该区不是位");
         return false;
     }
@@ -302,8 +302,8 @@ bool CommMgr::modbusReadBits(const ObjectId& id, const std::string& peerId, int 
     if (!usePeer(session->channel, peerId, &peer, err)) {
         return false;
     }
-    const bool tcp = session->channel->transport() != TransportSerial;
-    const int fc = (table == ModbusCoil) ? 0x01 : 0x02;
+    const bool tcp = session->channel->transport() != CommTransport::TransportSerial;
+    const int fc = (table == ModbusTable::ModbusCoil) ? 0x01 : 0x02;
     return modbusMasterReadBits(session->channel, peer, tcp, nextTid(session.get()), slave, fc, address, count, bits, err, sent, received);
 }
 
@@ -312,7 +312,7 @@ bool CommMgr::modbusReadRegs(const ObjectId& id, const std::string& peerId, int 
                              int address, int count, std::vector<uint16_t>* regs, std::string* err,
                              CommBytes* sent, CommBytes* received)
 {
-    if (table != ModbusHolding && table != ModbusInput) {
+    if (table != ModbusTable::ModbusHolding && table != ModbusTable::ModbusInput) {
         setCommErr(err, "该区不是寄存器");
         return false;
     }
@@ -332,8 +332,8 @@ bool CommMgr::modbusReadRegs(const ObjectId& id, const std::string& peerId, int 
     if (!usePeer(session->channel, peerId, &peer, err)) {
         return false;
     }
-    const bool tcp = session->channel->transport() != TransportSerial;
-    const int fc = (table == ModbusHolding) ? 0x03 : 0x04;
+    const bool tcp = session->channel->transport() != CommTransport::TransportSerial;
+    const int fc = (table == ModbusTable::ModbusHolding) ? 0x03 : 0x04;
     return modbusMasterReadRegs(session->channel, peer, tcp, nextTid(session.get()), slave, fc, address, count, regs, err, sent, received);
 }
 
@@ -342,7 +342,7 @@ bool CommMgr::modbusWriteBits(const ObjectId& id, const std::string& peerId, int
                               int address, const std::vector<unsigned char>& bits, std::string* err,
                               CommBytes* sent, CommBytes* received)
 {
-    if (table != ModbusCoil && table != ModbusDiscrete) {
+    if (table != ModbusTable::ModbusCoil && table != ModbusTable::ModbusDiscrete) {
         setCommErr(err, "该区不是位");
         return false;
     }
@@ -358,7 +358,7 @@ bool CommMgr::modbusWriteBits(const ObjectId& id, const std::string& peerId, int
     if (!session->master) {
         return session->slave->writeBits(table, address, bits, err);
     }
-    if (table != ModbusCoil) {
+    if (table != ModbusTable::ModbusCoil) {
         setCommErr(err, "主站不能写该区");
         return false;
     }
@@ -366,7 +366,7 @@ bool CommMgr::modbusWriteBits(const ObjectId& id, const std::string& peerId, int
     if (!usePeer(session->channel, peerId, &peer, err)) {
         return false;
     }
-    const bool tcp = session->channel->transport() != TransportSerial;
+    const bool tcp = session->channel->transport() != CommTransport::TransportSerial;
     return modbusMasterWriteBits(session->channel, peer, tcp, nextTid(session.get()), slave, address, bits, err, sent, received);
 }
 
@@ -375,7 +375,7 @@ bool CommMgr::modbusWriteRegs(const ObjectId& id, const std::string& peerId, int
                               int address, const std::vector<uint16_t>& regs, std::string* err,
                               CommBytes* sent, CommBytes* received)
 {
-    if (table != ModbusHolding && table != ModbusInput) {
+    if (table != ModbusTable::ModbusHolding && table != ModbusTable::ModbusInput) {
         setCommErr(err, "该区不是寄存器");
         return false;
     }
@@ -391,7 +391,7 @@ bool CommMgr::modbusWriteRegs(const ObjectId& id, const std::string& peerId, int
     if (!session->master) {
         return session->slave->writeRegs(table, address, regs, err);
     }
-    if (table != ModbusHolding) {
+    if (table != ModbusTable::ModbusHolding) {
         setCommErr(err, "主站不能写该区");
         return false;
     }
@@ -399,7 +399,7 @@ bool CommMgr::modbusWriteRegs(const ObjectId& id, const std::string& peerId, int
     if (!usePeer(session->channel, peerId, &peer, err)) {
         return false;
     }
-    const bool tcp = session->channel->transport() != TransportSerial;
+    const bool tcp = session->channel->transport() != CommTransport::TransportSerial;
     return modbusMasterWriteRegs(session->channel, peer, tcp, nextTid(session.get()), slave, address, regs, err, sent, received);
 }
 

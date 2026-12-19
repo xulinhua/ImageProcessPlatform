@@ -1,6 +1,6 @@
 /**
  * @file LogMgr.cpp
- * @brief LogMgr实现
+ * @brief LogMgr 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -39,7 +39,7 @@ void LogMgr::startup()
 {
     detail::logSink().start();
     ProdDb::instance().setDropHandler([](const std::string& reason, int64_t shots) {
-        writeSystem(LogLevelError, "prod_db_drop",
+        writeSystem(LogLevel::LogLevelError, "prod_db_drop",
                     std::to_string(shots) + " shots dropped: " + reason);
     });
     ProdDb::instance().startup();
@@ -58,9 +58,9 @@ void LogMgr::shutdown()
 void LogMgr::writeSystem(LogLevel level, const std::string& action, const std::string& detail)
 {
     LogRecord rec;
-    rec.channel = LogChannelSystem;
+    rec.channel = LogChannel::LogChannelSystem;
     rec.level = level;
-    rec.kind = LogKindOp;
+    rec.kind = LogKind::LogKindOp;
     rec.action = action;
     rec.detail = detail;
     rec.result = "ok";
@@ -86,9 +86,9 @@ void LogMgr::appendOp(const std::string& user, const std::string& role,
                          const std::string& detail, const std::string& result)
 {
     LogRecord r;
-    r.kind = LogKindOp;
-    r.channel = LogChannelAudit;
-    r.level = LogLevelInfo;
+    r.kind = LogKind::LogKindOp;
+    r.channel = LogChannel::LogChannelAudit;
+    r.level = LogLevel::LogLevelInfo;
     r.user = user;
     r.role = role;
     r.action = action;
@@ -104,9 +104,9 @@ void LogMgr::appendDebug(const std::string& user, const std::string& role,
                             const std::string& detail, const std::string& result)
 {
     LogRecord r;
-    r.kind = LogKindDebug;
-    r.channel = LogChannelRun;
-    r.level = LogLevelInfo;
+    r.kind = LogKind::LogKindDebug;
+    r.channel = LogChannel::LogChannelRun;
+    r.level = LogLevel::LogLevelInfo;
     r.user = user;
     r.role = role;
     r.action = action;

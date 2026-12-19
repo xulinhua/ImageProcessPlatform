@@ -1,6 +1,6 @@
 /**
  * @file CalibMgr.h
- * @brief CalibMgr头文件
+ * @brief 声明标定管理单例，按相机保存标定参数和结果，并支持提交、导入和位姿换算
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

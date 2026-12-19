@@ -1,9 +1,18 @@
-﻿#ifndef VISION_TOOLPARACLOUDTODEPTH_H
+/**
+ * @file ToolParaCloudToDepth.hpp
+ * @brief Open3D 算法库中点云转深度图的参数类型，保存焦距 fx、fy，主点 cx、cy 和图像宽高
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#ifndef VISION_TOOLPARACLOUDTODEPTH_H
 #define VISION_TOOLPARACLOUDTODEPTH_H
 #include "ToolParaBase.h"
 #include <HsCommData/HsError.h>
 #include <string>
 namespace Vision {
+/** @brief Open3D 算法库中点云转深度图运行参数的键名：焦距 fx、fy，主点 cx、cy，图像宽 width、高 height */
 struct CloudToDepthKey {
     static constexpr const char* fx = "fx";
     static constexpr const char* fy = "fy";
@@ -12,10 +21,12 @@ struct CloudToDepthKey {
     static constexpr const char* width = "width";
     static constexpr const char* height = "height";
 };
+/** @brief Open3D 算法库的点云转深度图参数对象，从 ToolParam 的 run 段读出相机内参和图像尺寸 */
 class ToolParaCloudToDepth : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaCloudToDepth"; }
     const char* typeName() const override { return typeId(); }
+    /** @brief Open3D 算法库中点云转深度图的运行参数：焦距 fx、fy 默认 1000，主点 cx 默认 320、cy 默认 240，宽 width 默认 640、高 height 默认 480 */
     struct Run {
         double fx;
         double fy;

@@ -1,6 +1,6 @@
 /**
  * @file Session.cpp
- * @brief Session实现
+ * @brief Session 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -71,25 +71,26 @@ void Session::reloadPerms()
 // 点分标识是否落在当前权限掩码里
 bool Session::has(const std::string& permId) const
 {
-    if (m_user.role == RoleFactory) {
+    if (m_user.role == UserRole::RoleFactory) {
         return !permId.empty();
     }
     if (permId.empty()) {
         return false;
     }
     const Perm bit = permissionFromId(permId.c_str());
-    if (bit != PermNone) {
+    if (bit != Perm::PermNone) {
         return has(bit);
     }
     return PermGate::allowed(m_settings, m_user.role, permId);
 }
 
+// 判断是否有
 bool Session::has(Perm p) const
 {
-    if (p == PermNone) {
+    if (p == Perm::PermNone) {
         return false;
     }
-    if (m_user.role == RoleFactory) {
+    if (m_user.role == UserRole::RoleFactory) {
         return true;
     }
     return PermGate::allowed(m_settings, m_user.role, permNodeId(p));
@@ -98,14 +99,14 @@ bool Session::has(Perm p) const
 bool Session::allowToolField(const std::string& toolName, const std::string& flowId,
                              const std::string& toolId, const std::string& field) const
 {
-    if (m_user.role == RoleFactory) {
+    if (m_user.role == UserRole::RoleFactory) {
         return true;
     }
-    if (!has(PermEditSolution)) {
+    if (!has(Perm::PermEditSolution)) {
         return false;
     }
     std::string key;
-    if (m_settings.permScope == PermScopeInstance) {
+    if (m_settings.permScope == static_cast<int>(PermScope::PermScopeInstance)) {
         if (flowId.empty() || toolId.empty()) {
             return true;
         }
@@ -134,7 +135,7 @@ void Session::touchUser(const UserAccount& u)
 // 按 id 从用户库重新套用当前用户
 void Session::refreshCurrentUser()
 {
-    if (m_user.role == RoleFactory) {
+    if (m_user.role == UserRole::RoleFactory) {
         return;
     }
     UserAccount* u = m_users.findById(m_user.id);
@@ -157,7 +158,7 @@ bool Session::login(const std::string& loginName, const std::string& password, s
         }
         dropElevate();
         applyUser(FactoryAccount::account());
-        auditLog("login", FactoryAccount::loginName(), std::to_string(static_cast<int>(RoleFactory)));
+        auditLog("login", FactoryAccount::loginName(), std::to_string(static_cast<int>(UserRole::RoleFactory)));
         return true;
     }
     UserAccount* u = m_users.findByLogin(loginName);
@@ -205,7 +206,7 @@ bool Session::login(const std::string& loginName, const std::string& password, s
         return false;
     }
     // 旧哈希登录成功时顺带升级为 PBKDF2
-    if (u->hashKind != HashKindPbkdf2) {
+    if (u->hashKind != static_cast<int>(PasswordHashKind::HashKindPbkdf2)) {
         m_users.setPassword(u, password);
     }
     u->failCount = 0;
@@ -243,7 +244,7 @@ bool Session::enterAdminForDev()
     m_users.ensureDefaults();
     m_users.ensureBuiltinEmptyPasswords();
     m_users.ensureAdminAccount();
-    UserAccount* admin = m_users.findFirstByRole(RoleAdmin, true);
+    UserAccount* admin = m_users.findFirstByRole(UserRole::RoleAdmin, true);
     if (!admin) {
         admin = m_users.findByLogin("admin");
     }
@@ -288,7 +289,7 @@ bool Session::elevate(const std::string& loginName, const std::string& password,
         return false;
     }
     const Perm needed = permissionFromId(neededPerm.c_str());
-    if (needed != PermNone && !PermGate::allowed(m_settings, u->role, permNodeId(needed))) {
+    if (needed != Perm::PermNone && !PermGate::allowed(m_settings, u->role, permNodeId(needed))) {
         if (error) {
             *error = std::string(Translate::tr("no permission"));
         }
@@ -323,7 +324,7 @@ bool Session::autoLoginOperator()
         return false;
     }
     UserAccount* u = m_users.findByLogin("operator");
-    if (!u || !u->enabled || u->role != RoleOperator) {
+    if (!u || !u->enabled || u->role != UserRole::RoleOperator) {
         return false;
     }
     applyUser(*u);

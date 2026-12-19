@@ -1,6 +1,6 @@
 /**
  * @file AuthMgr.cpp
- * @brief AuthMgr实现
+ * @brief AuthMgr 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -186,16 +186,16 @@ UserAccount* AuthMgr::findFirstByRole(UserRole role, bool enabledOnly)
 // 将出厂三账户口令重置为空
 bool AuthMgr::ensureAdminAccount()
 {
-    if (findFirstByRole(RoleAdmin, true)) {
+    if (findFirstByRole(UserRole::RoleAdmin, true)) {
         return false;
     }
     UserAccount* a = findByLogin("admin");
     if (a) {
-        a->role = RoleAdmin;
+        a->role = UserRole::RoleAdmin;
         a->enabled = true;
         return true;
     }
-    return addUser(makeUser("admin", std::string(Translate::tr("管理员")), RoleAdmin, std::string()));
+    return addUser(makeUser("admin", std::string(Translate::tr("管理员")), UserRole::RoleAdmin, std::string()));
 }
 
 // 空库时写入 admin/engineer/operator，默认无口令
@@ -204,9 +204,9 @@ bool AuthMgr::ensureDefaults()
     if (!m_users.empty()) {
         return true;
     }
-    addUser(makeUser("admin", std::string(Translate::tr("管理员")), RoleAdmin, std::string()));
-    addUser(makeUser("engineer", std::string(Translate::tr("工程师")), RoleEngineer, std::string()));
-    addUser(makeUser("operator", std::string(Translate::tr("操作员")), RoleOperator, std::string()));
+    addUser(makeUser("admin", std::string(Translate::tr("管理员")), UserRole::RoleAdmin, std::string()));
+    addUser(makeUser("engineer", std::string(Translate::tr("工程师")), UserRole::RoleEngineer, std::string()));
+    addUser(makeUser("operator", std::string(Translate::tr("操作员")), UserRole::RoleOperator, std::string()));
     return true;
 }
 

@@ -1,6 +1,6 @@
 /**
  * @file HsImageWindowMenu.h
- * @brief HsImageWindowMenu头文件
+ * @brief 声明图像窗口右键菜单 HsImageWindowMenu，提供弹出菜单并执行选中操作的静态接口
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

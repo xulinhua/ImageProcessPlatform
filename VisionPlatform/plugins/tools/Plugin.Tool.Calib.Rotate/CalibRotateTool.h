@@ -1,6 +1,6 @@
 /**
  * @file CalibRotateTool.h
- * @brief CalibRotateTool头文件
+ * @brief 声明旋转中心标定工具，学习时按点表拟合旋转中心
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorBase.cpp
- * @brief ToolEditorBase实现
+ * @brief ToolEditorBase 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

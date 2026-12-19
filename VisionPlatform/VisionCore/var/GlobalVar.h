@@ -16,7 +16,7 @@
 namespace Vision {
 
 /** @brief 全局变量类型（存盘为 0..3） */
-enum GlobalVarType {
+enum class GlobalVarType {
     GlobalVarInt = 0,    ///< 整数
     GlobalVarFloat = 1,  ///< 浮点
     GlobalVarBool = 2,   ///< 布尔
@@ -34,7 +34,7 @@ struct VISIONCORE_API GlobalVar {
     std::string comment; ///< 注释
     /** @brief 整数类型、值为 0 */
     GlobalVar()
-        : type(GlobalVarInt)
+        : type(GlobalVarType::GlobalVarInt)
         , value(0)
     {}
 };

@@ -1,6 +1,6 @@
 /**
  * @file StationDlg.h
- * @brief StationDlg头文件
+ * @brief StationDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

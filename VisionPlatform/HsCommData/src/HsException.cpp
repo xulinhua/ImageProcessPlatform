@@ -1,6 +1,6 @@
 /**
  * @file HsException.cpp
- * @brief HsException实现
+ * @brief HsException 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -216,10 +216,10 @@ void HsException::throwInstance() const
 void raiseException(const HsException& exception)
 {
     const HsSystem::ExceptionMode mode = HsSystem::instance().exceptionMode;
-    if (mode == HsSystem::ExModeIgnore) {
+    if (mode == HsSystem::ExceptionMode::ExModeIgnore) {
         return;
     }
-    if (mode == HsSystem::ExModeCallback) {
+    if (mode == HsSystem::ExceptionMode::ExModeCallback) {
         const HsSystem::ExceptionCallback callback = HsSystem::instance().exceptionCallback;
         if (callback) {
             callback(exception);

@@ -26,7 +26,7 @@ const Vision::VerNoteRaw kNotes_CvBlob[] = {
 };
 }
 
-// 构造
+// 将尺寸/斑点数/面积/错误码置初值，斑点在连通域筛选后写入
 CvBlob::CvBlob()
 	: img_w_(0)
 	, img_h_(0)
@@ -36,7 +36,7 @@ CvBlob::CvBlob()
 {
 }
 
-// 析构
+// 析构体为空
 CvBlob::~CvBlob()
 {
 }
@@ -56,7 +56,7 @@ std::string CvBlob::tool_name() const
 // 算法库
 AlgLibKind CvBlob::alg_lib() const
 {
-	return AlgLibCv;
+	return AlgLibKind::AlgLibCv;
 }
 
 // 工具版本

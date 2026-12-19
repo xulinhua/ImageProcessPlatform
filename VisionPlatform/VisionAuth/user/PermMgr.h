@@ -1,6 +1,6 @@
 /**
  * @file PermMgr.h
- * @brief PermMgr头文件
+ * @brief 声明已知权限标识目录，并读写各角色的权限掩码
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -25,7 +25,7 @@ struct PermDesc {
     std::string group; ///< 分组，如 runtime / design
     Perm bit;    ///< 对应权限位
     /** @brief 无权限位 */
-    PermDesc() : bit(PermNone) {}
+    PermDesc() : bit(Perm::PermNone) {}
 };
 
 /**

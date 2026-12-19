@@ -1,6 +1,6 @@
 /**
  * @file CalibMgrDlg.cpp
- * @brief CalibMgrDlg实现
+ * @brief CalibMgrDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -37,10 +37,10 @@ namespace {
 
 QString statusName(CalibStatus s)
 {
-    if (s == CalibValid) {
+    if (s == CalibStatus::CalibValid) {
         return T("生效");
     }
-    if (s == CalibExpired) {
+    if (s == CalibStatus::CalibExpired) {
         return T("失效");
     }
     return T("草稿");
@@ -48,10 +48,10 @@ QString statusName(CalibStatus s)
 
 QString fitName(CalibPlaneFit f)
 {
-    if (f == CalibFitScale) {
+    if (f == CalibPlaneFit::CalibFitScale) {
         return T("比例尺");
     }
-    if (f == CalibFitHomography) {
+    if (f == CalibPlaneFit::CalibFitHomography) {
         return T("透视");
     }
     return T("仿射");
@@ -109,9 +109,9 @@ CalibMgrDlg::CalibMgrDlg(Solution* solution, QWidget* parent)
 
     // 参数控件；按标定方式分三页：标定板、九点、旋转
     m_plate = new QComboBox(this);
-    m_plate->addItem(T("棋盘格"), CalibPlateCheckerboard);
-    m_plate->addItem(T("圆点阵"), CalibPlateCircleGrid);
-    m_plate->addItem(T("Halcon 描述文件"), CalibPlateHalconCaltab);
+    m_plate->addItem(T("棋盘格"), static_cast<int>(CalibPlateKind::CalibPlateCheckerboard));
+    m_plate->addItem(T("圆点阵"), static_cast<int>(CalibPlateKind::CalibPlateCircleGrid));
+    m_plate->addItem(T("Halcon 描述文件"), static_cast<int>(CalibPlateKind::CalibPlateHalconCaltab));
     m_rows = new QSpinBox(this);
     m_rows->setRange(0, 200);
     m_cols = new QSpinBox(this);
@@ -119,9 +119,9 @@ CalibMgrDlg::CalibMgrDlg(Solution* solution, QWidget* parent)
     m_spacing = makeDouble(0.0, 10000.0, 4);
     m_thickness = makeDouble(0.0, 1000.0, 3);
     m_fit = new QComboBox(this);
-    m_fit->addItem(T("比例尺"), CalibFitScale);
-    m_fit->addItem(T("仿射"), CalibFitAffine);
-    m_fit->addItem(T("透视"), CalibFitHomography);
+    m_fit->addItem(T("比例尺"), static_cast<int>(CalibPlaneFit::CalibFitScale));
+    m_fit->addItem(T("仿射"), static_cast<int>(CalibPlaneFit::CalibFitAffine));
+    m_fit->addItem(T("透视"), static_cast<int>(CalibPlaneFit::CalibFitHomography));
     m_resPx = makeDouble(0.0, 1000.0, 3);
     m_resMm = makeDouble(0.0, 1000.0, 4);
     m_angle = makeDouble(-360.0, 360.0, 3);
@@ -245,7 +245,7 @@ void CalibMgrDlg::reloadCameras(const QString& selectId)
     if (m_solution) {
         for (size_t i = 0; i < m_solution->inventory.size(); ++i) {
             const HardwareDevice& dev = m_solution->inventory[i];
-            if (dev.kind != DeviceCamera) {
+            if (dev.kind != DeviceKind::DeviceCamera) {
                 continue;
             }
             const QString id = qs(dev.id);
@@ -323,7 +323,7 @@ void CalibMgrDlg::loadForm()
     m_loading = false;
     showResult();
     bool inLedger = false;
-    if (m_solution && m_solution->findDevice(oid) && m_solution->findDevice(oid)->kind == DeviceCamera) {
+    if (m_solution && m_solution->findDevice(oid) && m_solution->findDevice(oid)->kind == DeviceKind::DeviceCamera) {
         inLedger = true;
     }
     m_bindBtn->setEnabled(!inLedger && m_bindTarget->count() > 0);
@@ -354,7 +354,7 @@ void CalibMgrDlg::showResult()
     } else {
         text += fitName(r.plane.fit) + QLatin1Char(' ') + statusName(r.plane.status);
         text += QString("  rms=%1 mm").arg(r.plane.rms, 0, 'f', 4);
-        if (r.plane.fit == CalibFitScale) {
+        if (r.plane.fit == CalibPlaneFit::CalibFitScale) {
             text += QString("  %1 mm/px").arg(r.plane.mmPerPixel, 0, 'f', 5);
         }
     }
@@ -383,7 +383,7 @@ void CalibMgrDlg::showResult()
             text += QString(" rot=%1").arg(draft.rotate.rms, 0, 'f', 3);
         }
     }
-    const CalibKind kinds[3] = { CalibKindPlate, CalibKindPlane, CalibKindRotate };
+    const CalibKind kinds[3] = { CalibKind::CalibKindPlate, CalibKind::CalibKindPlane, CalibKind::CalibKindRotate };
     for (int k = 0; k < 3; ++k) {
         const std::vector<CalibHistItem> hist = CalibMgr::instance().history(oid, kinds[k]);
         for (size_t i = 0; i < hist.size(); ++i) {

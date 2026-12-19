@@ -1,6 +1,6 @@
 /**
  * @file HsImage.cpp
- * @brief HsImage实现
+ * @brief HsImage 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -51,13 +51,13 @@ bool encEq(const char* a, const char* b)
 int encodingSamples(PixelEncoding encoding)
 {
     switch (encoding) {
-    case EncodeMono:
+    case PixelEncoding::EncodeMono:
         return 1;
-    case EncodeRgb:
-    case EncodeBgr:
+    case PixelEncoding::EncodeRgb:
+    case PixelEncoding::EncodeBgr:
         return 3;
-    case EncodeRgba:
-    case EncodeBgra:
+    case PixelEncoding::EncodeRgba:
+    case PixelEncoding::EncodeBgra:
         return 4;
     default:
         return 0;
@@ -105,40 +105,40 @@ int clip8(double v)
 bool readSample(const unsigned char* p, PixelKind kind, double* out)
 {
     switch (kind) {
-    case PixelByte:
+    case PixelKind::PixelByte:
         *out = p[0];
         return true;
-    case PixelInt16: {
+    case PixelKind::PixelInt16: {
         int16_t v = 0;
         std::memcpy(&v, p, sizeof(v));
         *out = v;
         return true;
     }
-    case PixelUInt16: {
+    case PixelKind::PixelUInt16: {
         uint16_t v = 0;
         std::memcpy(&v, p, sizeof(v));
         *out = v;
         return true;
     }
-    case PixelInt32: {
+    case PixelKind::PixelInt32: {
         int32_t v = 0;
         std::memcpy(&v, p, sizeof(v));
         *out = v;
         return true;
     }
-    case PixelReal32: {
+    case PixelKind::PixelReal32: {
         float v = 0.f;
         std::memcpy(&v, p, sizeof(v));
         *out = v;
         return true;
     }
-    case PixelReal64: {
+    case PixelKind::PixelReal64: {
         double v = 0.0;
         std::memcpy(&v, p, sizeof(v));
         *out = v;
         return true;
     }
-    case PixelComplex64:
+    case PixelKind::PixelComplex64:
         return false;
     default:
         return false;
@@ -159,21 +159,21 @@ void yuv8ToRgb(int y, int u, int v, int* r, int* g, int* b)
 // 4:2:2 打包：YUYV / UYVY / YVYU
 bool isYuv422(PixelEncoding encoding)
 {
-    return encoding == EncodeYuyv || encoding == EncodeUyvy || encoding == EncodeYvyu;
+    return encoding == PixelEncoding::EncodeYuyv || encoding == PixelEncoding::EncodeUyvy || encoding == PixelEncoding::EncodeYvyu;
 }
 
 // 4:2:0 平面。存储行数是 height 的 3/2
 bool isPlanar420(PixelEncoding encoding)
 {
-    return encoding == EncodeNv12 || encoding == EncodeNv21
-        || encoding == EncodeI420 || encoding == EncodeYv12;
+    return encoding == PixelEncoding::EncodeNv12 || encoding == PixelEncoding::EncodeNv21
+        || encoding == PixelEncoding::EncodeI420 || encoding == PixelEncoding::EncodeYv12;
 }
 
 // Bayer 起始相位
 bool isBayer(PixelEncoding encoding)
 {
-    return encoding == EncodeBayerRG || encoding == EncodeBayerGR
-        || encoding == EncodeBayerGB || encoding == EncodeBayerBG;
+    return encoding == PixelEncoding::EncodeBayerRG || encoding == PixelEncoding::EncodeBayerGR
+        || encoding == PixelEncoding::EncodeBayerGB || encoding == PixelEncoding::EncodeBayerBG;
 }
 
 // 一行有效字节数。不合法返回 0
@@ -182,22 +182,22 @@ int rowBytesOf(int width, PixelKind kind, PixelEncoding encoding)
     if (width <= 0) {
         return 0;
     }
-    if (isYuv422(encoding) || encoding == EncodeRgb565 || encoding == EncodeBgr565) {
-        return kind == PixelByte ? width * 2 : 0;
+    if (isYuv422(encoding) || encoding == PixelEncoding::EncodeRgb565 || encoding == PixelEncoding::EncodeBgr565) {
+        return kind == PixelKind::PixelByte ? width * 2 : 0;
     }
-    if (encoding == EncodeYuv411) {
-        return (kind == PixelByte && (width % 4) == 0) ? (width / 4) * 6 : 0;
+    if (encoding == PixelEncoding::EncodeYuv411) {
+        return (kind == PixelKind::PixelByte && (width % 4) == 0) ? (width / 4) * 6 : 0;
     }
-    if (encoding == EncodeYuv444 || encoding == EncodeUyv) {
-        return kind == PixelByte ? width * 3 : 0;
+    if (encoding == PixelEncoding::EncodeYuv444 || encoding == PixelEncoding::EncodeUyv) {
+        return kind == PixelKind::PixelByte ? width * 3 : 0;
     }
     if (isPlanar420(encoding)) {
-        return (kind == PixelByte && (width % 2) == 0) ? width : 0;
+        return (kind == PixelKind::PixelByte && (width % 2) == 0) ? width : 0;
     }
-    if (kind == PixelComplex64) {
-        return encoding == EncodeMono ? width * 8 : 0;
+    if (kind == PixelKind::PixelComplex64) {
+        return encoding == PixelEncoding::EncodeMono ? width * 8 : 0;
     }
-    if (isBayer(encoding) || encoding == EncodeMono) {
+    if (isBayer(encoding) || encoding == PixelEncoding::EncodeMono) {
         const int sb = HsImage::sampleBytes(kind);
         return sb > 0 ? width * sb : 0;
     }
@@ -222,7 +222,7 @@ int bayerChannel(PixelEncoding encoding, int x, int y)
 {
     const int xe = x & 1;
     const int ye = y & 1;
-    if (encoding == EncodeBayerRG) {
+    if (encoding == PixelEncoding::EncodeBayerRG) {
         if (!ye && !xe) {
             return 0;
         }
@@ -231,7 +231,7 @@ int bayerChannel(PixelEncoding encoding, int x, int y)
         }
         return 1;
     }
-    if (encoding == EncodeBayerGR) {
+    if (encoding == PixelEncoding::EncodeBayerGR) {
         if (!ye && xe) {
             return 0;
         }
@@ -240,7 +240,7 @@ int bayerChannel(PixelEncoding encoding, int x, int y)
         }
         return 1;
     }
-    if (encoding == EncodeBayerGB) {
+    if (encoding == PixelEncoding::EncodeBayerGB) {
         if (ye && !xe) {
             return 0;
         }
@@ -274,11 +274,11 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
         int yy = 0;
         int uu = 0;
         int vv = 0;
-        if (encoding == EncodeUyvy) {
+        if (encoding == PixelEncoding::EncodeUyvy) {
             uu = p[0];
             vv = p[2];
             yy = (x & 1) ? p[3] : p[1];
-        } else if (encoding == EncodeYvyu) {
+        } else if (encoding == PixelEncoding::EncodeYvyu) {
             yy = (x & 1) ? p[2] : p[0];
             vv = p[1];
             uu = p[3];
@@ -292,7 +292,7 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
         return true;
     }
     // YUV411：四像素 6 字节，布局 U Y Y V Y Y
-    if (encoding == EncodeYuv411) {
+    if (encoding == PixelEncoding::EncodeYuv411) {
         if ((x / 4) * 6 + 6 > stride) {
             return false;
         }
@@ -305,7 +305,7 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
         return true;
     }
     // YUV444 / UYV：每像素 3 字节
-    if (encoding == EncodeYuv444 || encoding == EncodeUyv) {
+    if (encoding == PixelEncoding::EncodeYuv444 || encoding == PixelEncoding::EncodeUyv) {
         if (x * 3 + 3 > stride) {
             return false;
         }
@@ -314,7 +314,7 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
         int yy = 0;
         int uu = 0;
         int vv = 0;
-        if (encoding == EncodeUyv) {
+        if (encoding == PixelEncoding::EncodeUyv) {
             uu = p[0];
             yy = p[1];
             vv = p[2];
@@ -328,7 +328,7 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
         return true;
     }
     // 565：16 位小端，分量扩展到 0~255
-    if (encoding == EncodeRgb565 || encoding == EncodeBgr565) {
+    if (encoding == PixelEncoding::EncodeRgb565 || encoding == PixelEncoding::EncodeBgr565) {
         if (x * 2 + 2 > stride) {
             return false;
         }
@@ -339,7 +339,7 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
         int rr = (px >> 11) & 31;
         int gg = (px >> 5) & 63;
         int bb = px & 31;
-        if (encoding == EncodeBgr565) {
+        if (encoding == PixelEncoding::EncodeBgr565) {
             const int t = rr;
             rr = bb;
             bb = t;
@@ -351,7 +351,7 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
     }
     // Bayer：在 3x3 邻域里各取第一个遇到的 R、G、B 样本，越界钳到边缘
     if (isBayer(encoding)) {
-        const int sb = kind == PixelByte ? 1 : (kind == PixelUInt16 || kind == PixelInt16 ? 2 : 0);
+        const int sb = kind == PixelKind::PixelByte ? 1 : (kind == PixelKind::PixelUInt16 || kind == PixelKind::PixelInt16 ? 2 : 0);
         if (sb == 0) {
             return false;
         }
@@ -404,10 +404,10 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
         int vv = 128;
         const int cx = x / 2;
         const int cy = y / 2;
-        if (encoding == EncodeNv12 || encoding == EncodeNv21) {
+        if (encoding == PixelEncoding::EncodeNv12 || encoding == PixelEncoding::EncodeNv21) {
             const unsigned char* uv = base + static_cast<size_t>(stride) * static_cast<size_t>(height)
                 + static_cast<size_t>(cy) * static_cast<size_t>(stride) + static_cast<size_t>(cx) * 2;
-            if (encoding == EncodeNv12) {
+            if (encoding == PixelEncoding::EncodeNv12) {
                 uu = uv[0];
                 vv = uv[1];
             } else {
@@ -418,8 +418,8 @@ bool tryPackedRgb(const unsigned char* pixels, int width, int height, int stride
             const int cStride = stride / 2;
             const unsigned char* plane1 = base + static_cast<size_t>(stride) * static_cast<size_t>(height);
             const unsigned char* plane2 = plane1 + static_cast<size_t>(cStride) * static_cast<size_t>(height / 2);
-            const unsigned char* uPlane = encoding == EncodeI420 ? plane1 : plane2;
-            const unsigned char* vPlane = encoding == EncodeI420 ? plane2 : plane1;
+            const unsigned char* uPlane = encoding == PixelEncoding::EncodeI420 ? plane1 : plane2;
+            const unsigned char* vPlane = encoding == PixelEncoding::EncodeI420 ? plane2 : plane1;
             uu = uPlane[static_cast<size_t>(cy) * static_cast<size_t>(cStride) + static_cast<size_t>(cx)];
             vv = vPlane[static_cast<size_t>(cy) * static_cast<size_t>(cStride) + static_cast<size_t>(cx)];
         }
@@ -448,8 +448,8 @@ HsImage::HsImage()
     , width(0)
     , height(0)
     , stride(0)
-    , kind(PixelKindUnknown)
-    , encoding(EncodeUnknown)
+    , kind(PixelKind::PixelKindUnknown)
+    , encoding(PixelEncoding::EncodeUnknown)
 {
 }
 
@@ -484,16 +484,16 @@ HsImage& HsImage::operator=(const HsImage& other)
 int HsImage::sampleBytes(PixelKind kind)
 {
     switch (kind) {
-    case PixelByte:
+    case PixelKind::PixelByte:
         return 1;
-    case PixelInt16:
-    case PixelUInt16:
+    case PixelKind::PixelInt16:
+    case PixelKind::PixelUInt16:
         return 2;
-    case PixelInt32:
-    case PixelReal32:
+    case PixelKind::PixelInt32:
+    case PixelKind::PixelReal32:
         return 4;
-    case PixelReal64:
-    case PixelComplex64:
+    case PixelKind::PixelReal64:
+    case PixelKind::PixelComplex64:
         return 8;
     default:
         return 0;
@@ -503,19 +503,19 @@ int HsImage::sampleBytes(PixelKind kind)
 // 每像素字节数。422/444/565 仅 byte。411 不按像素计，返回 0
 int HsImage::bytesPerPixel(PixelKind kind, PixelEncoding encoding)
 {
-    if (kind == PixelComplex64) {
-        return encoding == EncodeMono ? 8 : 0;
+    if (kind == PixelKind::PixelComplex64) {
+        return encoding == PixelEncoding::EncodeMono ? 8 : 0;
     }
-    if (isYuv422(encoding) || encoding == EncodeRgb565 || encoding == EncodeBgr565) {
-        return kind == PixelByte ? 2 : 0;
+    if (isYuv422(encoding) || encoding == PixelEncoding::EncodeRgb565 || encoding == PixelEncoding::EncodeBgr565) {
+        return kind == PixelKind::PixelByte ? 2 : 0;
     }
-    if (encoding == EncodeYuv444 || encoding == EncodeUyv) {
-        return kind == PixelByte ? 3 : 0;
+    if (encoding == PixelEncoding::EncodeYuv444 || encoding == PixelEncoding::EncodeUyv) {
+        return kind == PixelKind::PixelByte ? 3 : 0;
     }
     if (isPlanar420(encoding) || isBayer(encoding)) {
         return sampleBytes(kind);
     }
-    if (encoding == EncodeYuv411) {
+    if (encoding == PixelEncoding::EncodeYuv411) {
         return 0;
     }
     const int sb = sampleBytes(kind);
@@ -582,113 +582,113 @@ HsImage HsImage::fromRaw(const unsigned char* data, int w, int h, int strideByte
         return HsImage();
     }
     // 编码名映射到像素类型与排列，不认识的返回空图。mono10/12/14 按 16 位存
-    PixelKind kind = PixelKindUnknown;
-    PixelEncoding enc = EncodeUnknown;
+    PixelKind kind = PixelKind::PixelKindUnknown;
+    PixelEncoding enc = PixelEncoding::EncodeUnknown;
     if (encEq(encoding, "mono8") || encEq(encoding, "8uc1")) {
-        kind = PixelByte;
-        enc = EncodeMono;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "rgb8")) {
-        kind = PixelByte;
-        enc = EncodeRgb;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeRgb;
     } else if (encEq(encoding, "bgr8")) {
-        kind = PixelByte;
-        enc = EncodeBgr;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeBgr;
     } else if (encEq(encoding, "rgba8")) {
-        kind = PixelByte;
-        enc = EncodeRgba;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeRgba;
     } else if (encEq(encoding, "bgra8")) {
-        kind = PixelByte;
-        enc = EncodeBgra;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeBgra;
     } else if (encEq(encoding, "yuyv") || encEq(encoding, "yuy2") || encEq(encoding, "yuv422")) {
-        kind = PixelByte;
-        enc = EncodeYuyv;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeYuyv;
     } else if (encEq(encoding, "uyvy")) {
-        kind = PixelByte;
-        enc = EncodeUyvy;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeUyvy;
     } else if (encEq(encoding, "yvyu")) {
-        kind = PixelByte;
-        enc = EncodeYvyu;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeYvyu;
     } else if (encEq(encoding, "yuv444") || encEq(encoding, "yuv")) {
-        kind = PixelByte;
-        enc = EncodeYuv444;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeYuv444;
     } else if (encEq(encoding, "uyv")) {
-        kind = PixelByte;
-        enc = EncodeUyv;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeUyv;
     } else if (encEq(encoding, "yuv411") || encEq(encoding, "uyyvyy")) {
-        kind = PixelByte;
-        enc = EncodeYuv411;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeYuv411;
     } else if (encEq(encoding, "rgb565")) {
-        kind = PixelByte;
-        enc = EncodeRgb565;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeRgb565;
     } else if (encEq(encoding, "bgr565")) {
-        kind = PixelByte;
-        enc = EncodeBgr565;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeBgr565;
     } else if (encEq(encoding, "nv12")) {
-        kind = PixelByte;
-        enc = EncodeNv12;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeNv12;
     } else if (encEq(encoding, "nv21")) {
-        kind = PixelByte;
-        enc = EncodeNv21;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeNv21;
     } else if (encEq(encoding, "i420") || encEq(encoding, "iyuv") || encEq(encoding, "yu12")) {
-        kind = PixelByte;
-        enc = EncodeI420;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeI420;
     } else if (encEq(encoding, "yv12")) {
-        kind = PixelByte;
-        enc = EncodeYv12;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeYv12;
     } else if (encEq(encoding, "bayerrg8") || encEq(encoding, "bayerrg")) {
-        kind = PixelByte;
-        enc = EncodeBayerRG;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeBayerRG;
     } else if (encEq(encoding, "bayergr8") || encEq(encoding, "bayergr")) {
-        kind = PixelByte;
-        enc = EncodeBayerGR;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeBayerGR;
     } else if (encEq(encoding, "bayergb8") || encEq(encoding, "bayergb")) {
-        kind = PixelByte;
-        enc = EncodeBayerGB;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeBayerGB;
     } else if (encEq(encoding, "bayerbg8") || encEq(encoding, "bayerbg")) {
-        kind = PixelByte;
-        enc = EncodeBayerBG;
+        kind = PixelKind::PixelByte;
+        enc = PixelEncoding::EncodeBayerBG;
     } else if (encEq(encoding, "bayerrg16")) {
-        kind = PixelUInt16;
-        enc = EncodeBayerRG;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeBayerRG;
     } else if (encEq(encoding, "bayergr16")) {
-        kind = PixelUInt16;
-        enc = EncodeBayerGR;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeBayerGR;
     } else if (encEq(encoding, "bayergb16")) {
-        kind = PixelUInt16;
-        enc = EncodeBayerGB;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeBayerGB;
     } else if (encEq(encoding, "bayerbg16")) {
-        kind = PixelUInt16;
-        enc = EncodeBayerBG;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeBayerBG;
     } else if (encEq(encoding, "mono10") || encEq(encoding, "mono12") || encEq(encoding, "mono14")) {
-        kind = PixelUInt16;
-        enc = EncodeMono;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "mono16")) {
-        kind = PixelUInt16;
-        enc = EncodeMono;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "mono16s")) {
-        kind = PixelInt16;
-        enc = EncodeMono;
+        kind = PixelKind::PixelInt16;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "mono32s")) {
-        kind = PixelInt32;
-        enc = EncodeMono;
+        kind = PixelKind::PixelInt32;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "real32") || encEq(encoding, "mono32f")) {
-        kind = PixelReal32;
-        enc = EncodeMono;
+        kind = PixelKind::PixelReal32;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "real64") || encEq(encoding, "mono64f")) {
-        kind = PixelReal64;
-        enc = EncodeMono;
+        kind = PixelKind::PixelReal64;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "complex64") || encEq(encoding, "complex")) {
-        kind = PixelComplex64;
-        enc = EncodeMono;
+        kind = PixelKind::PixelComplex64;
+        enc = PixelEncoding::EncodeMono;
     } else if (encEq(encoding, "rgb16")) {
-        kind = PixelUInt16;
-        enc = EncodeRgb;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeRgb;
     } else if (encEq(encoding, "bgr16")) {
-        kind = PixelUInt16;
-        enc = EncodeBgr;
+        kind = PixelKind::PixelUInt16;
+        enc = PixelEncoding::EncodeBgr;
     } else if (encEq(encoding, "rgb32f")) {
-        kind = PixelReal32;
-        enc = EncodeRgb;
+        kind = PixelKind::PixelReal32;
+        enc = PixelEncoding::EncodeRgb;
     } else {
         return HsImage();
     }
@@ -748,13 +748,13 @@ bool HsImage::sampleGray(int x, int y, double* gray) const
     if (bpp <= 0) {
         return false;
     }
-    if (encoding == EncodeMono) {
+    if (encoding == PixelEncoding::EncodeMono) {
         if (static_cast<size_t>(x) * static_cast<size_t>(bpp) + static_cast<size_t>(bpp)
             > static_cast<size_t>(stride)) {
             return false;
         }
         const unsigned char* p = line + static_cast<size_t>(x) * static_cast<size_t>(bpp);
-        if (kind == PixelComplex64) {
+        if (kind == PixelKind::PixelComplex64) {
             return readComplexMag(p, gray);
         }
         return readSample(p, kind, gray);
@@ -766,7 +766,7 @@ bool HsImage::sampleGray(int x, int y, double* gray) const
     if (!sampleRgb(x, y, &r, &g, &b)) {
         return false;
     }
-    if (kind == PixelByte) {
+    if (kind == PixelKind::PixelByte) {
         *gray = static_cast<double>(luma8(r, g, b));
         return true;
     }
@@ -782,7 +782,7 @@ bool HsImage::sampleGray(int x, int y, double* gray) const
     if (!readSample(p, kind, &c0) || !readSample(p + sb, kind, &c1) || !readSample(p + sb * 2, kind, &c2)) {
         return false;
     }
-    if (encoding == EncodeBgr || encoding == EncodeBgra) {
+    if (encoding == PixelEncoding::EncodeBgr || encoding == PixelEncoding::EncodeBgra) {
         *gray = 0.114 * c0 + 0.587 * c1 + 0.299 * c2;
     } else {
         *gray = 0.299 * c0 + 0.587 * c1 + 0.114 * c2;
@@ -825,9 +825,9 @@ bool HsImage::sampleRgb(int x, int y, int* r, int* g, int* b) const
     }
     // 单通道三分量同值；多通道取前三个样本，BGR 顺序要对调
     const unsigned char* p = line + static_cast<size_t>(x) * static_cast<size_t>(bpp);
-    if (encoding == EncodeMono) {
+    if (encoding == PixelEncoding::EncodeMono) {
         double v = 0.0;
-        const bool ok = (kind == PixelComplex64) ? readComplexMag(p, &v) : readSample(p, kind, &v);
+        const bool ok = (kind == PixelKind::PixelComplex64) ? readComplexMag(p, &v) : readSample(p, kind, &v);
         if (!ok) {
             return false;
         }
@@ -848,7 +848,7 @@ bool HsImage::sampleRgb(int x, int y, int* r, int* g, int* b) const
     if (!readSample(p, kind, &c0) || !readSample(p + sb, kind, &c1) || !readSample(p + sb * 2, kind, &c2)) {
         return false;
     }
-    if (encoding == EncodeBgr || encoding == EncodeBgra) {
+    if (encoding == PixelEncoding::EncodeBgr || encoding == PixelEncoding::EncodeBgra) {
         *r = roundToInt(c2);
         *g = roundToInt(c1);
         *b = roundToInt(c0);
@@ -931,16 +931,16 @@ std::string fileExt(const std::string& path)
 
 bool extMatches(const std::string& ext, ImageFileFormat format)
 {
-    if (format == ImageFormatBmp) {
+    if (format == ImageFileFormat::ImageFormatBmp) {
         return ext == "bmp";
     }
-    if (format == ImageFormatPng) {
+    if (format == ImageFileFormat::ImageFormatPng) {
         return ext == "png";
     }
-    if (format == ImageFormatJpeg) {
+    if (format == ImageFileFormat::ImageFormatJpeg) {
         return ext == "jpg" || ext == "jpeg";
     }
-    if (format == ImageFormatTiff) {
+    if (format == ImageFileFormat::ImageFormatTiff) {
         return ext == "tif" || ext == "tiff";
     }
     return false;
@@ -948,16 +948,16 @@ bool extMatches(const std::string& ext, ImageFileFormat format)
 
 const char* extFor(ImageFileFormat format)
 {
-    if (format == ImageFormatBmp) {
+    if (format == ImageFileFormat::ImageFormatBmp) {
         return ".bmp";
     }
-    if (format == ImageFormatPng) {
+    if (format == ImageFileFormat::ImageFormatPng) {
         return ".png";
     }
-    if (format == ImageFormatJpeg) {
+    if (format == ImageFileFormat::ImageFormatJpeg) {
         return ".jpg";
     }
-    if (format == ImageFormatTiff) {
+    if (format == ImageFileFormat::ImageFormatTiff) {
         return ".tif";
     }
     return 0;
@@ -965,7 +965,7 @@ const char* extFor(ImageFileFormat format)
 
 int scaleTo8(int v, PixelKind kind)
 {
-    if (kind == PixelUInt16) {
+    if (kind == PixelKind::PixelUInt16) {
         if (v < 0) {
             v = 0;
         }
@@ -974,7 +974,7 @@ int scaleTo8(int v, PixelKind kind)
         }
         return v >> 8;
     }
-    if (kind == PixelInt16 || kind == PixelInt32) {
+    if (kind == PixelKind::PixelInt16 || kind == PixelKind::PixelInt32) {
         if (v < 0) {
             return 0;
         }
@@ -1014,9 +1014,10 @@ unsigned short realTo16(double v)
 
 } // namespace
 
+// 按格式用 WIC 把图像写入文件，空图、复数像素或扩展名不匹配时失败
 bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpegQuality) const
 {
-    if (isNull() || utf8Path.empty() || kind == PixelComplex64) {
+    if (isNull() || utf8Path.empty() || kind == PixelKind::PixelComplex64) {
         return false;
     }
     const char* suffix = extFor(format);
@@ -1042,13 +1043,13 @@ bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpeg
     }
 
     // 选 WIC 源格式：PNG/TIFF 的单通道高位深存 16 位灰，带透明的 8 位存 BGRA，其余转 8 位灰或 24 位 BGR
-    const bool keep16 = (format == ImageFormatPng || format == ImageFormatTiff)
-        && encoding == EncodeMono
-        && (kind == PixelUInt16 || kind == PixelInt16 || kind == PixelReal32 || kind == PixelReal64);
-    const bool keepAlpha = kind == PixelByte
-        && (encoding == EncodeRgba || encoding == EncodeBgra)
-        && (format == ImageFormatPng || format == ImageFormatTiff);
-    const bool gray8 = encoding == EncodeMono && kind == PixelByte && !keep16;
+    const bool keep16 = (format == ImageFileFormat::ImageFormatPng || format == ImageFileFormat::ImageFormatTiff)
+        && encoding == PixelEncoding::EncodeMono
+        && (kind == PixelKind::PixelUInt16 || kind == PixelKind::PixelInt16 || kind == PixelKind::PixelReal32 || kind == PixelKind::PixelReal64);
+    const bool keepAlpha = kind == PixelKind::PixelByte
+        && (encoding == PixelEncoding::EncodeRgba || encoding == PixelEncoding::EncodeBgra)
+        && (format == ImageFileFormat::ImageFormatPng || format == ImageFileFormat::ImageFormatTiff);
+    const bool gray8 = encoding == PixelEncoding::EncodeMono && kind == PixelKind::PixelByte && !keep16;
 
     WICPixelFormatGUID srcFormat = GUID_WICPixelFormat24bppBGR;
     int channels = 3;
@@ -1073,7 +1074,7 @@ bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpeg
                 if (!sampleGray(x, y, &g)) {
                     return false;
                 }
-                const unsigned short s = (kind == PixelReal32 || kind == PixelReal64) ? realTo16(g)
+                const unsigned short s = (kind == PixelKind::PixelReal32 || kind == PixelKind::PixelReal64) ? realTo16(g)
                     : static_cast<unsigned short>(g < 0 ? 0 : (g > 65535 ? 65535 : g));
                 dst[static_cast<size_t>(x) * 2] = static_cast<unsigned char>(s);
                 dst[static_cast<size_t>(x) * 2 + 1] = static_cast<unsigned char>(s >> 8);
@@ -1086,7 +1087,7 @@ bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpeg
             } else if (keepAlpha) {
                 const unsigned char* p = scanLine(y) + static_cast<size_t>(x) * 4;
                 unsigned char* q = dst + static_cast<size_t>(x) * 4;
-                if (encoding == EncodeRgba) {
+                if (encoding == PixelEncoding::EncodeRgba) {
                     q[0] = p[2];
                     q[1] = p[1];
                     q[2] = p[0];
@@ -1104,7 +1105,7 @@ bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpeg
                 if (!sampleRgb(x, y, &r, &g, &b)) {
                     return false;
                 }
-                if (kind == PixelReal32 || kind == PixelReal64) {
+                if (kind == PixelKind::PixelReal32 || kind == PixelKind::PixelReal64) {
                     r = realTo8(r);
                     g = realTo8(g);
                     b = realTo8(b);
@@ -1143,11 +1144,11 @@ bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpeg
         return false;
     }
     GUID container = GUID_ContainerFormatPng;
-    if (format == ImageFormatBmp) {
+    if (format == ImageFileFormat::ImageFormatBmp) {
         container = GUID_ContainerFormatBmp;
-    } else if (format == ImageFormatJpeg) {
+    } else if (format == ImageFileFormat::ImageFormatJpeg) {
         container = GUID_ContainerFormatJpeg;
-    } else if (format == ImageFormatTiff) {
+    } else if (format == ImageFileFormat::ImageFormatTiff) {
         container = GUID_ContainerFormatTiff;
     }
     IWICBitmapEncoder* encoder = 0;
@@ -1169,7 +1170,7 @@ bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpeg
     }
     ReleaseCom frameRel(frame);
     ReleaseCom bagRel(bag);
-    if (format == ImageFormatJpeg && bag != 0) {
+    if (format == ImageFileFormat::ImageFormatJpeg && bag != 0) {
         PROPBAG2 opt;
         std::memset(&opt, 0, sizeof(opt));
         opt.pstrName = const_cast<LPOLESTR>(L"ImageQuality");
@@ -1225,5 +1226,100 @@ bool HsImage::save(const std::string& utf8Path, ImageFileFormat format, int jpeg
     }
     return SUCCEEDED(hr);
 }
+
+
+// 从文件解码图像；16 位灰保持 PixelUInt16，避免深度图被压成 8 位
+HsImage HsImage::load(const std::string& utf8Path, int64_t frameId)
+{
+    if (utf8Path.empty()) {
+        return HsImage();
+    }
+    const std::wstring wide = utf8ToWidePath(utf8Path);
+    if (wide.empty()) {
+        return HsImage();
+    }
+    CoInitGuard com;
+    if (!com.ok) {
+        return HsImage();
+    }
+    IWICImagingFactory* factory = 0;
+    HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, 0, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
+    if (FAILED(hr) || factory == 0) {
+        return HsImage();
+    }
+    ReleaseCom factoryRel(factory);
+    IWICBitmapDecoder* decoder = 0;
+    hr = factory->CreateDecoderFromFilename(wide.c_str(), 0, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder);
+    if (FAILED(hr) || decoder == 0) {
+        return HsImage();
+    }
+    ReleaseCom decoderRel(decoder);
+    IWICBitmapFrameDecode* frame = 0;
+    hr = decoder->GetFrame(0, &frame);
+    if (FAILED(hr) || frame == 0) {
+        return HsImage();
+    }
+    ReleaseCom frameRel(frame);
+    UINT w = 0;
+    UINT h = 0;
+    hr = frame->GetSize(&w, &h);
+    if (FAILED(hr) || w == 0 || h == 0) {
+        return HsImage();
+    }
+    WICPixelFormatGUID fmt = GUID_WICPixelFormatUndefined;
+    hr = frame->GetPixelFormat(&fmt);
+    if (FAILED(hr)) {
+        return HsImage();
+    }
+
+    const bool isGray16 = IsEqualGUID(fmt, GUID_WICPixelFormat16bppGray);
+    const bool isGray8 = IsEqualGUID(fmt, GUID_WICPixelFormat8bppGray);
+    WICPixelFormatGUID target = GUID_WICPixelFormat24bppBGR;
+    PixelKind kind = PixelKind::PixelByte;
+    PixelEncoding encoding = PixelEncoding::EncodeBgr;
+    int channels = 3;
+    if (isGray16) {
+        target = GUID_WICPixelFormat16bppGray;
+        kind = PixelKind::PixelUInt16;
+        encoding = PixelEncoding::EncodeMono;
+        channels = 2;
+    } else if (isGray8) {
+        target = GUID_WICPixelFormat8bppGray;
+        kind = PixelKind::PixelByte;
+        encoding = PixelEncoding::EncodeMono;
+        channels = 1;
+    }
+
+    IWICFormatConverter* converter = 0;
+    hr = factory->CreateFormatConverter(&converter);
+    if (FAILED(hr) || converter == 0) {
+        return HsImage();
+    }
+    ReleaseCom converterRel(converter);
+    hr = converter->Initialize(frame, target, WICBitmapDitherTypeNone, 0, 0.0, WICBitmapPaletteTypeCustom);
+    if (FAILED(hr)) {
+        return HsImage();
+    }
+    const UINT stride = (w * static_cast<UINT>(channels) + 3u) & ~3u;
+    const UINT bufSize = stride * h;
+    std::vector<unsigned char> buf(bufSize, 0);
+    hr = converter->CopyPixels(0, stride, bufSize, buf.data());
+    if (FAILED(hr)) {
+        return HsImage();
+    }
+    HsImage img = HsImage::make(static_cast<int>(w), static_cast<int>(h), kind, encoding, frameId);
+    if (img.isNull()) {
+        return HsImage();
+    }
+    // 拷到紧密行（make 的 stride 为 width*bpp）
+    const int bpp = img.bytesPerPixel();
+    for (UINT y = 0; y < h; ++y) {
+        memcpy(img.scanLine(static_cast<int>(y)),
+               buf.data() + static_cast<size_t>(y) * stride,
+               static_cast<size_t>(w) * static_cast<size_t>(bpp));
+    }
+    return img;
+}
+
 
 }

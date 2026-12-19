@@ -20,15 +20,15 @@ namespace Vision {
 JsonValue Serialize::valueToJson(const ParamValue& v)
 {
     switch (v.kind()) {
-    case ParamValue::KindBool:
+    case ParamValue::Kind::KindBool:
         return JsonValue(v.toBool());
-    case ParamValue::KindInt:
+    case ParamValue::Kind::KindInt:
         return JsonValue(v.toInt());
-    case ParamValue::KindDouble:
+    case ParamValue::Kind::KindDouble:
         return JsonValue(v.toDouble());
-    case ParamValue::KindString:
+    case ParamValue::Kind::KindString:
         return JsonValue(v.toString());
-    case ParamValue::KindNull:
+    case ParamValue::Kind::KindNull:
     default:
         return JsonValue();
     }

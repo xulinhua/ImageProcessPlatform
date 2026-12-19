@@ -1,6 +1,6 @@
 /**
  * @file HsMesh.cpp
- * @brief HsMesh实现
+ * @brief HsMesh 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

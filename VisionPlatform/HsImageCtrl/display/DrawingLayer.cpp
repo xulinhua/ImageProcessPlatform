@@ -1,6 +1,6 @@
 /**
  * @file DrawingLayer.cpp
- * @brief DrawingLayer实现
+ * @brief DrawingLayer 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -9,12 +9,13 @@
 #include "DrawingLayer.h"
 #include <HsCtrl/HsImageWindowTypes.h>
 namespace HsCtrl {
+// 创建绘图层节点，默认可见，采用绘图样式并设为绘图层深度
 DrawingLayer::DrawingLayer()
     : m_node(new LayerItem)
     , m_visible(true)
     , m_pen(HsCommData::GeomStyle::drawingStyle())
 {
-    m_node->setZValue(windowLayerZ(LayerDrawing));
+    m_node->setZValue(windowLayerZ(WindowLayer::LayerDrawing));
 }
 void DrawingLayer::setViewScale(qreal scale)
 {
@@ -24,6 +25,7 @@ void DrawingLayer::setViewScale(qreal scale)
     }
 }
 void DrawingLayer::setVisible(bool visible) { m_node->setVisible(visible); }
+// 按 id 在绘图项表中查找图元，找不到返回空指针
 GraphicItem* DrawingLayer::find(const QString& id) const { return m_items.value(id, 0); }
 GraphicItem* DrawingLayer::upsert(const HsCommData::Graphic& g, qreal scale)
 {
@@ -38,6 +40,7 @@ GraphicItem* DrawingLayer::upsert(const HsCommData::Graphic& g, qreal scale)
     m_items.insert(id, item);
     return item;
 }
+// 按 id 从绘图项表中取出并删除对应图元
 void DrawingLayer::remove(const QString& id)
 {
     GraphicItem* item = m_items.take(id);
@@ -45,6 +48,7 @@ void DrawingLayer::remove(const QString& id)
         delete item;
     }
 }
+// 逐个移除绘图项表中的全部图元
 void DrawingLayer::clear()
 {
     const QList<QString> ids = m_items.keys();

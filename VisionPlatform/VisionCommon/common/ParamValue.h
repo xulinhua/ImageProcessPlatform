@@ -1,6 +1,6 @@
 /**
  * @file ParamValue.h
- * @brief ParamValue头文件
+ * @brief ParamValue 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -26,7 +26,7 @@ namespace Vision {
 class ParamValue {
 public:
     /** @brief 存哪种字面量 */
-    enum Kind {
+    enum class Kind {
         KindNull = 0, ///< 未设置
         KindBool,     ///< 布尔
         KindInt,      ///< 整数
@@ -35,22 +35,22 @@ public:
     };
 
     /** @brief 未设置 */
-    ParamValue() : m_kind(KindNull), m_b(false), m_i(0), m_d(0) {}
+    ParamValue() : m_kind(Kind::KindNull), m_b(false), m_i(0), m_d(0) {}
     /** @brief 布尔；同时缓存 0/1 的整数和浮点 */
-    ParamValue(bool v) : m_kind(KindBool), m_b(v), m_i(v ? 1 : 0), m_d(v ? 1.0 : 0.0) {}
+    ParamValue(bool v) : m_kind(Kind::KindBool), m_b(v), m_i(v ? 1 : 0), m_d(v ? 1.0 : 0.0) {}
     /** @brief 整数；同时缓存布尔（非 0 为真）和浮点 */
-    ParamValue(int v) : m_kind(KindInt), m_b(v != 0), m_i(v), m_d(static_cast<double>(v)) {}
+    ParamValue(int v) : m_kind(Kind::KindInt), m_b(v != 0), m_i(v), m_d(static_cast<double>(v)) {}
     /** @brief 浮点；整数缓存为截断值 */
-    ParamValue(double v) : m_kind(KindDouble), m_b(v != 0.0), m_i(static_cast<int>(v)), m_d(v) {}
+    ParamValue(double v) : m_kind(Kind::KindDouble), m_b(v != 0.0), m_i(static_cast<int>(v)), m_d(v) {}
     /** @brief 文本；空指针按空串 */
-    ParamValue(const char* v) : m_kind(KindString), m_b(false), m_i(0), m_d(0), m_s(v ? v : "") {}
+    ParamValue(const char* v) : m_kind(Kind::KindString), m_b(false), m_i(0), m_d(0), m_s(v ? v : "") {}
     /** @brief 文本 */
-    ParamValue(const std::string& v) : m_kind(KindString), m_b(false), m_i(0), m_d(0), m_s(v) {}
+    ParamValue(const std::string& v) : m_kind(Kind::KindString), m_b(false), m_i(0), m_d(0), m_s(v) {}
 
     /** @brief 当前种类 */
     Kind kind() const { return m_kind; }
     /** @brief 是否未设置 */
-    bool isNull() const { return m_kind == KindNull; }
+    bool isNull() const { return m_kind == Kind::KindNull; }
 
     /**
      * @brief 转布尔；空值返回 def。字符串认 "1"/"true"/"True"

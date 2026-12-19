@@ -1,6 +1,6 @@
 /**
  * @file ToolParamUi.h
- * @brief ToolParamUi头文件
+ * @brief 声明工具参数编辑页的界面辅助函数，用于设置参数页样式、创建标签、步进框、下拉框、勾选框和参数布局
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -243,7 +243,7 @@ ToolDebugHost::ToolDebugHost(ToolCfg* tool, Session* session, Solution* sol, Job
     m_shell = new HsCtrl::HsViewShell(this);
     m_shell->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     m_view = m_shell->imageWindow();
-    m_view->setWindowMode(HsCtrl::WindowDesign);
+    m_view->setWindowMode(HsCtrl::WindowMode::WindowDesign);
     connect(m_view, SIGNAL(roiCommitted(HsCommData::Graphic)), this, SLOT(onRoi(HsCommData::Graphic)));
     connect(m_view, SIGNAL(roiSelected(HsCommData::Graphic)), this, SLOT(onDrawingSelected(HsCommData::Graphic)));
 
@@ -559,32 +559,32 @@ void ToolDebugHost::updateDrawShapeTools()
         caps = m_tool->caps();
     }
     const int buttonIds[] = {
-        static_cast<int>(HsCtrl::ToolBrowse),
-        static_cast<int>(HsCtrl::ToolCircle),
-        static_cast<int>(HsCtrl::ToolRect1),
-        static_cast<int>(HsCtrl::ToolRect2),
-        static_cast<int>(HsCtrl::ToolEllipse),
-        static_cast<int>(HsCtrl::ToolLine),
-        static_cast<int>(HsCtrl::ToolContour),
-        static_cast<int>(HsCtrl::ToolPolygon),
+        static_cast<int>(HsCtrl::DrawTool::ToolBrowse),
+        static_cast<int>(HsCtrl::DrawTool::ToolCircle),
+        static_cast<int>(HsCtrl::DrawTool::ToolRect1),
+        static_cast<int>(HsCtrl::DrawTool::ToolRect2),
+        static_cast<int>(HsCtrl::DrawTool::ToolEllipse),
+        static_cast<int>(HsCtrl::DrawTool::ToolLine),
+        static_cast<int>(HsCtrl::DrawTool::ToolContour),
+        static_cast<int>(HsCtrl::DrawTool::ToolPolygon),
     };
     const int objectKinds[] = {
         -1,
-        static_cast<int>(HsCommData::ObjCircle),
-        static_cast<int>(HsCommData::ObjRect1),
-        static_cast<int>(HsCommData::ObjRect2),
-        static_cast<int>(HsCommData::ObjEllipse),
-        static_cast<int>(HsCommData::ObjLine),
-        static_cast<int>(HsCommData::ObjContour),
-        static_cast<int>(HsCommData::ObjRegion),
+        static_cast<int>(HsCommData::ObjectKind::ObjCircle),
+        static_cast<int>(HsCommData::ObjectKind::ObjRect1),
+        static_cast<int>(HsCommData::ObjectKind::ObjRect2),
+        static_cast<int>(HsCommData::ObjectKind::ObjEllipse),
+        static_cast<int>(HsCommData::ObjectKind::ObjLine),
+        static_cast<int>(HsCommData::ObjectKind::ObjContour),
+        static_cast<int>(HsCommData::ObjectKind::ObjRegion),
     };
     // 浏览始终显示；形状按钮要求某个槽既接受对应条目种类（多边形为区域，其余为 ROI）又允许该形状
     const int n = static_cast<int>(sizeof(buttonIds) / sizeof(buttonIds[0]));
     std::vector<HsCtrl::DrawTool> padTools;
     for (int i = 0; i < n; ++i) {
-        bool show = buttonIds[i] == static_cast<int>(HsCtrl::ToolBrowse);
+        bool show = buttonIds[i] == static_cast<int>(HsCtrl::DrawTool::ToolBrowse);
         if (!show && m_tool && caps.usesRoi) {
-            const RoiItemKind need = (objectKinds[i] == static_cast<int>(HsCommData::ObjRegion))
+            const RoiItemKind need = (objectKinds[i] == static_cast<int>(HsCommData::ObjectKind::ObjRegion))
                 ? RoiItemKind::DrawRegion : RoiItemKind::DrawRoi;
             for (size_t s = 0; s < caps.slotRules.size() && !show; ++s) {
                 const RoiSlotRule& slot = caps.slotRules[s];
@@ -629,7 +629,7 @@ void ToolDebugHost::updateDrawBarVisibility()
         }
     }
     if (!on && m_view) {
-        m_view->setDrawTool(HsCtrl::ToolBrowse);
+        m_view->setDrawTool(HsCtrl::DrawTool::ToolBrowse);
     }
 }
 
@@ -676,7 +676,7 @@ void ToolDebugHost::undoRoi()
     m_pendingNewRoi = false;
     markDraftDirty();
     if (m_io) {
-        m_io->refresh(m_sol, m_tool, m_job, m_session && m_session->has(PermEditSolution));
+        m_io->refresh(m_sol, m_tool, m_job, m_session && m_session->has(Perm::PermEditSolution));
     }
     applyDrawings();
     emit roiChanged();
@@ -990,7 +990,7 @@ void ToolDebugHost::updateWindowTitle()
 // 写回 formal 并刷新标题，不关闭
 bool ToolDebugHost::trySave()
 {
-    if (!m_formalTool || !m_sol || !m_session->has(PermEditSolution)) {
+    if (!m_formalTool || !m_sol || !m_session->has(Perm::PermEditSolution)) {
         return false;
     }
     applyParams();
@@ -1042,7 +1042,7 @@ int ToolDebugHost::askCloseAction()
 void ToolDebugHost::onDrawTool(int id)
 {
     m_view->setDrawTool(static_cast<HsCtrl::DrawTool>(id));
-    if (id == static_cast<int>(HsCtrl::ToolBrowse)) {
+    if (id == static_cast<int>(HsCtrl::DrawTool::ToolBrowse)) {
         m_pendingNewRoi = false;
     } else if (m_pendingNewRoi || (m_io && m_io->selectedRoiRow() < 0)) {
     } else {
@@ -1053,7 +1053,7 @@ void ToolDebugHost::onDrawTool(int id)
 // 输入下拉变更连线
 void ToolDebugHost::onInputLinkChanged(int portData, const QString& fromId, const QString& fromPort)
 {
-    if (!m_formalTool || !m_sol || !m_session || !m_session->has(PermEditSolution)) {
+    if (!m_formalTool || !m_sol || !m_session || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     JobCfg* job = m_sol->findJobCfgOfTool(m_formalTool->id, 0);
@@ -1162,59 +1162,59 @@ void ToolDebugHost::onDrawingSelected(const HsCommData::Graphic& g)
 int ToolDebugHost::preferredDrawToolId() const
 {
     if (!m_tool) {
-        return static_cast<int>(HsCtrl::ToolRect1);
+        return static_cast<int>(HsCtrl::DrawTool::ToolRect1);
     }
     const ToolCaps caps = m_tool->caps();
     for (size_t s = 0; s < caps.slotRules.size(); ++s) {
         for (size_t i = 0; i < caps.slotRules[s].shapes.size(); ++i) {
             const int k = static_cast<int>(caps.slotRules[s].shapes[i].kind);
-            if (k == static_cast<int>(HsCommData::ObjCircle)) {
-                return static_cast<int>(HsCtrl::ToolCircle);
+            if (k == static_cast<int>(HsCommData::ObjectKind::ObjCircle)) {
+                return static_cast<int>(HsCtrl::DrawTool::ToolCircle);
             }
-            if (k == static_cast<int>(HsCommData::ObjLine)) {
-                return static_cast<int>(HsCtrl::ToolLine);
+            if (k == static_cast<int>(HsCommData::ObjectKind::ObjLine)) {
+                return static_cast<int>(HsCtrl::DrawTool::ToolLine);
             }
-            if (k == static_cast<int>(HsCommData::ObjRect2)) {
-                return static_cast<int>(HsCtrl::ToolRect2);
+            if (k == static_cast<int>(HsCommData::ObjectKind::ObjRect2)) {
+                return static_cast<int>(HsCtrl::DrawTool::ToolRect2);
             }
-            if (k == static_cast<int>(HsCommData::ObjEllipse)) {
-                return static_cast<int>(HsCtrl::ToolEllipse);
+            if (k == static_cast<int>(HsCommData::ObjectKind::ObjEllipse)) {
+                return static_cast<int>(HsCtrl::DrawTool::ToolEllipse);
             }
-            if (k == static_cast<int>(HsCommData::ObjRegion)) {
-                return static_cast<int>(HsCtrl::ToolPolygon);
+            if (k == static_cast<int>(HsCommData::ObjectKind::ObjRegion)) {
+                return static_cast<int>(HsCtrl::DrawTool::ToolPolygon);
             }
-            if (k == static_cast<int>(HsCommData::ObjContour)) {
-                return static_cast<int>(HsCtrl::ToolContour);
+            if (k == static_cast<int>(HsCommData::ObjectKind::ObjContour)) {
+                return static_cast<int>(HsCtrl::DrawTool::ToolContour);
             }
-            if (k == static_cast<int>(HsCommData::ObjRect1)) {
-                return static_cast<int>(HsCtrl::ToolRect1);
+            if (k == static_cast<int>(HsCommData::ObjectKind::ObjRect1)) {
+                return static_cast<int>(HsCtrl::DrawTool::ToolRect1);
             }
         }
     }
-    return static_cast<int>(HsCtrl::ToolRect1);
+    return static_cast<int>(HsCtrl::DrawTool::ToolRect1);
 }
 
 // 按工具与已有 ROI 选默认形状
 int ToolDebugHost::defaultDrawToolId() const
 {
     if (!m_tool) {
-        return static_cast<int>(HsCtrl::ToolRect1);
+        return static_cast<int>(HsCtrl::DrawTool::ToolRect1);
     }
     const std::vector<HsCommData::HsObject> rs = m_tool->effectiveRois();
     if (!rs.empty()) {
         switch (rs.back().isInitialized() && !rs.back().isEmpty() ? static_cast<int>(rs.back().kind()) : -1) {
-        case static_cast<int>(HsCommData::ObjCircle):
-            return static_cast<int>(HsCtrl::ToolCircle);
-        case static_cast<int>(HsCommData::ObjRect2):
-            return static_cast<int>(HsCtrl::ToolRect2);
-        case static_cast<int>(HsCommData::ObjEllipse):
-            return static_cast<int>(HsCtrl::ToolEllipse);
-        case static_cast<int>(HsCommData::ObjLine):
-            return static_cast<int>(HsCtrl::ToolLine);
-        case static_cast<int>(HsCommData::ObjContour):
-            return static_cast<int>(HsCtrl::ToolContour);
-        case static_cast<int>(HsCommData::ObjRegion):
-            return static_cast<int>(HsCtrl::ToolPolygon);
+        case static_cast<int>(HsCommData::ObjectKind::ObjCircle):
+            return static_cast<int>(HsCtrl::DrawTool::ToolCircle);
+        case static_cast<int>(HsCommData::ObjectKind::ObjRect2):
+            return static_cast<int>(HsCtrl::DrawTool::ToolRect2);
+        case static_cast<int>(HsCommData::ObjectKind::ObjEllipse):
+            return static_cast<int>(HsCtrl::DrawTool::ToolEllipse);
+        case static_cast<int>(HsCommData::ObjectKind::ObjLine):
+            return static_cast<int>(HsCtrl::DrawTool::ToolLine);
+        case static_cast<int>(HsCommData::ObjectKind::ObjContour):
+            return static_cast<int>(HsCtrl::DrawTool::ToolContour);
+        case static_cast<int>(HsCommData::ObjectKind::ObjRegion):
+            return static_cast<int>(HsCtrl::DrawTool::ToolPolygon);
         default:
             break;
         }
@@ -1225,7 +1225,7 @@ int ToolDebugHost::defaultDrawToolId() const
 // 点「新建 ROI」或「重画」：追加一条绘制项并进入绘制（对齐 BV「添加」）
 void ToolDebugHost::onAddRoi()
 {
-    if (!m_tool || !m_session || !m_session->has(PermEditSolution)) {
+    if (!m_tool || !m_session || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     if (!m_tool->usesRoi()) {
@@ -1293,7 +1293,7 @@ void ToolDebugHost::onRoiItemsEdited()
 {
     markDraftDirty();
     if (m_io) {
-        m_io->refresh(m_sol, m_tool, m_job, m_session && m_session->has(PermEditSolution));
+        m_io->refresh(m_sol, m_tool, m_job, m_session && m_session->has(Perm::PermEditSolution));
     }
     applyDrawings();
     emit roiChanged();
@@ -1308,7 +1308,7 @@ bool ToolDebugHost::isDrawMode() const
 // 画完 ROI 写回 draft（按 roiItems 选中行；无选中则追加）
 void ToolDebugHost::onRoi(const HsCommData::Graphic& g)
 {
-    if (!m_tool || !m_session || !m_session->has(PermEditSolution)) {
+    if (!m_tool || !m_session || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     pushRoiUndo();
@@ -1329,8 +1329,8 @@ void ToolDebugHost::onRoi(const HsCommData::Graphic& g)
             item.refToolId = ObjectId();
             item.refIndex = -1;
         }
-        if (drawn.kind() == HsCommData::ObjRegion || drawn.kind() == HsCommData::ObjPoly
-            || drawn.kind() == HsCommData::ObjContour) {
+        if (drawn.kind() == HsCommData::ObjectKind::ObjRegion || drawn.kind() == HsCommData::ObjectKind::ObjPoly
+            || drawn.kind() == HsCommData::ObjectKind::ObjContour) {
             item.kind = RoiItemKind::DrawRegion;
         } else {
             item.kind = RoiItemKind::DrawRoi;
@@ -1379,7 +1379,7 @@ void ToolDebugHost::onRoi(const HsCommData::Graphic& g)
 // 清空 ROI
 void ToolDebugHost::onClearRoi()
 {
-    if (!m_tool || !m_session || !m_session->has(PermEditSolution)) {
+    if (!m_tool || !m_session || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     if (!confirmRoiDelete(T("确定清空全部 ROI？"))) {
@@ -1397,7 +1397,7 @@ void ToolDebugHost::onClearRoi()
 // 删除最后一个 ROI
 void ToolDebugHost::onDelLastRoi()
 {
-    if (!m_tool || !m_session || !m_session->has(PermEditSolution)) {
+    if (!m_tool || !m_session || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     if (!confirmRoiDelete(T("确定删除最后一项 ROI？"))) {
@@ -1418,7 +1418,7 @@ void ToolDebugHost::onDelLastRoi()
 // 删除指定行 ROI
 void ToolDebugHost::onRemoveRoi(int index)
 {
-    if (!m_tool || !m_session || !m_session->has(PermEditSolution)) {
+    if (!m_tool || !m_session || !m_session->has(Perm::PermEditSolution)) {
         return;
     }
     if (!confirmRoiDelete(T("确定删除选中的 ROI？"))) {
@@ -1442,7 +1442,7 @@ void ToolDebugHost::refreshIo()
     if (!m_io) {
         return;
     }
-    const bool canEdit = m_session && m_session->has(PermEditSolution);
+    const bool canEdit = m_session && m_session->has(Perm::PermEditSolution);
     m_io->refresh(m_sol, m_tool, m_job, canEdit);
     updateRoiCardVisibility();
 }

@@ -1,6 +1,6 @@
 /**
  * @file UserEditDlg.h
- * @brief UserEditDlg头文件
+ * @brief UserEditDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

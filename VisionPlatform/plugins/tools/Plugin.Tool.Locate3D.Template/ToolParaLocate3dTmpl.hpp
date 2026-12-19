@@ -15,6 +15,7 @@
 
 namespace Vision {
 
+/** @brief 点云模板定位工具的参数键名：示教、运行、输入口、输出口和示教动作 */
 struct Locate3dTmplKey {
     static constexpr const char* leafSize = "leafSize";
     static constexpr const char* maxCorr = "maxCorr";
@@ -35,16 +36,19 @@ struct Locate3dTmplKey {
     static constexpr const char* teachModel = "teach.model";
 };
 
+/** @brief 点云模板定位工具的参数对象，示教参数优先从 learn 读，没有再从 run 读 */
 class ToolParaLocate3dTmpl : public ToolParaBase {
 public:
     static const char* typeId() { return "ToolParaLocate3dTmpl"; }
     const char* typeName() const override { return typeId(); }
 
+    /** @brief 点云模板定位工具的示教参数：体素边长 leafSize 默认 1.0，模型文件名 modelFile 默认 model.pcd */
     struct Teach {
         double leafSize;
         std::string modelFile;
         Teach() : leafSize(1.0), modelFile("model.pcd") {}
     };
+    /** @brief 点云模板定位工具的运行参数：最大对应距离 maxCorr、最大迭代次数 maxIter、fitness 上限 minFitness */
     struct Run {
         double maxCorr;
         int maxIter;

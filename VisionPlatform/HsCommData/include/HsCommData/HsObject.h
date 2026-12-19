@@ -1,6 +1,6 @@
 /**
  * @file HsObject.h
- * @brief HsObject头文件
+ * @brief 声明图形对象容器 HsObject、单格对象存储 ObjectUnion 和对象元素种类 ObjectKind，可混放图像、区域、轮廓、多边形和各种形状，并提供元素的选取、插入、替换、删除和对象文件读写
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -23,7 +23,7 @@
 namespace HsCommData {
 
 /** @brief 对象元素种类。HsObject 内一格或整组统一时的对外种类 */
-enum ObjectKind {
+enum class ObjectKind {
     ObjUndefined = -1, ///< 未定义
     ObjEmpty = 0, ///< 空
     ObjMixed,     ///< 多种类混放

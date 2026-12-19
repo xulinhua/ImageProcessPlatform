@@ -83,7 +83,7 @@ static const qreal kZoomInFactor = 1.25;  ///< 单步放大倍率，与滚轮一
 static const qreal kZoomOutFactor = 0.8;  ///< 单步缩小倍率，与滚轮一致
 
 // 浮动工具条按钮的图标种类，存在按钮属性 overlayIcon 里
-enum OverlayIconKind {
+enum class OverlayIconKind {
     IconSnap = 1,   ///< 保存快照
     IconZoomIn,     ///< 放大
     IconZoomOut,    ///< 缩小
@@ -108,21 +108,21 @@ static QIcon paintOverlayIcon(int kind, const QColor& color)
     p.setBrush(Qt::NoBrush);
     // 默认只描线；相机镜头、端点等实心部位临时换成同色画刷
     switch (kind) {
-    case IconSnap:
+    case OverlayIconKind::IconSnap:
         p.drawRoundedRect(QRectF(1.5, 4.0, 15, 10), 1.2, 1.2);
         p.setBrush(color);
         p.drawEllipse(QRectF(7.0, 6.2, 4.0, 4.0));
         break;
-    case IconZoomIn:
-    case IconZoomOut:
+    case OverlayIconKind::IconZoomIn:
+    case OverlayIconKind::IconZoomOut:
         p.drawEllipse(QRectF(1.5, 1.5, 9.0, 9.0));
         p.drawLine(QPointF(9.2, 9.2), QPointF(15.2, 15.2));
         p.drawLine(QPointF(3.2, 6.0), QPointF(8.8, 6.0));
-        if (kind == IconZoomIn) {
+        if (kind == static_cast<int>(OverlayIconKind::IconZoomIn)) {
             p.drawLine(QPointF(6.0, 3.2), QPointF(6.0, 8.8));
         }
         break;
-    case IconFit:
+    case OverlayIconKind::IconFit:
         p.drawLine(QPointF(1.5, 1.5), QPointF(6.0, 1.5));
         p.drawLine(QPointF(1.5, 1.5), QPointF(1.5, 6.0));
         p.drawLine(QPointF(16.5, 1.5), QPointF(12.0, 1.5));
@@ -133,35 +133,35 @@ static QIcon paintOverlayIcon(int kind, const QColor& color)
         p.drawLine(QPointF(16.5, 16.5), QPointF(16.5, 12.0));
         p.drawRect(QRectF(5.5, 5.5, 7.0, 7.0));
         break;
-    case IconOne:
+    case OverlayIconKind::IconOne:
         p.drawRect(QRectF(2.0, 2.0, 14.0, 14.0));
         p.drawLine(QPointF(9.0, 2.0), QPointF(9.0, 16.0));
         p.drawLine(QPointF(2.0, 9.0), QPointF(16.0, 9.0));
         break;
-    case IconDist:
+    case OverlayIconKind::IconDist:
         p.drawLine(QPointF(3.0, 13.0), QPointF(15.0, 5.0));
         p.setBrush(color);
         p.drawEllipse(QPointF(3.0, 13.0), 1.6, 1.6);
         p.drawEllipse(QPointF(15.0, 5.0), 1.6, 1.6);
         break;
-    case IconAngle:
+    case OverlayIconKind::IconAngle:
         p.drawLine(QPointF(2.0, 14.5), QPointF(16.0, 14.5));
         p.drawLine(QPointF(2.0, 14.5), QPointF(14.5, 3.0));
         p.drawArc(QRectF(2.0, 8.5, 8.0, 8.0), 0 * 16, 70 * 16);
         break;
-    case IconRadius:
+    case OverlayIconKind::IconRadius:
         p.drawEllipse(QRectF(2.0, 2.0, 14.0, 14.0));
         p.drawLine(QPointF(9.0, 9.0), QPointF(15.0, 4.5));
         p.setBrush(color);
         p.drawEllipse(QPointF(9.0, 9.0), 1.3, 1.3);
         break;
-    case IconRect:
+    case OverlayIconKind::IconRect:
         p.drawRect(QRectF(3.0, 4.0, 12.0, 8.0));
         p.drawLine(QPointF(3.0, 15.2), QPointF(15.0, 15.2));
         p.drawLine(QPointF(3.0, 14.0), QPointF(3.0, 16.4));
         p.drawLine(QPointF(15.0, 14.0), QPointF(15.0, 16.4));
         break;
-    case IconEllipse:
+    case OverlayIconKind::IconEllipse:
         p.drawEllipse(QRectF(2.0, 5.0, 14.0, 8.0));
         p.drawLine(QPointF(2.0, 9.0), QPointF(16.0, 9.0));
         p.drawLine(QPointF(9.0, 5.0), QPointF(9.0, 13.0));
@@ -185,7 +185,7 @@ void registerGraphicMetaTypes()
 }
 
 // 鼠标交互状态机
-enum InteractionState {
+enum class InteractionState {
     StateBrowse = 0, ///< 空闲：可平移或点选
     StatePan,        ///< 拖动平移视口
     StateDraw,       ///< 橡皮筋拖出新 ROI
@@ -195,21 +195,21 @@ enum InteractionState {
 // 按图元种类生成新 ROI 的 id 前缀
 static QString kindPrefix(const HsCommData::Graphic& g)
 {
-    if (g.kind == HsCommData::KindObject && g.geom.isInitialized()) {
+    if (g.kind == HsCommData::GraphicKind::KindObject && g.geom.isInitialized()) {
         switch (g.geom.kind()) {
-        case HsCommData::ObjCircle:  return QStringLiteral("roi.circle");
-        case HsCommData::ObjEllipse: return QStringLiteral("roi.ellipse");
-        case HsCommData::ObjRect1:   return QStringLiteral("roi.rect1");
-        case HsCommData::ObjRect2:   return QStringLiteral("roi.rect2");
-        case HsCommData::ObjLine:    return QStringLiteral("roi.line");
-        case HsCommData::ObjContour: return QStringLiteral("roi.contour");
-        case HsCommData::ObjRegion:  return QStringLiteral("roi.region");
+        case HsCommData::ObjectKind::ObjCircle:  return QStringLiteral("roi.circle");
+        case HsCommData::ObjectKind::ObjEllipse: return QStringLiteral("roi.ellipse");
+        case HsCommData::ObjectKind::ObjRect1:   return QStringLiteral("roi.rect1");
+        case HsCommData::ObjectKind::ObjRect2:   return QStringLiteral("roi.rect2");
+        case HsCommData::ObjectKind::ObjLine:    return QStringLiteral("roi.line");
+        case HsCommData::ObjectKind::ObjContour: return QStringLiteral("roi.contour");
+        case HsCommData::ObjectKind::ObjRegion:  return QStringLiteral("roi.region");
         default: break;
         }
     }
     switch (g.kind) {
-    case HsCommData::KindCross: return QStringLiteral("roi.cross");
-    case HsCommData::KindText:  return QStringLiteral("roi.text");
+    case HsCommData::GraphicKind::KindCross: return QStringLiteral("roi.cross");
+    case HsCommData::GraphicKind::KindText:  return QStringLiteral("roi.text");
     default:                    return QStringLiteral("roi.item");
     }
 }
@@ -218,9 +218,9 @@ static QString kindPrefix(const HsCommData::Graphic& g)
 static HsCommData::GraphicKind toolKind(DrawTool t)
 {
     switch (t) {
-    case ToolCross: return HsCommData::KindCross;
-    case ToolText:  return HsCommData::KindText;
-    default:        return HsCommData::KindObject;
+    case DrawTool::ToolCross: return HsCommData::GraphicKind::KindCross;
+    case DrawTool::ToolText:  return HsCommData::GraphicKind::KindText;
+    default:        return HsCommData::GraphicKind::KindObject;
     }
 }
 
@@ -228,20 +228,20 @@ static HsCommData::GraphicKind toolKind(DrawTool t)
 static bool sessionToolOk(DrawTool t)
 {
     switch (t) {
-    case ToolCircle:
-    case ToolRect1:
-    case ToolRect2:
-    case ToolEllipse:
-    case ToolLine:
-    case ToolCross:
-    case ToolContour:
-    case ToolPolygon:
-    case ToolBrush:
-    case ToolMeasureDist:
-    case ToolMeasureAngle:
-    case ToolMeasureRadius:
-    case ToolMeasureRect:
-    case ToolMeasureEllipse:
+    case DrawTool::ToolCircle:
+    case DrawTool::ToolRect1:
+    case DrawTool::ToolRect2:
+    case DrawTool::ToolEllipse:
+    case DrawTool::ToolLine:
+    case DrawTool::ToolCross:
+    case DrawTool::ToolContour:
+    case DrawTool::ToolPolygon:
+    case DrawTool::ToolBrush:
+    case DrawTool::ToolMeasureDist:
+    case DrawTool::ToolMeasureAngle:
+    case DrawTool::ToolMeasureRadius:
+    case DrawTool::ToolMeasureRect:
+    case DrawTool::ToolMeasureEllipse:
         return true;
     default:
         return false;
@@ -251,8 +251,8 @@ static bool sessionToolOk(DrawTool t)
 // 是否为测量工具
 static bool measureTool(DrawTool t)
 {
-    return t == ToolMeasureDist || t == ToolMeasureAngle || t == ToolMeasureRadius
-        || t == ToolMeasureRect || t == ToolMeasureEllipse;
+    return t == DrawTool::ToolMeasureDist || t == DrawTool::ToolMeasureAngle || t == DrawTool::ToolMeasureRadius
+        || t == DrawTool::ToolMeasureRect || t == DrawTool::ToolMeasureEllipse;
 }
 
 // id 前缀是否属于测量图元（m.dist / m.ang / m.rad / m.rect / m.ell）
@@ -271,24 +271,24 @@ static QString measureLabel(DrawTool hint, bool preview, const HsCommData::Graph
                             const HsCommData::ImageCalib& cal)
 {
     // 先按 id 前缀定种类；预览中的橡皮筋还没有测量 id，用当前工具 hint
-    DrawTool kind = ToolBrowse;
+    DrawTool kind = DrawTool::ToolBrowse;
     if (g.id.compare(0, 6, "m.dist") == 0) {
-        kind = ToolMeasureDist;
+        kind = DrawTool::ToolMeasureDist;
     } else if (g.id.compare(0, 5, "m.ang") == 0) {
-        kind = ToolMeasureAngle;
+        kind = DrawTool::ToolMeasureAngle;
     } else if (g.id.compare(0, 5, "m.rad") == 0) {
-        kind = ToolMeasureRadius;
+        kind = DrawTool::ToolMeasureRadius;
     } else if (g.id.compare(0, 6, "m.rect") == 0) {
-        kind = ToolMeasureRect;
+        kind = DrawTool::ToolMeasureRect;
     } else if (g.id.compare(0, 5, "m.ell") == 0) {
-        kind = ToolMeasureEllipse;
+        kind = DrawTool::ToolMeasureEllipse;
     } else if (preview && measureTool(hint)) {
         kind = hint;
     } else {
         return QString();
     }
     // 种类与几何须对得上，否则不出读数
-    if (kind == ToolMeasureDist && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjLine) {
+    if (kind == DrawTool::ToolMeasureDist && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjectKind::ObjLine) {
         const HsCommData::LineP* ln = g.geom.lineAt(0);
         if (!ln) {
             return QString();
@@ -296,7 +296,7 @@ static QString measureLabel(DrawTool hint, bool preview, const HsCommData::Graph
         const std::string s = HsCommData::formatLength(ln->b.x - ln->a.x, ln->b.y - ln->a.y, cal);
         return QString::fromUtf8(s.c_str());
     }
-    if (kind == ToolMeasureRadius && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjCircle) {
+    if (kind == DrawTool::ToolMeasureRadius && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjectKind::ObjCircle) {
         const HsCommData::CircleP* c = g.geom.circleAt(0);
         if (!c) {
             return QString();
@@ -304,7 +304,7 @@ static QString measureLabel(DrawTool hint, bool preview, const HsCommData::Graph
         const std::string s = HsCommData::formatRadius(c->r, cal);
         return QString::fromUtf8(s.c_str());
     }
-    if (kind == ToolMeasureAngle && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjContour) {
+    if (kind == DrawTool::ToolMeasureAngle && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjectKind::ObjContour) {
         const HsCommData::HsContour* ct = g.geom.contourAt(0);
         if (!ct || ct->ptCount() < 3) {
             return QString();
@@ -312,7 +312,7 @@ static QString measureLabel(DrawTool hint, bool preview, const HsCommData::Graph
         const std::string s = HsCommData::formatAngle(ct->ptAt(0), ct->ptAt(1), ct->ptAt(2), cal);
         return QString::fromUtf8(s.c_str());
     }
-    if (kind == ToolMeasureRect && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjRect1) {
+    if (kind == DrawTool::ToolMeasureRect && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjectKind::ObjRect1) {
         const HsCommData::Rect1P* rc = g.geom.rect1At(0);
         if (!rc) {
             return QString();
@@ -321,7 +321,7 @@ static QString measureLabel(DrawTool hint, bool preview, const HsCommData::Graph
         const std::string s = HsCommData::formatRect(HsCommData::width(box), HsCommData::height(box), cal);
         return QString::fromUtf8(s.c_str());
     }
-    if (kind == ToolMeasureEllipse && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjEllipse) {
+    if (kind == DrawTool::ToolMeasureEllipse && g.geom.isInitialized() && g.geom.kind() == HsCommData::ObjectKind::ObjEllipse) {
         const HsCommData::EllipseP* el = g.geom.ellipseAt(0);
         if (!el) {
             return QString();
@@ -385,7 +385,7 @@ static void paintDeviceText(QPainter* painter, const QPointF& devicePos, const Q
 // 非单通道图按彩色检验，显示 RGB
 static bool inspectIsColor(const HsCommData::HsImage& frame)
 {
-    return frame.encoding != HsCommData::EncodeMono;
+    return frame.encoding != HsCommData::PixelEncoding::EncodeMono;
 }
 
 // 橡皮筋顶点转为协议 Point2d
@@ -416,30 +416,30 @@ static void translateGraphic(HsCommData::Graphic* g, const QPointF& delta)
     const HsCommData::Point2d d = fromQ(delta);
     // 几何对象按种类平移；区域只能按取整后的像素偏移平移弦与包围框
     switch (g->kind) {
-    case HsCommData::KindObject:
+    case HsCommData::GraphicKind::KindObject:
         switch (g->geom.kind()) {
-        case HsCommData::ObjCircle:
+        case HsCommData::ObjectKind::ObjCircle:
             g->geom.circleAt(0)->c += d;
             break;
-        case HsCommData::ObjEllipse:
+        case HsCommData::ObjectKind::ObjEllipse:
             g->geom.ellipseAt(0)->c += d;
             break;
-        case HsCommData::ObjRect1:
+        case HsCommData::ObjectKind::ObjRect1:
             translate(g->geom.rect1At(0)->r, d.x, d.y);
             break;
-        case HsCommData::ObjRect2:
+        case HsCommData::ObjectKind::ObjRect2:
             g->geom.rect2At(0)->c += d;
             break;
-        case HsCommData::ObjLine:
+        case HsCommData::ObjectKind::ObjLine:
             g->geom.lineAt(0)->a += d;
             g->geom.lineAt(0)->b += d;
             break;
-        case HsCommData::ObjContour:
+        case HsCommData::ObjectKind::ObjContour:
             for (size_t i = 0; i < g->geom.contourAt(0)->ptCount(); ++i) {
                 g->geom.contourAt(0)->ptAt(i) += d;
             }
             break;
-        case HsCommData::ObjRegion: {
+        case HsCommData::ObjectKind::ObjRegion: {
             const int32_t dx = static_cast<int32_t>(qRound(delta.x()));
             const int32_t dy = static_cast<int32_t>(qRound(delta.y()));
             for (size_t i = 0; i < g->geom.regionAt(0)->runCount(); ++i) {
@@ -454,30 +454,30 @@ static void translateGraphic(HsCommData::Graphic* g, const QPointF& delta)
             break;
         }
         break;
-    case HsCommData::KindArrow:
+    case HsCommData::GraphicKind::KindArrow:
         for (size_t i = 0; i < g->arrow.size(); ++i) {
             g->arrow[i].tail += d;
             g->arrow[i].head += d;
         }
         break;
-    case HsCommData::KindCross:
+    case HsCommData::GraphicKind::KindCross:
         for (size_t i = 0; i < g->cross.size(); ++i) {
             g->cross[i].center += d;
         }
         break;
-    case HsCommData::KindPoint:
+    case HsCommData::GraphicKind::KindPoint:
         for (size_t i = 0; i < g->point.size(); ++i) {
             g->point[i] += d;
         }
         break;
-    case HsCommData::KindText:
-    case HsCommData::KindTextBadge:
+    case HsCommData::GraphicKind::KindText:
+    case HsCommData::GraphicKind::KindTextBadge:
         for (size_t i = 0; i < g->text.size(); ++i) {
             g->text[i].anchor += d;
         }
         break;
-    case HsCommData::KindKeypoints:
-    case HsCommData::KindSkeleton:
+    case HsCommData::GraphicKind::KindKeypoints:
+    case HsCommData::GraphicKind::KindSkeleton:
         for (size_t i = 0; i < g->geom.contourAt(0)->ptCount(); ++i) {
             g->geom.contourAt(0)->ptAt(i) += d;
         }
@@ -495,12 +495,12 @@ static void applyHandleDrag(HsCommData::Graphic* g, int handle, const QPointF& p
         return;
     }
     // 几何对象：圆改半径；椭圆、旋转矩形按局部轴改半轴，末位手柄改转角；矩形改角点或边
-    if (g->kind == HsCommData::KindObject && g->geom.isInitialized()) {
+    if (g->kind == HsCommData::GraphicKind::KindObject && g->geom.isInitialized()) {
         switch (g->geom.kind()) {
-        case HsCommData::ObjCircle:
+        case HsCommData::ObjectKind::ObjCircle:
             g->geom.circleAt(0)->r = qMax(1.0, QLineF(toQ(g->geom.circleAt(0)->c), pos).length());
             break;
-        case HsCommData::ObjEllipse: {
+        case HsCommData::ObjectKind::ObjEllipse: {
             const qreal c = qCos(g->geom.ellipseAt(0)->phi);
             const qreal s = qSin(g->geom.ellipseAt(0)->phi);
             const QPointF ax(c, s);
@@ -515,7 +515,7 @@ static void applyHandleDrag(HsCommData::Graphic* g, int handle, const QPointF& p
             }
             break;
         }
-        case HsCommData::ObjRect1: {
+        case HsCommData::ObjectKind::ObjRect1: {
             QRectF r = toQ(g->geom.rect1At(0)->r).normalized();
             if (handle == 0) {
                 r.setTopLeft(pos);
@@ -537,7 +537,7 @@ static void applyHandleDrag(HsCommData::Graphic* g, int handle, const QPointF& p
             g->geom.rect1At(0)->r = fromQ(r.normalized());
             break;
         }
-        case HsCommData::ObjRect2: {
+        case HsCommData::ObjectKind::ObjRect2: {
             const qreal c = qCos(g->geom.rect2At(0)->phi);
             const qreal s = qSin(g->geom.rect2At(0)->phi);
             const QPointF ax(c, s);
@@ -555,14 +555,14 @@ static void applyHandleDrag(HsCommData::Graphic* g, int handle, const QPointF& p
             }
             break;
         }
-        case HsCommData::ObjLine:
+        case HsCommData::ObjectKind::ObjLine:
             if (handle == 0) {
                 g->geom.lineAt(0)->a = fromQ(pos);
             } else {
                 g->geom.lineAt(0)->b = fromQ(pos);
             }
             break;
-        case HsCommData::ObjContour:
+        case HsCommData::ObjectKind::ObjContour:
             if (handle >= 0 && handle < static_cast<int>(g->geom.contourAt(0)->ptCount())) {
                 g->geom.contourAt(0)->ptAt(static_cast<size_t>(handle)) = fromQ(pos);
             }
@@ -573,7 +573,7 @@ static void applyHandleDrag(HsCommData::Graphic* g, int handle, const QPointF& p
     } else {
     // 非几何图元：箭头两端；十字 0 号拖中心、1..4 改半宽、5 起改转角；点和文本只移锚点
     switch (g->kind) {
-    case HsCommData::KindArrow:
+    case HsCommData::GraphicKind::KindArrow:
         if (g->arrow.empty()) {
             break;
         }
@@ -583,7 +583,7 @@ static void applyHandleDrag(HsCommData::Graphic* g, int handle, const QPointF& p
             g->arrow[0].head = fromQ(pos);
         }
         break;
-    case HsCommData::KindCross:
+    case HsCommData::GraphicKind::KindCross:
         if (g->cross.empty()) {
             break;
         }
@@ -596,12 +596,12 @@ static void applyHandleDrag(HsCommData::Graphic* g, int handle, const QPointF& p
             g->cross[0].size = qMax(1.0, QLineF(toQ(g->cross[0].center), pos).length());
         }
         break;
-    case HsCommData::KindPoint:
+    case HsCommData::GraphicKind::KindPoint:
         if (!g->point.empty()) {
             g->point[0] = fromQ(pos);
         }
         break;
-    case HsCommData::KindText:
+    case HsCommData::GraphicKind::KindText:
         if (!g->text.empty()) {
             g->text[0].anchor = fromQ(pos);
         }
@@ -665,7 +665,7 @@ public:
     QString& imageInfoText; ///< 信息条文本，画在 HUD 下方
     QLabel* pixelPopup;    ///< 按住 Ctrl 时光标旁的像素信息小窗
     /** @brief Ctrl 小窗深度探针的数据类型 */
-    enum DepthProbeKind {
+    enum class DepthProbeKind {
         DepthProbeNone = 0, ///< 无深度探针，小窗显示灰度 / RGB
         DepthProbeU16,  ///< 16 位深度，单位毫米
         DepthProbeF32,  ///< 32 位浮点深度，单位米
@@ -732,9 +732,9 @@ public:
         , measureItems(measureObj.items())
         , frame(imageLayer.frame())
         , overlay(stackObj.overlay())
-        , mode(WindowDesign)
-        , tool(ToolBrowse)
-        , state(StateBrowse)
+        , mode(WindowMode::WindowDesign)
+        , tool(DrawTool::ToolBrowse)
+        , state(InteractionState::StateBrowse)
         , activeHandle(-1)
         , rubberActive(false)
         , skipNextContextMenu(false)
@@ -749,25 +749,25 @@ public:
         , windowDrawInfos(foreObj.windowInfos())
         , imageInfoText(foreObj.infoText())
         , textDraft(QStringLiteral("Text"))
-        , textSpace(DrawInfoImage)
+        , textSpace(DrawInfoSpace::DrawInfoImage)
         , textFontPx(14)
         , crossSize(-1.0)
         , cursorGray(0)
         , cursorValid(false)
         , pixelPopup(nullptr)
-        , depthProbeKind(DepthProbeNone)
+        , depthProbeKind(DepthProbeKind::DepthProbeNone)
         , depthProbeW(0)
         , depthProbeH(0)
         , overlayBar(nullptr)
         , overlayBarLayout(nullptr)
         , overlayBarCorner(Qt::TopRightCorner)
         , overlayBarOrient(Qt::Vertical)
-        , overlayBarSkin(ToolbarSkinDark)
+        , overlayBarSkin(OverlayToolbarSkin::ToolbarSkinDark)
         , measureBar(nullptr)
         , measureBarLayout(nullptr)
         , measureBarWant(false)
         , measureGroup(nullptr)
-        , vpBg(ViewportDark)
+        , vpBg(ViewportBackground::ViewportDark)
         , vpBgCustom()
         , imageRefresh()
         , fpsCount(0)
@@ -784,10 +784,10 @@ public:
         , brushErase(false)
         , brushRightArm(false)
     {
-        imageItem->setZValue(windowLayerZ(LayerImage));
-        stackLayer->setZValue(windowLayerZ(LayerStack));
-        drawingLayer->setZValue(windowLayerZ(LayerDrawing));
-        measureLayer->setZValue(windowLayerZ(LayerMeasure));
+        imageItem->setZValue(windowLayerZ(WindowLayer::LayerImage));
+        stackLayer->setZValue(windowLayerZ(WindowLayer::LayerStack));
+        drawingLayer->setZValue(windowLayerZ(WindowLayer::LayerDrawing));
+        measureLayer->setZValue(windowLayerZ(WindowLayer::LayerMeasure));
         // 超大 sceneRect，避免 QGraphicsView 按 item 包围盒自动居中，打乱 part 平移
         scene.setSceneRect(QRectF(-1.0e7, -1.0e7, 2.0e7, 2.0e7));
         scene.addItem(imageItem);
@@ -956,8 +956,8 @@ public:
     QColor overlayIconColor() const
     {
         switch (overlayBarSkin) {
-        case ToolbarSkinLight:
-        case ToolbarSkinLightSolid:
+        case OverlayToolbarSkin::ToolbarSkinLight:
+        case OverlayToolbarSkin::ToolbarSkinLightSolid:
             return QColor(0x33, 0x33, 0x33);
         default:
             return QColor(0xF5, 0xF5, 0xF5);
@@ -1039,24 +1039,24 @@ public:
             int kind = 0;
             QString tip;
             switch (item) {
-            case ToolMeasureDist:
-                kind = IconDist;
+            case DrawTool::ToolMeasureDist:
+                kind = static_cast<int>(OverlayIconKind::IconDist);
                 tip = QString::fromUtf8("两点距离");
                 break;
-            case ToolMeasureAngle:
-                kind = IconAngle;
+            case DrawTool::ToolMeasureAngle:
+                kind = static_cast<int>(OverlayIconKind::IconAngle);
                 tip = QString::fromUtf8("三点夹角");
                 break;
-            case ToolMeasureRadius:
-                kind = IconRadius;
+            case DrawTool::ToolMeasureRadius:
+                kind = static_cast<int>(OverlayIconKind::IconRadius);
                 tip = QString::fromUtf8("圆半径");
                 break;
-            case ToolMeasureRect:
-                kind = IconRect;
+            case DrawTool::ToolMeasureRect:
+                kind = static_cast<int>(OverlayIconKind::IconRect);
                 tip = QString::fromUtf8("矩形宽高");
                 break;
-            case ToolMeasureEllipse:
-                kind = IconEllipse;
+            case DrawTool::ToolMeasureEllipse:
+                kind = static_cast<int>(OverlayIconKind::IconEllipse);
                 tip = QString::fromUtf8("椭圆半轴");
                 break;
             default:
@@ -1069,6 +1069,7 @@ public:
             b->setCheckable(true);
             b->setProperty("measureTool", static_cast<int>(item));
             measureGroup->addButton(b);
+// 点击该测量按钮时，把绘制工具切换为按钮对应的测量工具
             QObject::connect(b, &QToolButton::clicked, q, [this, item]() {
                 q->setDrawTool(item);
             });
@@ -1104,11 +1105,11 @@ public:
         measureBarLayout->setSizeConstraint(QLayout::SetFixedSize);
         measureBar->hide();
         applyOverlayToolbarSkin();
-        QToolButton* snap = makeOverlayBtn(overlayBar, overlayBarLayout, IconSnap, QString::fromUtf8("保存快照（含图与叠加）"));
-        QToolButton* zin = makeOverlayBtn(overlayBar, overlayBarLayout, IconZoomIn, QString::fromUtf8("放大"));
-        QToolButton* zout = makeOverlayBtn(overlayBar, overlayBarLayout, IconZoomOut, QString::fromUtf8("缩小"));
-        QToolButton* fit = makeOverlayBtn(overlayBar, overlayBarLayout, IconFit, QString::fromUtf8("等比例适应窗口"));
-        QToolButton* one = makeOverlayBtn(overlayBar, overlayBarLayout, IconOne, QString::fromUtf8("实际像素"));
+        QToolButton* snap = makeOverlayBtn(overlayBar, overlayBarLayout, static_cast<int>(OverlayIconKind::IconSnap), QString::fromUtf8("保存快照（含图与叠加）"));
+        QToolButton* zin = makeOverlayBtn(overlayBar, overlayBarLayout, static_cast<int>(OverlayIconKind::IconZoomIn), QString::fromUtf8("放大"));
+        QToolButton* zout = makeOverlayBtn(overlayBar, overlayBarLayout, static_cast<int>(OverlayIconKind::IconZoomOut), QString::fromUtf8("缩小"));
+        QToolButton* fit = makeOverlayBtn(overlayBar, overlayBarLayout, static_cast<int>(OverlayIconKind::IconFit), QString::fromUtf8("等比例适应窗口"));
+        QToolButton* one = makeOverlayBtn(overlayBar, overlayBarLayout, static_cast<int>(OverlayIconKind::IconOne), QString::fromUtf8("实际像素"));
         QObject::connect(snap, &QToolButton::clicked, q, [this]() { promptSaveSnapshot(); });
         QObject::connect(zin, &QToolButton::clicked, q, [this]() { q->zoomIn(); });
         QObject::connect(zout, &QToolButton::clicked, q, [this]() { q->zoomOut(); });
@@ -1128,32 +1129,32 @@ public:
         }
         QString css;
         switch (overlayBarSkin) {
-        case ToolbarSkinTransparent:
+        case OverlayToolbarSkin::ToolbarSkinTransparent:
             css = QStringLiteral(
                 "QWidget#hsImageOverlayToolbar { background-color: rgba(0,0,0,0); border-radius: 0px; }"
                 "QWidget#hsImageOverlayToolbar QToolButton { color: #F5F5F5; }");
             break;
-        case ToolbarSkinLight:
+        case OverlayToolbarSkin::ToolbarSkinLight:
             css = QStringLiteral(
                 "QWidget#hsImageOverlayToolbar {"
                 "  background-color: rgba(255,255,255,230);"
                 "  border: 1px solid rgba(200,200,200,220); border-radius: 3px; }"
                 "QWidget#hsImageOverlayToolbar QToolButton { color: #333333; }");
             break;
-        case ToolbarSkinDarkSolid:
+        case OverlayToolbarSkin::ToolbarSkinDarkSolid:
             css = QStringLiteral(
                 "QWidget#hsImageOverlayToolbar {"
                 "  background-color: rgb(28,28,28); border-radius: 3px; }"
                 "QWidget#hsImageOverlayToolbar QToolButton { color: #F5F5F5; }");
             break;
-        case ToolbarSkinLightSolid:
+        case OverlayToolbarSkin::ToolbarSkinLightSolid:
             css = QStringLiteral(
                 "QWidget#hsImageOverlayToolbar {"
                 "  background-color: rgb(245,245,245);"
                 "  border: 1px solid #D0D0D0; border-radius: 3px; }"
                 "QWidget#hsImageOverlayToolbar QToolButton { color: #333333; }");
             break;
-        case ToolbarSkinDark:
+        case OverlayToolbarSkin::ToolbarSkinDark:
         default:
             css = QStringLiteral(
                 "QWidget#hsImageOverlayToolbar {"
@@ -1174,19 +1175,19 @@ public:
     // 纯色模式的填充色；棋盘格返回底格颜色，指定色优先
     QColor resolvedViewportColor() const
     {
-        if (vpBg == ViewportCustom && vpBgCustom.isValid()) {
+        if (vpBg == ViewportBackground::ViewportCustom && vpBgCustom.isValid()) {
             return vpBgCustom;
         }
-        if (vpBg == ViewportCheckerboard) {
+        if (vpBg == ViewportBackground::ViewportCheckerboard) {
             return vpBgCustom.isValid() ? vpBgCustom : QColor(0xf5, 0xf5, 0xf5);
         }
-        if (vpBg == ViewportCheckerboardDark) {
+        if (vpBg == ViewportBackground::ViewportCheckerboardDark) {
             return vpBgCustom.isValid() ? vpBgCustom : QColor(0x2a, 0x2a, 0x2a);
         }
-        if (vpBg == ViewportLight) {
+        if (vpBg == ViewportBackground::ViewportLight) {
             return QColor(0xf2, 0xf3, 0xf5);
         }
-        if (vpBg == ViewportMid) {
+        if (vpBg == ViewportBackground::ViewportMid) {
             return QColor(0x5c, 0x5c, 0x5c);
         }
         return QColor(0x12, 0x12, 0x12);
@@ -1196,9 +1197,9 @@ public:
     void paintViewportBackground(QPainter* painter)
     {
         const QRect vr = q->viewport()->rect();
-        if (vpBg == ViewportCheckerboard || vpBg == ViewportCheckerboardDark) {
+        if (vpBg == ViewportBackground::ViewportCheckerboard || vpBg == ViewportBackground::ViewportCheckerboardDark) {
             const QColor c1 = resolvedViewportColor();
-            const QColor c2 = (vpBg == ViewportCheckerboardDark)
+            const QColor c2 = (vpBg == ViewportBackground::ViewportCheckerboardDark)
                 ? QColor(0x3d, 0x3d, 0x3d)
                 : QColor(0xdb, 0xdb, 0xdb);
             const int cell = 12;
@@ -1263,9 +1264,9 @@ public:
     }
 
     /**
-     * @brief 按策略删 Drawing。几何 ROI 与 HsCommData::KindText 分开处理，避免清 ROI 时把文本工具写的字也清掉
+     * @brief 按策略删 Drawing。几何 ROI 与 HsCommData::GraphicKind::KindText 分开处理，避免清 ROI 时把文本工具写的字也清掉
      * @param dropGeom 删除非文本 ROI
-     * @param dropText 删除 HsCommData::KindText
+     * @param dropText 删除 HsCommData::GraphicKind::KindText
      */
     void pruneDrawings(bool dropGeom, bool dropText)
     {
@@ -1274,7 +1275,7 @@ public:
         }
         if (rubberActive) {
             GraphicItem* item = drawingById(activeId);
-            const bool isText = item && item->graphic().kind == HsCommData::KindText;
+            const bool isText = item && item->graphic().kind == HsCommData::GraphicKind::KindText;
             if ((isText && dropText) || (!isText && dropGeom)) {
                 cancelDraw(false);
             }
@@ -1282,7 +1283,7 @@ public:
         QList<QString> drop;
         QHash<QString, GraphicItem*>::const_iterator it = drawingItems.constBegin();
         for (; it != drawingItems.constEnd(); ++it) {
-            const bool isText = it.value()->graphic().kind == HsCommData::KindText;
+            const bool isText = it.value()->graphic().kind == HsCommData::GraphicKind::KindText;
             if ((isText && dropText) || (!isText && dropGeom)) {
                 drop.push_back(it.key());
             }
@@ -1294,7 +1295,7 @@ public:
         if (lostSel) {
             activeId.clear();
             activeHandle = -1;
-            state = StateBrowse;
+            state = InteractionState::StateBrowse;
             q->viewport()->unsetCursor();
             emit q->roiSelected(HsCommData::Graphic());
         }
@@ -1311,7 +1312,7 @@ public:
     // 清空深度探针数据，小窗回到灰度 / RGB
     void clearDepthProbeData()
     {
-        depthProbeKind = DepthProbeNone;
+        depthProbeKind = DepthProbeKind::DepthProbeNone;
         depthProbeW = 0;
         depthProbeH = 0;
         depthProbeU16.clear();
@@ -1341,7 +1342,7 @@ public:
             static_cast<size_t>(pix.x());
 
         // 深度探针：0 或非有限值视为无效；浮点深度按米存，显示时换成毫米
-        if (depthProbeKind == DepthProbeU16 && depthProbeW > 0 && depthProbeH > 0 &&
+        if (depthProbeKind == DepthProbeKind::DepthProbeU16 && depthProbeW > 0 && depthProbeH > 0 &&
             pix.x() >= 0 && pix.y() >= 0 && pix.x() < depthProbeW && pix.y() < depthProbeH &&
             idx < depthProbeU16.size())
         {
@@ -1356,7 +1357,7 @@ public:
             extra_value_text = depthProbeGray.isNull()
                 ? QString()
                 : QString::number(qGray(color.rgb()));
-        } else if (depthProbeKind == DepthProbeF32 && depthProbeW > 0 && depthProbeH > 0 &&
+        } else if (depthProbeKind == DepthProbeKind::DepthProbeF32 && depthProbeW > 0 && depthProbeH > 0 &&
                    pix.x() >= 0 && pix.y() >= 0 && pix.x() < depthProbeW &&
                    pix.y() < depthProbeH && idx < depthProbeF32.size())
         {
@@ -1375,7 +1376,7 @@ public:
             extra_value_text = depthProbeGray.isNull()
                 ? QString()
                 : QString::number(qGray(color.rgb()));
-        } else if (depthProbeKind == DepthProbeF64 && depthProbeW > 0 && depthProbeH > 0 &&
+        } else if (depthProbeKind == DepthProbeKind::DepthProbeF64 && depthProbeW > 0 && depthProbeH > 0 &&
                    pix.x() >= 0 && pix.y() >= 0 && pix.x() < depthProbeW &&
                    pix.y() < depthProbeH && idx < depthProbeF64.size())
         {
@@ -1523,28 +1524,28 @@ public:
     WindowLayer layerOfId(const QString& id) const
     {
         if (measureItemId(id) || (id.startsWith(QLatin1String("preview")) && measureTool(tool))) {
-            return LayerMeasure;
+            return WindowLayer::LayerMeasure;
         }
-        return LayerDrawing;
+        return WindowLayer::LayerDrawing;
     }
 
     // 设置某一层父节点的显隐；前景层不在场景里，忽略
     void setLayerVisible(WindowLayer layer, bool visible)
     {
         switch (layer) {
-        case LayerImage:
+        case WindowLayer::LayerImage:
             imageItem->setVisible(visible);
             break;
-        case LayerStack:
+        case WindowLayer::LayerStack:
             stackLayer->setVisible(visible);
             break;
-        case LayerDrawing:
+        case WindowLayer::LayerDrawing:
             drawingLayer->setVisible(visible);
             break;
-        case LayerMeasure:
+        case WindowLayer::LayerMeasure:
             measureLayer->setVisible(visible);
             break;
-        case LayerForeground:
+        case WindowLayer::LayerForeground:
             break;
         }
     }
@@ -1586,7 +1587,7 @@ public:
     {
         const QString id = toQ(g.id);
         const qreal scale = vp.scale(viewSize());
-        if (layerOfId(id) == LayerMeasure) {
+        if (layerOfId(id) == WindowLayer::LayerMeasure) {
             drawingObj.remove(id);
             return measureObj.upsert(g, scale);
         }
@@ -1619,7 +1620,7 @@ public:
         if (overlay) {
             sc->items = overlay->items;
         }
-        g.role = HsCommData::RoleStack;
+        g.role = HsCommData::GraphicRole::RoleStack;
         g.frameId = fid;
         g.geomStyle = overlayStyle;
         if (g.id.empty()) {
@@ -1652,7 +1653,7 @@ public:
         const qreal hot = 10.0;
         if (!activeId.isEmpty()) {
             GraphicItem* item = drawingById(activeId);
-            if (item && !(layerOfId(activeId) == LayerDrawing && mode == WindowRuntime)) {
+            if (item && !(layerOfId(activeId) == WindowLayer::LayerDrawing && mode == WindowMode::WindowRuntime)) {
                 const HandleHit h = item->hitHandle(viewPos, sceneToView(), hot);
                 if (h.isValid()) {
                     *id = activeId;
@@ -1670,7 +1671,7 @@ public:
                 return true;
             }
         }
-        if (mode == WindowRuntime) {
+        if (mode == WindowMode::WindowRuntime) {
             return false;
         }
         it = drawingItems.constBegin();
@@ -1692,7 +1693,7 @@ public:
         if (selected && measureItems.contains(activeId) && selected->hitShape(scenePos, imageTol())) {
             return selected;
         }
-        if (mode != WindowRuntime && selected && selected->hitShape(scenePos, imageTol())) {
+        if (mode != WindowMode::WindowRuntime && selected && selected->hitShape(scenePos, imageTol())) {
             return selected;
         }
         QList<GraphicItem*> items = measureItems.values();
@@ -1701,7 +1702,7 @@ public:
                 return items[i];
             }
         }
-        if (mode == WindowRuntime) {
+        if (mode == WindowMode::WindowRuntime) {
             return 0;
         }
         items = drawingItems.values();
@@ -1716,7 +1717,7 @@ public:
     // 命中手柄或本体则进入编辑态，记下拖动前的快照
     bool tryBeginEdit(const QPoint& viewPos, const QPointF& img)
     {
-        if (rubberActive || (mode != WindowDesign && mode != WindowRuntime)) {
+        if (rubberActive || (mode != WindowMode::WindowDesign && mode != WindowMode::WindowRuntime)) {
             return false;
         }
         QString hid;
@@ -1727,7 +1728,7 @@ public:
             GraphicItem* item = drawingById(hid);
             pressGraphic = item ? item->graphic() : HsCommData::Graphic();
             setSelectedDrawing(hid);
-            state = StateEditHandle;
+            state = InteractionState::StateEditHandle;
             if (item) {
                 q->viewport()->setCursor(item->cursorForHandle(hh, sceneToView()));
             }
@@ -1740,7 +1741,7 @@ public:
             activeId = id;
             activeHandle = kHandleBody;
             pressGraphic = drawing->graphic();
-            state = StateEditHandle;
+            state = InteractionState::StateEditHandle;
             q->viewport()->setCursor(Qt::SizeAllCursor);
             return true;
         }
@@ -1754,7 +1755,7 @@ public:
             q->viewport()->setCursor(Qt::CrossCursor);
             return;
         }
-        if (mode != WindowDesign || rubberActive) {
+        if (mode != WindowMode::WindowDesign || rubberActive) {
             q->viewport()->unsetCursor();
             return;
         }
@@ -1787,56 +1788,56 @@ public:
     {
         HsCommData::Graphic g;
         g.kind = toolKind(tool);
-        g.role = HsCommData::RoleDrawing;
+        g.role = HsCommData::GraphicRole::RoleDrawing;
         g.geomStyle = penStyle;
         g.frameId = frame.frameId;
         g.visible = true;
         // 测量工具与同形状的绘制工具共用几何
         switch (tool) {
-        case ToolMeasureRadius:
-        case ToolCircle:
+        case DrawTool::ToolMeasureRadius:
+        case DrawTool::ToolCircle:
             g.geom.circleAt(0)->c = fromQ(p0);
             g.geom.circleAt(0)->r = 1;
             break;
-        case ToolMeasureRect:
-        case ToolRect1:
+        case DrawTool::ToolMeasureRect:
+        case DrawTool::ToolRect1:
             g.geom = HsCommData::Rect1P();
             g.geom.rect1At(0)->r = HsCommData::Box2(p0.x(), p0.y(), 1, 1);
             break;
-        case ToolRect2:
+        case DrawTool::ToolRect2:
             g.geom = HsCommData::Rect2P();
             g.geom.rect2At(0)->c = fromQ(p0);
             g.geom.rect2At(0)->l1 = 1;
             g.geom.rect2At(0)->l2 = 1;
             g.geom.rect2At(0)->phi = 0;
             break;
-        case ToolMeasureEllipse:
-        case ToolEllipse:
+        case DrawTool::ToolMeasureEllipse:
+        case DrawTool::ToolEllipse:
             g.geom = HsCommData::EllipseP();
             g.geom.ellipseAt(0)->c = fromQ(p0);
             g.geom.ellipseAt(0)->ra = 1;
             g.geom.ellipseAt(0)->rb = 1;
             g.geom.ellipseAt(0)->phi = 0;
             break;
-        case ToolMeasureDist:
-        case ToolLine:
+        case DrawTool::ToolMeasureDist:
+        case DrawTool::ToolLine:
             g.geom = HsCommData::LineP();
             g.geom.lineAt(0)->a = fromQ(p0);
             g.geom.lineAt(0)->b = fromQ(p0);
             break;
-        case ToolCross:
+        case DrawTool::ToolCross:
             g.cross.resize(1);
             g.cross[0].center = fromQ(p0);
             g.cross[0].size = crossSize;
             break;
-        case ToolMeasureAngle:
-        case ToolContour:
-        case ToolPolygon:
+        case DrawTool::ToolMeasureAngle:
+        case DrawTool::ToolContour:
+        case DrawTool::ToolPolygon:
             g.geom = HsCommData::HsContour();
             g.geom.contourAt(0)->pushPt(fromQ(p0));
             g.geom.contourAt(0)->closed = false;
             break;
-        case ToolText:
+        case DrawTool::ToolText:
             g.text.resize(1);
             g.text[0].anchor = fromQ(p0);
             g.text[0].content = fromQ(textDraft.isEmpty() ? QStringLiteral("Text") : textDraft);
@@ -1853,22 +1854,22 @@ public:
     // 预览是否过小（尺寸不足 2 像素），过小则不提交
     bool finishPreviewIfTiny(const HsCommData::Graphic& g) const
     {
-        if (g.kind == HsCommData::KindCross) {
+        if (g.kind == HsCommData::GraphicKind::KindCross) {
             return !g.cross.empty() && g.cross[0].size >= 0.0 && g.cross[0].size < 2.0;
         }
-        if (g.kind != HsCommData::KindObject || !g.geom.isInitialized()) {
+        if (g.kind != HsCommData::GraphicKind::KindObject || !g.geom.isInitialized()) {
             return false;
         }
         switch (g.geom.kind()) {
-        case HsCommData::ObjCircle:
+        case HsCommData::ObjectKind::ObjCircle:
             return g.geom.circleAt(0)->r < 2.0;
-        case HsCommData::ObjEllipse:
+        case HsCommData::ObjectKind::ObjEllipse:
             return g.geom.ellipseAt(0)->ra < 2.0 || g.geom.ellipseAt(0)->rb < 2.0;
-        case HsCommData::ObjRect1:
+        case HsCommData::ObjectKind::ObjRect1:
             return HsCommData::width(normalized(g.geom.rect1At(0)->r)) < 2.0 || HsCommData::height(normalized(g.geom.rect1At(0)->r)) < 2.0;
-        case HsCommData::ObjRect2:
+        case HsCommData::ObjectKind::ObjRect2:
             return g.geom.rect2At(0)->l1 < 2.0 || g.geom.rect2At(0)->l2 < 2.0;
-        case HsCommData::ObjLine:
+        case HsCommData::ObjectKind::ObjLine:
             return QLineF(toQ(g.geom.lineAt(0)->a), toQ(g.geom.lineAt(0)->b)).length() < 2.0;
         default:
             return false;
@@ -1881,7 +1882,7 @@ public:
         if (g.id.empty()) {
             g.id = fromQ(nextId(kindPrefix(g)));
         }
-        g.role = HsCommData::RoleDrawing;
+        g.role = HsCommData::GraphicRole::RoleDrawing;
         if (g.geomStyle.widthPx <= 0) {
             g.geomStyle = penStyle;
         }
@@ -1889,13 +1890,13 @@ public:
         g.updateBounds();
         upsertDrawing(g);
         setSelectedDrawing(toQ(g.id));
-        state = StateEditHandle;
+        state = InteractionState::StateEditHandle;
         const bool ending = sessionActive;
         if (ending) {
             sessionActive = false;
             sessionDraft = false;
             crosshairOn = false;
-            tool = ToolBrowse;
+            tool = DrawTool::ToolBrowse;
             clearBrushStorage();
             rubberActive = false;
             polyPts.clear();
@@ -1912,7 +1913,7 @@ public:
         emit q->textAnchorPicked(imagePt, QPointF(widgetPos));
         const QString msg = textDraft.isEmpty() ? QStringLiteral("Text") : textDraft;
         const int px = textFontPx > 0 ? textFontPx : 14;
-        if (textSpace == DrawInfoWindow) {
+        if (textSpace == DrawInfoSpace::DrawInfoWindow) {
             DrawInfoEntry e;
             e.text = msg;
             e.pos = QPointF(widgetPos);
@@ -1923,10 +1924,10 @@ public:
             return;
         }
         HsCommData::Graphic g;
-        g.kind = HsCommData::KindText;
-        g.role = HsCommData::RoleDrawing;
+        g.kind = HsCommData::GraphicKind::KindText;
+        g.role = HsCommData::GraphicRole::RoleDrawing;
         g.textStyle.fontPx = px;
-        g.textStyle.color = penStyle.stroke.isUnset() ? HsCommData::Color4::of(HsCommData::ColorWhite) : penStyle.stroke;
+        g.textStyle.color = penStyle.stroke.isUnset() ? HsCommData::Color4::of(HsCommData::ColorId::ColorWhite) : penStyle.stroke;
         g.text.resize(1);
         g.text[0].anchor = fromQ(imagePt);
         g.text[0].content = fromQ(msg);
@@ -1945,9 +1946,9 @@ public:
         polyPts.clear();
         activeId.clear();
         activeHandle = -1;
-        state = StateBrowse;
+        state = InteractionState::StateBrowse;
         if (resetTool) {
-            tool = ToolBrowse;
+            tool = DrawTool::ToolBrowse;
         }
         setSelectedDrawing(QString());
     }
@@ -1966,8 +1967,8 @@ public:
         removeDrawing(activeId);
         rubberActive = false;
         HsCommData::Graphic region;
-        region.kind = HsCommData::KindObject;
-        region.role = HsCommData::RoleDrawing;
+        region.kind = HsCommData::GraphicKind::KindObject;
+        region.role = HsCommData::GraphicRole::RoleDrawing;
         region.geomStyle = penStyle;
         region.frameId = frame.frameId;
         region.visible = true;
@@ -1993,7 +1994,7 @@ public:
             }
             return;
         }
-        if (tool == ToolPolygon) {
+        if (tool == DrawTool::ToolPolygon) {
             closePolygon();
             return;
         }
@@ -2011,7 +2012,7 @@ public:
         rubberActive = false;
         g.geom.contourAt(0)->setPts(toPts(polyPts));
         g.geom.contourAt(0)->closed = false;
-        g.kind = HsCommData::KindObject;
+        g.kind = HsCommData::GraphicKind::KindObject;
         g.id.clear();
         polyPts.clear();
         activeId.clear();
@@ -2035,32 +2036,32 @@ public:
                 continue;
             }
             QPointF anchor;
-            if (g.geom.kind() == HsCommData::ObjLine) {
+            if (g.geom.kind() == HsCommData::ObjectKind::ObjLine) {
                 const HsCommData::LineP* ln = g.geom.lineAt(0);
                 if (!ln) {
                     continue;
                 }
                 anchor = QPointF((ln->a.x + ln->b.x) * 0.5, (ln->a.y + ln->b.y) * 0.5);
-            } else if (g.geom.kind() == HsCommData::ObjCircle) {
+            } else if (g.geom.kind() == HsCommData::ObjectKind::ObjCircle) {
                 const HsCommData::CircleP* c = g.geom.circleAt(0);
                 if (!c) {
                     continue;
                 }
                 anchor = QPointF(c->c.x + c->r, c->c.y);
-            } else if (g.geom.kind() == HsCommData::ObjRect1) {
+            } else if (g.geom.kind() == HsCommData::ObjectKind::ObjRect1) {
                 const HsCommData::Rect1P* rc = g.geom.rect1At(0);
                 if (!rc) {
                     continue;
                 }
                 const HsCommData::Box2 box = HsCommData::normalized(rc->r);
                 anchor = QPointF(box.x, box.y);
-            } else if (g.geom.kind() == HsCommData::ObjEllipse) {
+            } else if (g.geom.kind() == HsCommData::ObjectKind::ObjEllipse) {
                 const HsCommData::EllipseP* el = g.geom.ellipseAt(0);
                 if (!el) {
                     continue;
                 }
                 anchor = QPointF(el->c.x + el->ra, el->c.y);
-            } else if (g.geom.kind() == HsCommData::ObjContour) {
+            } else if (g.geom.kind() == HsCommData::ObjectKind::ObjContour) {
                 const HsCommData::HsContour* ct = g.geom.contourAt(0);
                 if (!ct || ct->ptCount() < 2) {
                     continue;
@@ -2365,7 +2366,7 @@ public:
     // 重绘画笔圈所在区域；仅画笔会话中有效
     void repaintBrushRing(const QPointF& img)
     {
-        if (!sessionActive || tool != ToolBrush) {
+        if (!sessionActive || tool != DrawTool::ToolBrush) {
             return;
         }
         const int pad = qCeil(brushRadius) + 3;
@@ -2565,8 +2566,8 @@ public:
         }
         sessionDraft = false;
         clearBrushStorage();
-        tool = ToolBrowse;
-        state = StateBrowse;
+        tool = DrawTool::ToolBrowse;
+        state = InteractionState::StateBrowse;
         q->viewport()->unsetCursor();
         q->viewport()->update();
         emit q->drawSessionFinished(HsCommData::Graphic(), false);
@@ -2588,13 +2589,13 @@ public:
     // 开始绘制会话：运行态、无图或工具不支持时失败；画笔先分配掩码，再清掉选中与橡皮筋
     bool beginSession(DrawTool next)
     {
-        if (sessionActive || mode == WindowRuntime) {
+        if (sessionActive || mode == WindowMode::WindowRuntime) {
             return false;
         }
         if (frame.isNull() || vp.imageSize.isEmpty() || !sessionToolOk(next)) {
             return false;
         }
-        if (next == ToolBrush && !allocBrush()) {
+        if (next == DrawTool::ToolBrush && !allocBrush()) {
             return false;
         }
         if (rubberActive) {
@@ -2605,7 +2606,7 @@ public:
         crosshairOn = false;
         brushRightArm = false;
         tool = next;
-        state = StateBrowse;
+        state = InteractionState::StateBrowse;
         rubberActive = false;
         polyPts.clear();
         activeId.clear();
@@ -2620,7 +2621,7 @@ public:
     // 提交会话中的形状：折线 / 多边形走 finishPolyline；其余取草稿，过小则取消，测量工具补测量 id
     void commitSessionShape()
     {
-        if (tool == ToolPolygon || tool == ToolContour) {
+        if (tool == DrawTool::ToolPolygon || tool == DrawTool::ToolContour) {
             if (!rubberActive) {
                 cancelSession();
                 return;
@@ -2643,25 +2644,25 @@ public:
         rubberActive = false;
         polyPts.clear();
         activeId.clear();
-        state = StateBrowse;
+        state = InteractionState::StateBrowse;
         if (finishPreviewIfTiny(g)) {
             cancelSession();
             return;
         }
-        if (tool == ToolMeasureAngle) {
+        if (tool == DrawTool::ToolMeasureAngle) {
             const HsCommData::HsContour* ct = g.geom.isInitialized() ? g.geom.contourAt(0) : nullptr;
             if (!ct || ct->ptCount() < 3) {
                 cancelSession();
                 return;
             }
             g.id = fromQ(nextId(QStringLiteral("m.ang")));
-        } else if (tool == ToolMeasureDist) {
+        } else if (tool == DrawTool::ToolMeasureDist) {
             g.id = fromQ(nextId(QStringLiteral("m.dist")));
-        } else if (tool == ToolMeasureRadius) {
+        } else if (tool == DrawTool::ToolMeasureRadius) {
             g.id = fromQ(nextId(QStringLiteral("m.rad")));
-        } else if (tool == ToolMeasureRect) {
+        } else if (tool == DrawTool::ToolMeasureRect) {
             g.id = fromQ(nextId(QStringLiteral("m.rect")));
-        } else if (tool == ToolMeasureEllipse) {
+        } else if (tool == DrawTool::ToolMeasureEllipse) {
             g.id = fromQ(nextId(QStringLiteral("m.ell")));
         } else {
             g.id.clear();
@@ -2680,8 +2681,8 @@ public:
             return;
         }
         HsCommData::Graphic g;
-        g.kind = HsCommData::KindObject;
-        g.role = HsCommData::RoleDrawing;
+        g.kind = HsCommData::GraphicKind::KindObject;
+        g.role = HsCommData::GraphicRole::RoleDrawing;
         g.geomStyle = penStyle;
         g.geom = region;
         g.frameId = frame.frameId;
@@ -2695,7 +2696,7 @@ public:
         if (!sessionActive) {
             return;
         }
-        if (tool == ToolBrush) {
+        if (tool == DrawTool::ToolBrush) {
             commitSessionBrush();
             return;
         }
@@ -2727,11 +2728,11 @@ HsImageWindow::HsImageWindow(QWidget* parent)
         viewport()->setAutoFillBackground(false);
     }
     setStyleSheet(QStringLiteral("QGraphicsView { border: none; background: transparent; }"));
-    d->measureShown.push_back(ToolMeasureDist);
-    d->measureShown.push_back(ToolMeasureAngle);
-    d->measureShown.push_back(ToolMeasureRadius);
-    d->measureShown.push_back(ToolMeasureRect);
-    d->measureShown.push_back(ToolMeasureEllipse);
+    d->measureShown.push_back(DrawTool::ToolMeasureDist);
+    d->measureShown.push_back(DrawTool::ToolMeasureAngle);
+    d->measureShown.push_back(DrawTool::ToolMeasureRadius);
+    d->measureShown.push_back(DrawTool::ToolMeasureRect);
+    d->measureShown.push_back(DrawTool::ToolMeasureEllipse);
     d->buildOverlayToolbar();
 }
 
@@ -2913,7 +2914,7 @@ void HsImageWindow::setOverlayWidth(double widthPx)
 void HsImageWindow::dispCircle(double x, double y, double r)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom.circleAt(0)->c = HsCommData::Point2d(x, y);
     g.geom.circleAt(0)->r = r;
     d->appendStack(g);
@@ -2923,7 +2924,7 @@ void HsImageWindow::dispCircle(double x, double y, double r)
 void HsImageWindow::dispCircle(const HsCommData::CircleP& circle)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = circle;
     d->appendStack(g);
 }
@@ -2932,7 +2933,7 @@ void HsImageWindow::dispCircle(const HsCommData::CircleP& circle)
 void HsImageWindow::dispEllipse(double x, double y, double ra, double rb, double phi)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = HsCommData::EllipseP();
     g.geom.ellipseAt(0)->c = HsCommData::Point2d(x, y);
     g.geom.ellipseAt(0)->ra = ra;
@@ -2945,7 +2946,7 @@ void HsImageWindow::dispEllipse(double x, double y, double ra, double rb, double
 void HsImageWindow::dispEllipse(const HsCommData::EllipseP& ellipse)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = ellipse;
     d->appendStack(g);
 }
@@ -2954,7 +2955,7 @@ void HsImageWindow::dispEllipse(const HsCommData::EllipseP& ellipse)
 void HsImageWindow::dispRect1(double left, double top, double width, double height)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = HsCommData::Rect1P();
     g.geom.rect1At(0)->r = HsCommData::Box2(left, top, width, height);
     d->appendStack(g);
@@ -2964,7 +2965,7 @@ void HsImageWindow::dispRect1(double left, double top, double width, double heig
 void HsImageWindow::dispRect1(const HsCommData::Rect1P& rect)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = rect;
     d->appendStack(g);
 }
@@ -2973,7 +2974,7 @@ void HsImageWindow::dispRect1(const HsCommData::Rect1P& rect)
 void HsImageWindow::dispRect1(const HsCommData::Box2& box)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = HsCommData::Rect1P();
     g.geom.rect1At(0)->r = box;
     d->appendStack(g);
@@ -2983,7 +2984,7 @@ void HsImageWindow::dispRect1(const HsCommData::Box2& box)
 void HsImageWindow::dispRect2(double x, double y, double l1, double l2, double phi)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = HsCommData::Rect2P();
     g.geom.rect2At(0)->c = HsCommData::Point2d(x, y);
     g.geom.rect2At(0)->l1 = l1;
@@ -2996,7 +2997,7 @@ void HsImageWindow::dispRect2(double x, double y, double l1, double l2, double p
 void HsImageWindow::dispRect2(const HsCommData::Rect2P& rect)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = rect;
     d->appendStack(g);
 }
@@ -3005,7 +3006,7 @@ void HsImageWindow::dispRect2(const HsCommData::Rect2P& rect)
 void HsImageWindow::dispLine(double x1, double y1, double x2, double y2)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = HsCommData::LineP();
     g.geom.lineAt(0)->a = HsCommData::Point2d(x1, y1);
     g.geom.lineAt(0)->b = HsCommData::Point2d(x2, y2);
@@ -3016,7 +3017,7 @@ void HsImageWindow::dispLine(double x1, double y1, double x2, double y2)
 void HsImageWindow::dispLine(const HsCommData::LineP& line)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = line;
     d->appendStack(g);
 }
@@ -3025,7 +3026,7 @@ void HsImageWindow::dispLine(const HsCommData::LineP& line)
 void HsImageWindow::dispCross(double x, double y, double size, double angle)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindCross;
+    g.kind = HsCommData::GraphicKind::KindCross;
     g.cross.resize(1);
     g.cross[0].center = HsCommData::Point2d(x, y);
     g.cross[0].size = size;
@@ -3037,7 +3038,7 @@ void HsImageWindow::dispCross(double x, double y, double size, double angle)
 void HsImageWindow::dispCross(const HsCommData::Point2d& center, double size, double angle)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindCross;
+    g.kind = HsCommData::GraphicKind::KindCross;
     g.cross.resize(1);
     g.cross[0].center = center;
     g.cross[0].size = size;
@@ -3058,7 +3059,7 @@ void HsImageWindow::dispArrow(double x1, double y1, double x2, double y2)
 void HsImageWindow::dispArrow(const HsCommData::HsArrow& arrow)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindArrow;
+    g.kind = HsCommData::GraphicKind::KindArrow;
     g.arrow.resize(1);
     g.arrow[0] = arrow;
     d->appendStack(g);
@@ -3068,7 +3069,7 @@ void HsImageWindow::dispArrow(const HsCommData::HsArrow& arrow)
 void HsImageWindow::dispRegion(const HsCommData::HsRegion& region)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = region;
     d->appendStack(g);
 }
@@ -3077,7 +3078,7 @@ void HsImageWindow::dispRegion(const HsCommData::HsRegion& region)
 void HsImageWindow::dispContour(const HsCommData::HsContour& contour)
 {
     HsCommData::Graphic g;
-    g.kind = HsCommData::KindObject;
+    g.kind = HsCommData::GraphicKind::KindObject;
     g.geom = contour;
     d->appendStack(g);
 }
@@ -3143,7 +3144,7 @@ void HsImageWindow::setDrawings(const std::vector<HsCommData::Graphic>& rois)
     QSet<QString> seen;
     for (size_t i = 0; i < rois.size(); ++i) {
         HsCommData::Graphic g = rois[i];
-        g.role = HsCommData::RoleDrawing;
+        g.role = HsCommData::GraphicRole::RoleDrawing;
         if (g.geomStyle.stroke.isUnset()) {
             g.geomStyle = HsCommData::GeomStyle::drawingStyle();
         }
@@ -3184,7 +3185,7 @@ void HsImageWindow::clearMeasures()
     if (dropSel) {
         d->activeId.clear();
         d->activeHandle = -1;
-        d->state = StateBrowse;
+        d->state = InteractionState::StateBrowse;
         viewport()->unsetCursor();
         emit roiSelected(HsCommData::Graphic());
     }
@@ -3203,7 +3204,7 @@ void HsImageWindow::removeMeasure(const QString& id)
     if (dropSel) {
         d->activeId.clear();
         d->activeHandle = -1;
-        d->state = StateBrowse;
+        d->state = InteractionState::StateBrowse;
         viewport()->unsetCursor();
         emit roiSelected(HsCommData::Graphic());
     }
@@ -3225,7 +3226,7 @@ void HsImageWindow::clearDrawings()
     }
     d->activeId.clear();
     d->activeHandle = -1;
-    d->state = StateBrowse;
+    d->state = InteractionState::StateBrowse;
     viewport()->unsetCursor();
     viewport()->update();
     emit roiSelected(HsCommData::Graphic());
@@ -3239,8 +3240,8 @@ void HsImageWindow::clearDisplay()
     } else if (d->rubberActive) {
         d->cancelDraw(true);
     }
-    if (d->tool != ToolBrowse) {
-        setDrawTool(ToolBrowse);
+    if (d->tool != DrawTool::ToolBrowse) {
+        setDrawTool(DrawTool::ToolBrowse);
     }
     clearOverlays();
     clearDrawings();
@@ -3387,17 +3388,17 @@ qreal HsImageWindow::zoomScale() const
 void HsImageWindow::setWindowMode(WindowMode mode)
 {
     d->mode = mode;
-    if (mode == WindowRuntime) {
+    if (mode == WindowMode::WindowRuntime) {
         if (d->sessionActive) {
             d->cancelSession();
         }
-        d->tool = ToolBrowse;
-        d->state = StateBrowse;
+        d->tool = DrawTool::ToolBrowse;
+        d->state = InteractionState::StateBrowse;
         d->rubberActive = false;
-        d->setLayerVisible(LayerDrawing, false);
+        d->setLayerVisible(WindowLayer::LayerDrawing, false);
         d->setSelectedDrawing(QString());
     } else {
-        d->setLayerVisible(LayerDrawing, d->drawingVisible);
+        d->setLayerVisible(WindowLayer::LayerDrawing, d->drawingVisible);
     }
     viewport()->update();
 }
@@ -3408,15 +3409,15 @@ WindowMode HsImageWindow::windowMode() const
     return d->mode;
 }
 
-// 切换绘制工具；会话中或 ToolBrush 忽略，运行态只允许浏览和测量
+// 切换绘制工具；会话中或 DrawTool::ToolBrush 忽略，运行态只允许浏览和测量
 void HsImageWindow::setDrawTool(DrawTool tool)
 {
-    if (d->sessionActive || tool == ToolBrush) {
+    if (d->sessionActive || tool == DrawTool::ToolBrush) {
         return;
     }
-    if (d->mode == WindowRuntime && tool != ToolBrowse && !measureTool(tool)) {
-        d->tool = ToolBrowse;
-        d->state = StateBrowse;
+    if (d->mode == WindowMode::WindowRuntime && tool != DrawTool::ToolBrowse && !measureTool(tool)) {
+        d->tool = DrawTool::ToolBrowse;
+        d->state = InteractionState::StateBrowse;
         d->syncMeasureChecks();
         emit drawToolChanged(static_cast<int>(d->tool));
         return;
@@ -3425,8 +3426,8 @@ void HsImageWindow::setDrawTool(DrawTool tool)
         d->cancelDraw(false);
     }
     d->tool = tool;
-    d->state = StateBrowse;
-    if (tool != ToolBrowse) {
+    d->state = InteractionState::StateBrowse;
+    if (tool != DrawTool::ToolBrowse) {
         d->setSelectedDrawing(QString());
     }
     d->syncMeasureChecks();
@@ -3509,7 +3510,7 @@ void HsImageWindow::setBrushRadius(double radiusPx)
         radiusPx = 256.0;
     }
     d->brushRadius = qRound(radiusPx * 10.0) / 10.0;
-    if (d->sessionActive && d->tool == ToolBrush) {
+    if (d->sessionActive && d->tool == DrawTool::ToolBrush) {
         viewport()->update();
     }
 }
@@ -3572,7 +3573,7 @@ double HsImageWindow::crossSize() const
 void HsImageWindow::setDrawing(const HsCommData::Graphic& roi)
 {
     HsCommData::Graphic g = roi;
-    g.role = HsCommData::RoleDrawing;
+    g.role = HsCommData::GraphicRole::RoleDrawing;
     if (g.geomStyle.stroke.isUnset()) {
         g.geomStyle = d->penStyle;
     }
@@ -3591,7 +3592,7 @@ void HsImageWindow::setDrawing(const HsCommData::Graphic& roi)
 bool HsImageWindow::selectedAsCircle(double* x, double* y, double* r) const
 {
     const HsCommData::Graphic g = selectedDrawing();
-    if (g.id.empty() || g.kind != HsCommData::KindObject || g.geom.kind() != HsCommData::ObjCircle) {
+    if (g.id.empty() || g.kind != HsCommData::GraphicKind::KindObject || g.geom.kind() != HsCommData::ObjectKind::ObjCircle) {
         return false;
     }
     if (x) {
@@ -3610,7 +3611,7 @@ bool HsImageWindow::selectedAsCircle(double* x, double* y, double* r) const
 bool HsImageWindow::selectedAsEllipse(double* x, double* y, double* ra, double* rb, double* phi) const
 {
     const HsCommData::Graphic g = selectedDrawing();
-    if (g.id.empty() || g.kind != HsCommData::KindObject || g.geom.kind() != HsCommData::ObjEllipse) {
+    if (g.id.empty() || g.kind != HsCommData::GraphicKind::KindObject || g.geom.kind() != HsCommData::ObjectKind::ObjEllipse) {
         return false;
     }
     if (x) {
@@ -3635,7 +3636,7 @@ bool HsImageWindow::selectedAsEllipse(double* x, double* y, double* ra, double* 
 bool HsImageWindow::selectedAsRect1(double* left, double* top, double* width, double* height) const
 {
     const HsCommData::Graphic g = selectedDrawing();
-    if (g.id.empty() || g.kind != HsCommData::KindObject || g.geom.kind() != HsCommData::ObjRect1) {
+    if (g.id.empty() || g.kind != HsCommData::GraphicKind::KindObject || g.geom.kind() != HsCommData::ObjectKind::ObjRect1) {
         return false;
     }
     const HsCommData::Box2 r = normalized(g.geom.rect1At(0)->r);
@@ -3658,7 +3659,7 @@ bool HsImageWindow::selectedAsRect1(double* left, double* top, double* width, do
 bool HsImageWindow::selectedAsRect2(double* x, double* y, double* l1, double* l2, double* phi) const
 {
     const HsCommData::Graphic g = selectedDrawing();
-    if (g.id.empty() || g.kind != HsCommData::KindObject || g.geom.kind() != HsCommData::ObjRect2) {
+    if (g.id.empty() || g.kind != HsCommData::GraphicKind::KindObject || g.geom.kind() != HsCommData::ObjectKind::ObjRect2) {
         return false;
     }
     if (x) {
@@ -3683,7 +3684,7 @@ bool HsImageWindow::selectedAsRect2(double* x, double* y, double* l1, double* l2
 bool HsImageWindow::selectedAsLine(double* x1, double* y1, double* x2, double* y2) const
 {
     const HsCommData::Graphic g = selectedDrawing();
-    if (g.id.empty() || g.kind != HsCommData::KindObject || g.geom.kind() != HsCommData::ObjLine) {
+    if (g.id.empty() || g.kind != HsCommData::GraphicKind::KindObject || g.geom.kind() != HsCommData::ObjectKind::ObjLine) {
         return false;
     }
     if (x1) {
@@ -3705,7 +3706,7 @@ bool HsImageWindow::selectedAsLine(double* x1, double* y1, double* x2, double* y
 bool HsImageWindow::selectedAsCross(double* x, double* y, double* size, double* angle) const
 {
     const HsCommData::Graphic g = selectedDrawing();
-    if (g.id.empty() || g.kind != HsCommData::KindCross || g.cross.empty()) {
+    if (g.id.empty() || g.kind != HsCommData::GraphicKind::KindCross || g.cross.empty()) {
         return false;
     }
     if (x) {
@@ -3727,7 +3728,7 @@ bool HsImageWindow::selectedAsCross(double* x, double* y, double* size, double* 
 bool HsImageWindow::selectedAsArrow(double* x1, double* y1, double* x2, double* y2) const
 {
     const HsCommData::Graphic g = selectedDrawing();
-    if (g.id.empty() || g.kind != HsCommData::KindArrow || g.arrow.empty()) {
+    if (g.id.empty() || g.kind != HsCommData::GraphicKind::KindArrow || g.arrow.empty()) {
         return false;
     }
     if (x1) {
@@ -3815,8 +3816,8 @@ bool HsImageWindow::isStackVisible() const
 void HsImageWindow::setDrawingVisible(bool visible)
 {
     d->drawingVisible = visible;
-    if (d->mode != WindowRuntime) {
-        d->setLayerVisible(LayerDrawing, visible);
+    if (d->mode != WindowMode::WindowRuntime) {
+        d->setLayerVisible(WindowLayer::LayerDrawing, visible);
     }
 }
 
@@ -3866,7 +3867,7 @@ void HsImageWindow::setDepthProbeU16(const uint16_t* data, int width, int height
     d->depthProbeF32.clear();
     d->depthProbeF64.clear();
     copyDepthRows(data, width, height, strideBytes, &d->depthProbeU16);
-    d->depthProbeKind = d->depthProbeU16.empty() ? Private::DepthProbeNone : Private::DepthProbeU16;
+    d->depthProbeKind = d->depthProbeU16.empty() ? Private::DepthProbeKind::DepthProbeNone : Private::DepthProbeKind::DepthProbeU16;
     d->depthProbeW = d->depthProbeU16.empty() ? 0 : width;
     d->depthProbeH = d->depthProbeU16.empty() ? 0 : height;
 }
@@ -3877,7 +3878,7 @@ void HsImageWindow::setDepthProbeF32(const float* data, int width, int height, i
     d->depthProbeU16.clear();
     d->depthProbeF64.clear();
     copyDepthRows(data, width, height, strideBytes, &d->depthProbeF32);
-    d->depthProbeKind = d->depthProbeF32.empty() ? Private::DepthProbeNone : Private::DepthProbeF32;
+    d->depthProbeKind = d->depthProbeF32.empty() ? Private::DepthProbeKind::DepthProbeNone : Private::DepthProbeKind::DepthProbeF32;
     d->depthProbeW = d->depthProbeF32.empty() ? 0 : width;
     d->depthProbeH = d->depthProbeF32.empty() ? 0 : height;
 }
@@ -3888,7 +3889,7 @@ void HsImageWindow::setDepthProbeF64(const double* data, int width, int height, 
     d->depthProbeU16.clear();
     d->depthProbeF32.clear();
     copyDepthRows(data, width, height, strideBytes, &d->depthProbeF64);
-    d->depthProbeKind = d->depthProbeF64.empty() ? Private::DepthProbeNone : Private::DepthProbeF64;
+    d->depthProbeKind = d->depthProbeF64.empty() ? Private::DepthProbeKind::DepthProbeNone : Private::DepthProbeKind::DepthProbeF64;
     d->depthProbeW = d->depthProbeF64.empty() ? 0 : width;
     d->depthProbeH = d->depthProbeF64.empty() ? 0 : height;
 }
@@ -3943,7 +3944,7 @@ bool HsImageWindow::mapWidgetToImagePixel(const QPointF& widgetPos, QPoint* pixe
 void HsImageWindow::drawInfo(DrawInfoSpace space, const QString& message, const QPointF& position,
                              int fontSizePx, const QColor& color)
 {
-    QVector<DrawInfoEntry>& list = (space == DrawInfoWindow) ? d->windowDrawInfos : d->imageDrawInfos;
+    QVector<DrawInfoEntry>& list = (space == DrawInfoSpace::DrawInfoWindow) ? d->windowDrawInfos : d->imageDrawInfos;
     list.clear();
     if (!message.isEmpty()) {
         DrawInfoEntry e;
@@ -3968,7 +3969,7 @@ void HsImageWindow::addDrawInfo(DrawInfoSpace space, const QString& message, con
     e.pos = position;
     e.fontPx = fontSizePx > 0 ? fontSizePx : 1;
     e.color = color.isValid() ? color : QColor(255, 255, 255);
-    if (space == DrawInfoWindow) {
+    if (space == DrawInfoSpace::DrawInfoWindow) {
         d->windowDrawInfos.push_back(e);
     } else {
         d->imageDrawInfos.push_back(e);
@@ -3979,7 +3980,7 @@ void HsImageWindow::addDrawInfo(DrawInfoSpace space, const QString& message, con
 // 清除一种坐标系的叠加文字
 void HsImageWindow::clearDrawInfo(DrawInfoSpace space)
 {
-    if (space == DrawInfoWindow) {
+    if (space == DrawInfoSpace::DrawInfoWindow) {
         d->windowDrawInfos.clear();
     } else {
         d->imageDrawInfos.clear();
@@ -4234,7 +4235,7 @@ QColor HsImageWindow::viewportBackgroundCustomColor() const
 void HsImageWindow::setBackgroundColor(const QColor& color)
 {
     d->vpBgCustom = color;
-    d->vpBg = ViewportCustom;
+    d->vpBg = ViewportBackground::ViewportCustom;
     if (viewport()) {
         viewport()->update();
     }
@@ -4278,7 +4279,7 @@ void HsImageWindow::drawBackground(QPainter* painter, const QRectF&)
 void HsImageWindow::drawForeground(QPainter* painter, const QRectF& exposed)
 {
     // 画笔会话：在场景坐标贴掩码预览，再画光标圈
-    if (d->sessionActive && d->tool == ToolBrush && !d->brushOverlay.isNull()) {
+    if (d->sessionActive && d->tool == DrawTool::ToolBrush && !d->brushOverlay.isNull()) {
         painter->save();
         painter->setRenderHint(QPainter::SmoothPixmapTransform, false);
         const QRectF src = exposed.intersected(QRectF(0, 0, d->brushW, d->brushH));
@@ -4313,7 +4314,7 @@ void HsImageWindow::drawForeground(QPainter* painter, const QRectF& exposed)
             calibText = QString::fromUtf8(cal.c_str());
         }
     }
-    if (d->crosshairOn && d->sessionActive && d->tool != ToolBrush) {
+    if (d->crosshairOn && d->sessionActive && d->tool != DrawTool::ToolBrush) {
         QColor crossColor(255, 0, 0);
         if (!d->penStyle.stroke.isUnset()) {
             crossColor = toQ(d->penStyle.stroke);
@@ -4474,8 +4475,8 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
 
     // 中键：开始平移，绘制中不打断橡皮筋
     if (e->button() == Qt::MiddleButton) {
-        if (d->state != StateDraw) {
-            d->state = StatePan;
+        if (d->state != InteractionState::StateDraw) {
+            d->state = InteractionState::StatePan;
         }
         e->accept();
         return;
@@ -4483,14 +4484,14 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
 
     // 右键：画笔会话待松手判定，多边形 / 轮廓收尾，其他会话提交当前形状
     if (e->button() == Qt::RightButton) {
-        if (d->sessionActive && d->tool == ToolBrush) {
+        if (d->sessionActive && d->tool == DrawTool::ToolBrush) {
             d->brushRightArm = true;
             d->brushRightView = e->pos();
             d->skipNextContextMenu = true;
             e->accept();
             return;
         }
-        if (d->rubberActive && (d->tool == ToolPolygon || d->tool == ToolContour)) {
+        if (d->rubberActive && (d->tool == DrawTool::ToolPolygon || d->tool == DrawTool::ToolContour)) {
             d->finishPolyline();
             d->skipNextContextMenu = true;
         } else if (d->sessionActive) {
@@ -4532,7 +4533,7 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
         return;
     }
 
-    if (!d->sessionActive && d->mode == WindowDesign) {
+    if (!d->sessionActive && d->mode == WindowMode::WindowDesign) {
         GraphicItem* stack = d->hitStack(d->pressImage);
         if (stack) {
             emit stackItemClicked(toQ(stack->graphic().id));
@@ -4542,15 +4543,15 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
     }
 
     // 浏览工具，或运行态下的非测量工具：左键拖动平移并取消选中
-    if (!d->sessionActive && (d->tool == ToolBrowse
-        || (d->mode == WindowRuntime && !measureTool(d->tool)))) {
-        d->state = StatePan;
+    if (!d->sessionActive && (d->tool == DrawTool::ToolBrowse
+        || (d->mode == WindowMode::WindowRuntime && !measureTool(d->tool)))) {
+        d->state = InteractionState::StatePan;
         d->setSelectedDrawing(QString());
         e->accept();
         return;
     }
 
-    if (d->sessionActive && d->tool == ToolBrush) {
+    if (d->sessionActive && d->tool == DrawTool::ToolBrush) {
         d->beginBrushStroke(d->pressImage, false);
         e->accept();
         return;
@@ -4560,14 +4561,14 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
         d->setSelectedDrawing(QString());
     }
 
-    if (d->tool == ToolText) {
+    if (d->tool == DrawTool::ToolText) {
         d->placeTextTool(e->pos(), d->pressImage);
         e->accept();
         return;
     }
 
     // 逐点工具：首点建预览；多边形点回首点 10px 内闭合；测角满 3 点直接提交
-    if (d->tool == ToolContour || d->tool == ToolPolygon || d->tool == ToolMeasureAngle) {
+    if (d->tool == DrawTool::ToolContour || d->tool == DrawTool::ToolPolygon || d->tool == DrawTool::ToolMeasureAngle) {
         if (!d->rubberActive) {
             HsCommData::Graphic g = d->makePreview(d->tool, d->pressImage);
             g.id = fromQ(d->nextId(QStringLiteral("preview")));
@@ -4576,12 +4577,12 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
             d->upsertDrawing(g);
             d->activeId = toQ(g.id);
             d->rubberActive = true;
-            d->state = StateDraw;
+            d->state = InteractionState::StateDraw;
         } else {
             const qreal closePx = d->polyPts.isEmpty()
                 ? 1e9
                 : QLineF(mapFromScene(d->polyPts.first()), e->pos()).length();
-            if (d->tool == ToolPolygon && d->polyPts.size() >= 3 && closePx <= 10.0) {
+            if (d->tool == DrawTool::ToolPolygon && d->polyPts.size() >= 3 && closePx <= 10.0) {
                 d->closePolygon();
             } else {
                 d->polyPts.push_back(d->pressImage);
@@ -4590,7 +4591,7 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
                     HsCommData::Graphic g = item->graphic();
                     g.geom.contourAt(0)->setPts(toPts(d->polyPts));
                     item->setGraphic(g);
-                    if (d->tool == ToolMeasureAngle && d->polyPts.size() >= 3) {
+                    if (d->tool == DrawTool::ToolMeasureAngle && d->polyPts.size() >= 3) {
                         HsCommData::Graphic done = g;
                         d->removeDrawing(d->activeId);
                         d->rubberActive = false;
@@ -4611,7 +4612,7 @@ void HsImageWindow::mousePressEvent(QMouseEvent* e)
     d->upsertDrawing(g);
     d->activeId = toQ(g.id);
     d->rubberActive = true;
-    d->state = StateDraw;
+    d->state = InteractionState::StateDraw;
     e->accept();
 }
 
@@ -4621,11 +4622,11 @@ void HsImageWindow::mouseMoveEvent(QMouseEvent* e)
     // 光标、十字线、画笔圈与 Ctrl 像素小窗
     const QPointF prevRing = d->brushRingPt;
     d->updateCursor(e->pos());
-    if (d->sessionActive && d->tool != ToolBrush) {
+    if (d->sessionActive && d->tool != DrawTool::ToolBrush) {
         d->crosshairOn = true;
         viewport()->update();
     }
-    if (d->sessionActive && d->tool == ToolBrush) {
+    if (d->sessionActive && d->tool == DrawTool::ToolBrush) {
         d->repaintBrushRing(prevRing);
         d->repaintBrushRing(d->cursorPt);
         d->brushRingPt = d->cursorPt;
@@ -4642,9 +4643,9 @@ void HsImageWindow::mouseMoveEvent(QMouseEvent* e)
         d->updateHoverCursor(e->pos(), img);
     }
 
-    // 中键随时可平移；左键平移只在 StatePan 下
+    // 中键随时可平移；左键平移只在 InteractionState::StatePan 下
     if ((e->buttons() & Qt::MiddleButton)
-        && (d->state == StatePan || d->state == StateDraw)) {
+        && (d->state == InteractionState::StatePan || d->state == InteractionState::StateDraw)) {
         const qreal s = d->vp.scale(d->viewSize());
         if (s > 1e-6) {
             const QPointF delta = e->pos() - d->lastViewPos;
@@ -4652,11 +4653,11 @@ void HsImageWindow::mouseMoveEvent(QMouseEvent* e)
             d->applyTransform();
         }
         d->lastViewPos = e->pos();
-        if (d->state == StatePan || !(e->buttons() & Qt::LeftButton)) {
+        if (d->state == InteractionState::StatePan || !(e->buttons() & Qt::LeftButton)) {
             e->accept();
             return;
         }
-    } else if (d->state == StatePan && (e->buttons() & Qt::LeftButton)) {
+    } else if (d->state == InteractionState::StatePan && (e->buttons() & Qt::LeftButton)) {
         const qreal s = d->vp.scale(d->viewSize());
         if (s > 1e-6) {
             const QPointF delta = e->pos() - d->lastViewPos;
@@ -4687,7 +4688,7 @@ void HsImageWindow::mouseMoveEvent(QMouseEvent* e)
     }
 
     // 编辑：以按下时的图形为基准整体平移或拖柄，实时发 roiSelected
-    if (d->state == StateEditHandle && (e->buttons() & Qt::LeftButton) &&
+    if (d->state == InteractionState::StateEditHandle && (e->buttons() & Qt::LeftButton) &&
         (d->activeHandle >= 0 || d->activeHandle == kHandleBody)) {
         GraphicItem* item = d->drawingById(d->activeId);
         if (item) {
@@ -4706,46 +4707,46 @@ void HsImageWindow::mouseMoveEvent(QMouseEvent* e)
     }
 
     // 橡皮筋：按工具类型用当前点更新预览几何
-    if (d->state == StateDraw && d->rubberActive) {
+    if (d->state == InteractionState::StateDraw && d->rubberActive) {
         GraphicItem* item = d->drawingById(d->activeId);
         if (item) {
             HsCommData::Graphic g = item->graphic();
             switch (d->tool) {
-            case ToolMeasureRadius:
-            case ToolCircle:
+            case DrawTool::ToolMeasureRadius:
+            case DrawTool::ToolCircle:
                 g.geom.circleAt(0)->r = QLineF(toQ(g.geom.circleAt(0)->c), img).length();
                 break;
-            case ToolMeasureRect:
-            case ToolRect1:
+            case DrawTool::ToolMeasureRect:
+            case DrawTool::ToolRect1:
                 g.geom.rect1At(0)->r = fromQ(QRectF(d->pressImage, img).normalized());
                 break;
-            case ToolRect2: {
+            case DrawTool::ToolRect2: {
                 const QPointF delta = img - toQ(g.geom.rect2At(0)->c);
                 g.geom.rect2At(0)->setAngRad(qAtan2(delta.y(), delta.x()));
                 g.geom.rect2At(0)->l1 = qMax(1.0, QLineF(toQ(g.geom.rect2At(0)->c), img).length());
                 g.geom.rect2At(0)->l2 = qMax(1.0, g.geom.rect2At(0)->l1 * 0.6);
                 break;
             }
-            case ToolMeasureEllipse:
-            case ToolEllipse: {
+            case DrawTool::ToolMeasureEllipse:
+            case DrawTool::ToolEllipse: {
                 g.geom.ellipseAt(0)->ra = qMax(1.0, qAbs(img.x() - g.geom.ellipseAt(0)->c.x));
                 g.geom.ellipseAt(0)->rb = qMax(1.0, qAbs(img.y() - g.geom.ellipseAt(0)->c.y));
                 break;
             }
-            case ToolMeasureDist:
-            case ToolLine:
+            case DrawTool::ToolMeasureDist:
+            case DrawTool::ToolLine:
                 g.geom.lineAt(0)->b = fromQ(img);
                 break;
-            case ToolCross: {
+            case DrawTool::ToolCross: {
                 const qreal len = QLineF(d->pressImage, img).length();
                 if (!g.cross.empty()) {
                     g.cross[0].size = (len >= 2.0) ? len : d->crossSize;
                 }
                 break;
             }
-            case ToolMeasureAngle:
-            case ToolContour:
-            case ToolPolygon: {
+            case DrawTool::ToolMeasureAngle:
+            case DrawTool::ToolContour:
+            case DrawTool::ToolPolygon: {
                 QVector<QPointF> pts = d->polyPts;
                 pts.push_back(img);
                 g.geom.contourAt(0)->setPts(toPts(pts));
@@ -4790,15 +4791,15 @@ void HsImageWindow::mouseReleaseEvent(QMouseEvent* e)
         }
     }
 
-    if (d->state == StatePan) {
-        d->state = d->activeId.isEmpty() ? StateBrowse : StateEditHandle;
+    if (d->state == InteractionState::StatePan) {
+        d->state = d->activeId.isEmpty() ? InteractionState::StateBrowse : InteractionState::StateEditHandle;
         d->updateHoverCursor(e->pos(), widgetToImage(e->pos()));
         e->accept();
         return;
     }
 
     // 编辑结束：非会话时发 roiCommitted，并以新图形作下次拖动基准
-    if (d->state == StateEditHandle &&
+    if (d->state == InteractionState::StateEditHandle &&
         (d->activeHandle >= 0 || d->activeHandle == kHandleBody)) {
         GraphicItem* item = d->drawingById(d->activeId);
         if (item && !d->sessionActive) {
@@ -4813,8 +4814,8 @@ void HsImageWindow::mouseReleaseEvent(QMouseEvent* e)
         return;
     }
 
-    if (d->state == StateDraw && d->rubberActive &&
-        d->tool != ToolContour && d->tool != ToolPolygon && d->tool != ToolMeasureAngle) {
+    if (d->state == InteractionState::StateDraw && d->rubberActive &&
+        d->tool != DrawTool::ToolContour && d->tool != DrawTool::ToolPolygon && d->tool != DrawTool::ToolMeasureAngle) {
         GraphicItem* item = d->drawingById(d->activeId);
         if (!item) {
             d->cancelDraw();
@@ -4829,7 +4830,7 @@ void HsImageWindow::mouseReleaseEvent(QMouseEvent* e)
             } else {
                 d->rubberActive = false;
                 d->sessionDraft = true;
-                d->state = StateEditHandle;
+                d->state = InteractionState::StateEditHandle;
                 d->activeHandle = -1;
                 d->pressGraphic = g;
                 d->setSelectedDrawing(d->activeId);
@@ -4841,18 +4842,18 @@ void HsImageWindow::mouseReleaseEvent(QMouseEvent* e)
         d->removeDrawing(d->activeId);
         d->rubberActive = false;
         if (d->finishPreviewIfTiny(g)) {
-            d->state = StateBrowse;
+            d->state = InteractionState::StateBrowse;
             if (d->sessionActive) {
                 d->cancelSession();
             }
         } else {
-            if (d->tool == ToolMeasureDist) {
+            if (d->tool == DrawTool::ToolMeasureDist) {
                 g.id = fromQ(d->nextId(QStringLiteral("m.dist")));
-            } else if (d->tool == ToolMeasureRadius) {
+            } else if (d->tool == DrawTool::ToolMeasureRadius) {
                 g.id = fromQ(d->nextId(QStringLiteral("m.rad")));
-            } else if (d->tool == ToolMeasureRect) {
+            } else if (d->tool == DrawTool::ToolMeasureRect) {
                 g.id = fromQ(d->nextId(QStringLiteral("m.rect")));
-            } else if (d->tool == ToolMeasureEllipse) {
+            } else if (d->tool == DrawTool::ToolMeasureEllipse) {
                 g.id = fromQ(d->nextId(QStringLiteral("m.ell")));
             } else {
                 g.id.clear();
@@ -4881,7 +4882,7 @@ void HsImageWindow::mouseDoubleClickEvent(QMouseEvent* e)
         d->cancelDraw(false);
     }
     d->activeHandle = -1;
-    d->state = StateBrowse;
+    d->state = InteractionState::StateBrowse;
     if (!d->vp.imageSize.isEmpty()) {
         fitToWindow();
     }
@@ -4904,21 +4905,21 @@ void HsImageWindow::keyPressEvent(QKeyEvent* e)
             d->cancelDraw();
         } else {
             d->setSelectedDrawing(QString());
-            d->state = StateBrowse;
-            d->tool = ToolBrowse;
+            d->state = InteractionState::StateBrowse;
+            d->tool = DrawTool::ToolBrowse;
         }
         viewport()->update();
         e->accept();
         return;
     }
     // 画笔会话：Ctrl+Z 撤销一笔，Delete 清空墨迹
-    if (d->sessionActive && d->tool == ToolBrush && e->key() == Qt::Key_Z
+    if (d->sessionActive && d->tool == DrawTool::ToolBrush && e->key() == Qt::Key_Z
         && (e->modifiers() & Qt::ControlModifier)) {
         d->undoBrushStroke();
         e->accept();
         return;
     }
-    if (d->sessionActive && d->tool == ToolBrush && e->key() == Qt::Key_Delete) {
+    if (d->sessionActive && d->tool == DrawTool::ToolBrush && e->key() == Qt::Key_Delete) {
         d->clearBrushInk();
         e->accept();
         return;
@@ -4928,7 +4929,7 @@ void HsImageWindow::keyPressEvent(QKeyEvent* e)
         d->removeDrawing(d->activeId);
         d->activeId.clear();
         d->activeHandle = -1;
-        d->state = StateBrowse;
+        d->state = InteractionState::StateBrowse;
         viewport()->unsetCursor();
         viewport()->update();
         emit roiSelected(HsCommData::Graphic());
@@ -4942,7 +4943,7 @@ void HsImageWindow::keyPressEvent(QKeyEvent* e)
     }
     // 多边形 / 轮廓：Backspace 撤最后一点，撤空则取消；Enter 收尾
     if (e->key() == Qt::Key_Backspace && d->rubberActive &&
-        (d->tool == ToolContour || d->tool == ToolPolygon)) {
+        (d->tool == DrawTool::ToolContour || d->tool == DrawTool::ToolPolygon)) {
         if (!d->polyPts.isEmpty()) {
             d->polyPts.pop_back();
         }
@@ -4964,7 +4965,7 @@ void HsImageWindow::keyPressEvent(QKeyEvent* e)
         return;
     }
     if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) &&
-        d->rubberActive && (d->tool == ToolContour || d->tool == ToolPolygon)) {
+        d->rubberActive && (d->tool == DrawTool::ToolContour || d->tool == DrawTool::ToolPolygon)) {
         d->finishPolyline();
         e->accept();
         return;
@@ -5008,7 +5009,7 @@ void HsImageWindow::contextMenuEvent(QContextMenuEvent* e)
         e->accept();
         return;
     }
-    if (d->rubberActive && (d->tool == ToolPolygon || d->tool == ToolContour)) {
+    if (d->rubberActive && (d->tool == DrawTool::ToolPolygon || d->tool == DrawTool::ToolContour)) {
         e->accept();
         return;
     }

@@ -1,6 +1,6 @@
 /**
  * @file ToolParaEnhance.hpp
- * @brief ToolParaEnhance头文件
+ * @brief 工具中图像增强的参数类型，保存步骤数和第一步的算子、掩膜尺寸、系数及满量程拉伸标志
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

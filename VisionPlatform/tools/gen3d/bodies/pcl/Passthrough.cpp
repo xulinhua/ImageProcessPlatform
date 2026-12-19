@@ -1,3 +1,11 @@
+/**
+ * @file Passthrough.cpp
+ * @brief Passthrough 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "PclPassthrough.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -21,6 +29,7 @@ std::vector<VerNote> PclPassthrough::versionNotes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 占位实现：leaf>0 时 VoxelGrid，否则原样输出点云
 int PclPassthrough::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {

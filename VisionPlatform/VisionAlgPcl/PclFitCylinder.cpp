@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclFitCylinder.cpp
  * @brief 圆柱拟合（PCL SACMODEL_CYLINDER，需法向）
  * @author Hoson
@@ -32,7 +32,9 @@ std::vector<VerNote> PclFitCylinder::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，轴点方向半径在法向 RANSAC 后写入
 PclFitCylinder::PclFitCylinder() : shot_err_(0) {}
+// 析构体为空
 PclFitCylinder::~PclFitCylinder() {}
 
 int PclFitCylinder::tool_reset()
@@ -141,9 +143,9 @@ int PclFitCylinder::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -169,6 +171,7 @@ int PclFitCylinder::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// RANSAC 圆柱：先估法向再 SACMODEL_CYLINDER，输出轴点、单位方向、半径与内点数
 int PclFitCylinder::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

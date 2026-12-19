@@ -1,6 +1,6 @@
 /**
  * @file SerialChannel.h
- * @brief SerialChannel头文件
+ * @brief SerialChannel 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

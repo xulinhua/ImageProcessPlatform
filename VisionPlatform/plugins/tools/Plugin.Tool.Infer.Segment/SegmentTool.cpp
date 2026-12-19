@@ -152,6 +152,7 @@ bool SegmentTool::copyIntoToolDir(const std::string& srcPath, const std::string&
     return true;
 }
 
+// 检查模型文件后经 ONNX 算法库做语义/实例分割
 ToolOut SegmentTool::execute(const ToolIn& in)
 {
     std::string err;
@@ -164,7 +165,7 @@ ToolOut SegmentTool::execute(const ToolIn& in)
         return out;
     }
     ToolIn shot = in;
-    shot.algLib = AlgLibOnnx;
+    shot.algLib = AlgLibKind::AlgLibOnnx;
     ToolOut out = runAlgToolBase(toolName(), shot, false);
     if (out.errCode == HS_ERR_NO_ALG) {
         out.message = "未登记推理算法";
@@ -172,6 +173,7 @@ ToolOut SegmentTool::execute(const ToolIn& in)
     return out;
 }
 
+// 新建 SegmentTool，copyInstanceDataFrom 本实例后返回
 ToolBase* SegmentTool::clone() const
 {
     SegmentTool* p = new SegmentTool();

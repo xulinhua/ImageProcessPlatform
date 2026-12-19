@@ -1,6 +1,6 @@
 /**
  * @file SettingsDlg.cpp
- * @brief SettingsDlg实现
+ * @brief SettingsDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -77,7 +77,7 @@ SettingsDlg::SettingsDlg(Session* session, QWidget* parent)
     , m_btnApply(nullptr)
     , m_btnOpenLogsDlg(nullptr)
     , m_btnOpenLogsFolder(nullptr)
-    , m_canEdit(session && session->has(PermEditAppSettings))
+    , m_canEdit(session && session->has(Perm::PermEditAppSettings))
 {
     setWindowTitle(T("设置"));
     setModal(true);
@@ -98,14 +98,15 @@ SettingsDlg::SettingsDlg(Session* session, QWidget* parent)
     m_autoOp = new QCheckBox(T("开机自动登录操作员"), this);
     m_autoOp->setToolTip(T("仅 operator，直接进运行态。"));
     m_startupMode = new QComboBox(this);
-    m_startupMode->addItem(QString::fromUtf8(startupAppModeTitle(StartupModeDesign).c_str()),
-                           static_cast<int>(StartupModeDesign));
-    m_startupMode->addItem(QString::fromUtf8(startupAppModeTitle(StartupModeRuntime).c_str()),
-                           static_cast<int>(StartupModeRuntime));
+    m_startupMode->addItem(QString::fromUtf8(startupAppModeTitle(StartupAppMode::StartupModeDesign).c_str()),
+                           static_cast<int>(StartupAppMode::StartupModeDesign));
+    m_startupMode->addItem(QString::fromUtf8(startupAppModeTitle(StartupAppMode::StartupModeRuntime).c_str()),
+                           static_cast<int>(StartupAppMode::StartupModeRuntime));
     m_closeAction = new QComboBox(this);
-    m_closeAction->addItem(QString::fromUtf8(closeMainWindowActionTitle(CloseActionMinimizeTray).c_str()),
-                           static_cast<int>(CloseActionMinimizeTray));
-    m_closeAction->hide();
+    m_closeAction->addItem(QString::fromUtf8(closeMainWindowActionTitle(CloseMainWindowAction::CloseActionExit).c_str()),
+                           static_cast<int>(CloseMainWindowAction::CloseActionExit));
+    m_closeAction->addItem(QString::fromUtf8(closeMainWindowActionTitle(CloseMainWindowAction::CloseActionMinimizeTray).c_str()),
+                           static_cast<int>(CloseMainWindowAction::CloseActionMinimizeTray));
 
     QWidget* pageGeneral = new QWidget(this);
     QVBoxLayout* gLay = new QVBoxLayout(pageGeneral);
@@ -113,10 +114,11 @@ SettingsDlg::SettingsDlg(Session* session, QWidget* parent)
     QFormLayout* gForm = new QFormLayout(m_generalBox);
     gForm->addRow(QString(), m_autoOp);
     QLabel* lab_2040619317 = new QLabel(T("启动后默认进入"), this); bindTrKey(lab_2040619317, "启动后默认进入"); gForm->addRow(lab_2040619317, m_startupMode);
+    QLabel* labClose = new QLabel(T("关闭主窗口"), this); bindTrKey(labClose, "关闭主窗口"); gForm->addRow(labClose, m_closeAction);
     m_permScope = new QComboBox(pageGeneral);
     m_permScope->setToolTip(T("只有最高权限能改。权限记在本机 data，不写进方案。整个 data 一起拷走后可以继续用。"));
-    m_permScope->addItem(T("按页面或工具统一"), PermScopeUnified);
-    m_permScope->addItem(T("按流程实例分开"), PermScopeInstance);
+    m_permScope->addItem(T("按页面或工具统一"), static_cast<int>(PermScope::PermScopeUnified));
+    m_permScope->addItem(T("按流程实例分开"), static_cast<int>(PermScope::PermScopeInstance));
     QLabel* labScope = new QLabel(T("权限管控"), pageGeneral);
     bindTrKey(labScope, "权限管控");
     gForm->addRow(labScope, m_permScope);
@@ -226,10 +228,10 @@ SettingsDlg::SettingsDlg(Session* session, QWidget* parent)
 
     m_autoOp->setEnabled(m_canEdit);
     m_startupMode->setEnabled(m_canEdit);
-    m_closeAction->setEnabled(false);
+    m_closeAction->setEnabled(m_canEdit);
     m_theme->setEnabled(m_canEdit);
     m_lang->setEnabled(m_canEdit);
-    m_permScope->setEnabled(m_canEdit && m_session && m_session->role() == RoleFactory);
+    m_permScope->setEnabled(m_canEdit && m_session && m_session->role() == UserRole::RoleFactory);
     if (m_popupJobOk) {
         m_popupJobOk->setEnabled(m_canEdit);
     }
@@ -260,7 +262,10 @@ void SettingsDlg::loadFromSettings()
     if (m_startupMode->currentIndex() < 0) {
         m_startupMode->setCurrentIndex(0);
     }
-    m_closeAction->setCurrentIndex(0);
+    m_closeAction->setCurrentIndex(m_closeAction->findData(static_cast<int>(cur.closeAction)));
+    if (m_closeAction->currentIndex() < 0) {
+        m_closeAction->setCurrentIndex(0);
+    }
     for (int i = 0; i < m_theme->count(); ++i) {
         if (m_theme->itemData(i).toString() == QString::fromLatin1(cur.themeId.c_str())) {
             m_theme->setCurrentIndex(i);
@@ -306,7 +311,7 @@ bool SettingsDlg::applySettings(bool interactivePrompt)
     AppSettings& s = m_session->settings();
     s.autoLoginOperator = m_autoOp->isChecked();
     s.startupMode = startupAppModeFromInt(m_startupMode->currentData().toInt());
-    s.closeAction = CloseActionMinimizeTray;
+    s.closeAction = closeMainWindowActionFromInt(m_closeAction->currentData().toInt());
     s.themeId = ss(m_theme->currentData().toString());
     s.language = ss(m_lang->currentData().toString());
     s.popupJobOk = m_popupJobOk && m_popupJobOk->isChecked();
@@ -318,10 +323,10 @@ bool SettingsDlg::applySettings(bool interactivePrompt)
     if (s.language.empty()) {
         s.language = "zh-CN";
     }
-    if (m_session && m_session->role() == RoleFactory) {
+    if (m_session && m_session->role() == UserRole::RoleFactory) {
         s.permScope = m_permScope->currentData().toInt();
-        if (s.permScope != PermScopeInstance) {
-            s.permScope = PermScopeUnified;
+        if (s.permScope != static_cast<int>(PermScope::PermScopeInstance)) {
+            s.permScope = static_cast<int>(PermScope::PermScopeUnified);
         }
     }
     if (!VisionCfgMgr::saveSettings(s)) {

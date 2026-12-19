@@ -1,4 +1,12 @@
-﻿#include "PclFitPlane.h"
+/**
+ * @file PclFitPlane.cpp
+ * @brief PclFitPlane 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
+#include "PclFitPlane.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
 #include <HsCommData/HsTuple.h>
@@ -15,7 +23,9 @@ namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "measure3d.fit_plane pipeline" } };
 }
 std::vector<VerNote> PclFitPlane::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 shot_err_ 置 0，平面系数在 RANSAC 拟合后写入
 PclFitPlane::PclFitPlane() : shot_err_(0) {}
+// 析构体为空
 PclFitPlane::~PclFitPlane() {}
 int PclFitPlane::tool_reset() { tol_.reset(); result_=AlgToolOut(); shot_err_=0; shot_msg_.clear(); cloud_=HsCommData::Cloud3(); cloud2_=HsCommData::Cloud3(); return HS_OK; }
 int PclFitPlane::proc_input(const AlgToolIn& in) {
@@ -58,8 +68,8 @@ int PclFitPlane::judge_tol(const AlgToolIn& in) {
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -70,6 +80,7 @@ int PclFitPlane::alg_rst_proc(const AlgToolIn&, AlgToolOut* out) {
     else { result_.runOk=true; if(!result_.ok && result_.errCode==HS_OK) result_.ok = tol_.ok; if(result_.ok) result_.ok = tol_.ok; tol_.apply(&result_); }
     *out = result_; return shot_err_;
 }
+// RANSAC 平面：SACMODEL_PLANE 拟合，输出单位法向、原点投影与内点数
 int PclFitPlane::execute(const AlgToolIn& in, AlgToolOut* out) {
     if (!out) return HS_ERR_NULL;
     run_timer_.start(); tool_reset(); run_timer_.mark("tool_reset");

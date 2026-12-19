@@ -1,6 +1,6 @@
 /**
  * @file ToolParaFindCircle.hpp
- * @brief ToolParaFindCircle头文件
+ * @brief 工具中找圆的参数类型，保存半径范围、边缘平滑 sigma、Canny 阈值，以及当前算法不读的阈值和暗目标标志
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

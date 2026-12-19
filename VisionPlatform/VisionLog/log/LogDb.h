@@ -1,6 +1,6 @@
 /**
  * @file LogDb.h
- * @brief LogDb头文件
+ * @brief LogDb 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

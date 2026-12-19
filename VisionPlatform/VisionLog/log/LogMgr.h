@@ -1,6 +1,6 @@
 /**
  * @file LogMgr.h
- * @brief LogMgr头文件
+ * @brief 操作/调试/运行日志管理：异步写库、按日查询与删除（无 Qt）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -16,14 +16,14 @@
 namespace Vision {
 
 /** @brief 日志种类：操作、调试、运行诊断 */
-enum LogKind {
+enum class LogKind {
     LogKindOp = 0, ///< 操作（登录、开始停止、改权限等）
     LogKindDebug,  ///< 调试（运行本工具、本流程）
     LogKindRun     ///< 运行诊断（工站、流程、工具耗时）
 };
 
 /** @brief 日志通道 */
-enum LogChannel {
+enum class LogChannel {
     LogChannelSystem = 0, ///< 启动、插件、配置
     LogChannelRun,        ///< 工站 / 流程 / 工具
     LogChannelAlgo,       ///< 算法细节
@@ -31,7 +31,7 @@ enum LogChannel {
 };
 
 /** @brief 级别；可比较（Trace < … < Error） */
-enum LogLevel {
+enum class LogLevel {
     LogLevelTrace = 0, ///< 跟踪
     LogLevelDebug,     ///< 调试
     LogLevelInfo,      ///< 信息
@@ -60,9 +60,9 @@ struct LogRecord {
     int elapsedMs;         ///< 耗时毫秒
     /** @brief 默认操作日志、审计通道、信息级 */
     LogRecord()
-        : kind(LogKindOp)
-        , channel(LogChannelAudit)
-        , level(LogLevelInfo)
+        : kind(LogKind::LogKindOp)
+        , channel(LogChannel::LogChannelAudit)
+        , level(LogLevel::LogLevelInfo)
         , elapsedMs(0)
     {
     }
@@ -79,7 +79,7 @@ struct LogFileInfo {
     LogKind kind;         ///< 操作或调试
     /** @brief 默认操作日志 */
     LogFileInfo()
-        : kind(LogKindOp)
+        : kind(LogKind::LogKindOp)
     {
     }
 };
@@ -95,7 +95,7 @@ struct LogQuery {
     int maxRows;         ///< 最多返回条数
     /** @brief 查操作日志，最多 500 条，日期不限 */
     LogQuery()
-        : kind(LogKindOp)
+        : kind(LogKind::LogKindOp)
         , maxRows(500)
     {
     }

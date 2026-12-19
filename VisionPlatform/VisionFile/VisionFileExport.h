@@ -1,6 +1,6 @@
 /**
  * @file VisionFileExport.h
- * @brief VisionFileExport头文件
+ * @brief VisionFileExport 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

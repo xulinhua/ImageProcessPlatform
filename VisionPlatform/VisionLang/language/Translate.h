@@ -1,6 +1,6 @@
 /**
  * @file Translate.h
- * @brief Translate头文件
+ * @brief Translate 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -16,7 +16,7 @@
 namespace Vision {
 
 /** @brief 界面语言。词条只存在本工程，其它工程禁止写用户可见中文 */
-enum LangId {
+enum class LangId {
     LangZhCN = 0, ///< 简体中文（源语言）
     LangEnUS      ///< English
 };

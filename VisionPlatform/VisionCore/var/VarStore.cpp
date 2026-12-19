@@ -12,15 +12,18 @@
 
 namespace Vision {
 
+// 默认构造：变量表为空
 VarStore::VarStore()
 {}
 
+// 拷贝构造：加锁复制 other.m_vars
 VarStore::VarStore(const VarStore& other)
 {
     std::lock_guard<std::mutex> lock(other.m_mu);
     m_vars = other.m_vars;
 }
 
+// 移动构造：加锁 swap 接管 other.m_vars
 VarStore::VarStore(VarStore&& other) noexcept
 {
     std::lock_guard<std::mutex> lock(other.m_mu);
@@ -61,6 +64,7 @@ VarStore& VarStore::operator=(VarStore&& other) noexcept
     return *this;
 }
 
+// 析构体为空，m_vars 随成员析构释放
 VarStore::~VarStore()
 {}
 
@@ -91,6 +95,7 @@ void VarStore::setItems(const std::vector<GlobalVar>& items)
     m_vars = items;
 }
 
+// 加锁清空全局变量表 m_vars
 void VarStore::clear()
 {
     std::lock_guard<std::mutex> lock(m_mu);
@@ -118,6 +123,7 @@ bool VarStore::contains(const std::string& name) const
     return findIndex(name) >= 0;
 }
 
+// 名称非空且尚未存在时追加全局变量，否则失败
 bool VarStore::add(const GlobalVar& v)
 {
     if (v.name.empty()) {
@@ -131,6 +137,7 @@ bool VarStore::add(const GlobalVar& v)
     return true;
 }
 
+// 按名称在变量表中查找并删除对应变量，找不到则返回 false
 bool VarStore::remove(const std::string& name)
 {
     std::lock_guard<std::mutex> lock(m_mu);
@@ -152,6 +159,7 @@ bool VarStore::removeAt(int index)
     return true;
 }
 
+// 按名取变量；不存在则返回空 ParamValue
 ParamValue VarStore::get(const std::string& name) const
 {
     std::lock_guard<std::mutex> lock(m_mu);
@@ -182,6 +190,7 @@ bool VarStore::setUnlocked(const std::string& name, const ParamValue& value)
     return true;
 }
 
+// 按名写入或覆盖变量值
 bool VarStore::set(const std::string& name, const ParamValue& value)
 {
     std::lock_guard<std::mutex> lock(m_mu);
@@ -203,11 +212,11 @@ bool VarStore::setFromString(const std::string& name, const std::string& text)
 ParamValue VarStore::valueFromText(GlobalVarType type, const std::string& text)
 {
     switch (type) {
-    case GlobalVarInt:
+    case GlobalVarType::GlobalVarInt:
         return ParamValue(atoi(text.c_str()));
-    case GlobalVarFloat:
+    case GlobalVarType::GlobalVarFloat:
         return ParamValue(atof(text.c_str()));
-    case GlobalVarBool: {
+    case GlobalVarType::GlobalVarBool: {
         if (text == "1" || text == "true" || text == "True" || text == "TRUE") {
             return ParamValue(true);
         }
@@ -216,7 +225,7 @@ ParamValue VarStore::valueFromText(GlobalVarType type, const std::string& text)
         }
         return ParamValue(atoi(text.c_str()) != 0);
     }
-    case GlobalVarString:
+    case GlobalVarType::GlobalVarString:
     default:
         return ParamValue(text);
     }

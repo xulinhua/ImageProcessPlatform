@@ -1,6 +1,6 @@
 /**
  * @file StationEnums.h
- * @brief StationEnums头文件
+ * @brief StationEnums 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -14,7 +14,7 @@
 namespace Vision {
 
 /** @brief 硬件设备种类（方案级台账顶层三类） */
-enum DeviceKind {
+enum class DeviceKind {
     DeviceKindUndefined = -1, ///< 未定义
     DeviceCamera = 0,      ///< 相机（含文件源子类型）
     DeviceControlCard = 1, ///< 控制卡（含原 IO/光源迁移）
@@ -25,20 +25,20 @@ enum DeviceKind {
 };
 
 /** @brief 相机后端：文件源或真相机 SDK */
-enum CameraBackend {
+enum class CameraBackend {
     CameraBackendUndefined = -1, ///< 未定义
     CameraBackendFile = 0, ///< 文件夹仿真源
-    CameraBackendSdk = 1   ///< 真相机 SDK（首版可为壳）
+    CameraBackendSdk = 1   ///< 真相机 SDK（经 VisionCam / Plugin.Cam.*）
 };
 
 /** @brief 工站内多条流程实例（JobCfg）的执行编排 */
-enum JobSchedule {
+enum class JobSchedule {
     ScheduleSequence = 0, ///< 串行
     ScheduleParallel      ///< 并行
 };
 
 /** @brief 运行态多工站画面壳布局（方案级） */
-enum RuntimeStationLayout {
+enum class RuntimeStationLayout {
     RuntimeStationsTabs = 0,  ///< 分页签：一次看一个工站
     RuntimeStationsTiles = 1  ///< 一屏拼贴：各工站同时可见
 };

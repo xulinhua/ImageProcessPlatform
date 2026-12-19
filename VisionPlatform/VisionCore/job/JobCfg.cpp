@@ -1,6 +1,6 @@
 /**
  * @file JobCfg.cpp
- * @brief JobCfg实现
+ * @brief JobCfg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -78,7 +78,7 @@ void JobCfg::distributeLinks()
         in.fromToolId = L.fromId;
         in.fromPort = L.fromPort;
         in.toPort = L.toPort;
-        in.index = L.index; in.use = L.use; in.origin = (L.origin == LinkOriginAuto) ? LinkOriginAuto : LinkOriginManual;
+        in.index = L.index; in.use = L.use; in.origin = (L.origin == ToolLinkOrigin::LinkOriginAuto) ? ToolLinkOrigin::LinkOriginAuto : ToolLinkOrigin::LinkOriginManual;
         to->links.push_back(in);
     }
 }
@@ -235,7 +235,7 @@ static ToolGroup makeToolLeaf(const ToolCfg& t)
 {
     ToolGroup g;
     g.id = ObjectId::create();
-    g.kind = GroupSequence;
+    g.kind = GroupKind::GroupSequence;
     g.name = t.name;
     g.toolId = t.id;
     return g;
@@ -263,7 +263,7 @@ std::vector<ObjectId> ToolGroup::toolIds() const
 // 并行或条件组：子节点彼此不串行
 static bool isSplitKind(GroupKind k)
 {
-    return k == GroupParallel || k == GroupIf;
+    return k == GroupKind::GroupParallel || k == GroupKind::GroupIf;
 }
 
 // 条件组补 Then/Else 两支，并递归子树
@@ -272,11 +272,11 @@ static void ensureIfShape(ToolGroup* g)
     if (!g) {
         return;
     }
-    if (g->kind == GroupIf && g->toolId.isNull()) {
+    if (g->kind == GroupKind::GroupIf && g->toolId.isNull()) {
         while (static_cast<int>(g->children.size()) < 2) {
             ToolGroup br;
             br.id = ObjectId::create();
-            br.kind = GroupSequence;
+            br.kind = GroupKind::GroupSequence;
             br.name = g->children.empty()
                 ? std::string(Translate::tr("Then"))
                 : std::string(Translate::tr("Else"));
@@ -422,7 +422,7 @@ void JobCfg::ensureTree()
 {
     if (root.id.isNull()) {
         root.id = ObjectId::create();
-        root.kind = GroupSequence;
+        root.kind = GroupKind::GroupSequence;
         root.name = std::string(Translate::tr("流程"));
     }
     pruneMissingLeaves(&root, *this);
@@ -594,7 +594,7 @@ void JobCfg::rebuildLinksFromTree()
             if (from && toolTypeIsImageSource(from->type)) {
                 L.fromPort = portSlotOut(PortData::Image);
                 L.toPort = portSlotIn(PortData::Image);
-                L.origin = LinkOriginAuto;
+                L.origin = ToolLinkOrigin::LinkOriginAuto;
                 out.push_back(L);
             }
         }
@@ -605,7 +605,7 @@ void JobCfg::rebuildLinksFromTree()
             ToolLink L = a;
             L.fromPort = portSlotOut(PortData::Pose);
             L.toPort = portSlotIn(PortData::Pose);
-            L.origin = LinkOriginAuto;
+            L.origin = ToolLinkOrigin::LinkOriginAuto;
             out.push_back(L);
         }
         if (from && (from->type == ToolType::Locate || from->type == ToolType::Detect)
@@ -614,7 +614,7 @@ void JobCfg::rebuildLinksFromTree()
             ToolLink L = a;
             L.fromPort = portSlotOut(PortData::Region);
             L.toPort = portSlotIn(PortData::Region);
-            L.origin = LinkOriginAuto;
+            L.origin = ToolLinkOrigin::LinkOriginAuto;
             out.push_back(L);
         }
         if ((to->type == ToolType::Logic || to->type == ToolType::Comm)
@@ -622,7 +622,7 @@ void JobCfg::rebuildLinksFromTree()
             ToolLink L = a;
             L.fromPort = portSlotOut(PortData::Logic);
             L.toPort = portSlotIn(PortData::Logic);
-            L.origin = LinkOriginAuto;
+            L.origin = ToolLinkOrigin::LinkOriginAuto;
             out.push_back(L);
         }
     }
@@ -686,7 +686,7 @@ bool JobCfg::connectPorts(const ObjectId& fromId, const PortSlot& fromPort,
     edge.fromPort = fromPort;
     edge.toId = toId;
     edge.toPort = toPort;
-    edge.origin = LinkOriginManual;
+    edge.origin = ToolLinkOrigin::LinkOriginManual;
     kept.push_back(edge);
     links = kept;
     for (size_t i = 0; i < tools.size(); ++i) {
@@ -774,11 +774,11 @@ static void insertLeafNear(JobCfg* job, const ToolGroup& leaf, const ObjectId& s
         }
         return;
     }
-    if (sel->kind == GroupParallel) {
+    if (sel->kind == GroupKind::GroupParallel) {
         if (sel->children.empty()) {
             ToolGroup br;
             br.id = ObjectId::create();
-            br.kind = GroupSequence;
+            br.kind = GroupKind::GroupSequence;
             br.name = std::string(Translate::tr("支路1"));
             br.children.push_back(leaf);
             sel->children.push_back(br);
@@ -787,7 +787,7 @@ static void insertLeafNear(JobCfg* job, const ToolGroup& leaf, const ObjectId& s
         }
         return;
     }
-    if (sel->kind == GroupIf) {
+    if (sel->kind == GroupKind::GroupIf) {
         if (sel->children.empty()) {
             ensureIfShape(sel);
         }
@@ -844,17 +844,17 @@ static bool insertTargetUsesTreeLayout(JobCfg* job, const ObjectId& selectId)
     if (!sel) {
         return false;
     }
-    if (sel->kind == GroupParallel || sel->kind == GroupIf) {
+    if (sel->kind == GroupKind::GroupParallel || sel->kind == GroupKind::GroupIf) {
         return true;
     }
     const ObjectId walkId = isToolLeaf(*sel) ? sel->toolId : sel->id;
     for (ToolGroup* p = job->findParent(walkId); p; p = job->findParent(p->id)) {
-        if (p->kind == GroupParallel || p->kind == GroupIf) {
+        if (p->kind == GroupKind::GroupParallel || p->kind == GroupKind::GroupIf) {
             return true;
         }
-        if (p->kind == GroupSequence && p->id != job->root.id) {
+        if (p->kind == GroupKind::GroupSequence && p->id != job->root.id) {
             ToolGroup* gp = job->findParent(p->id);
-            if (gp && (gp->kind == GroupParallel || gp->kind == GroupIf)) {
+            if (gp && (gp->kind == GroupKind::GroupParallel || gp->kind == GroupKind::GroupIf)) {
                 return true;
             }
         }
@@ -1013,15 +1013,15 @@ ObjectId JobCfg::addParallelGroup(const ObjectId& selectId)
     ensureTree();
     ToolGroup g;
     g.id = ObjectId::create();
-    g.kind = GroupParallel;
-    g.name = Translate::format("并行组{0}", std::to_string(countKind(root, GroupParallel) + 1));
+    g.kind = GroupKind::GroupParallel;
+    g.name = Translate::format("并行组{0}", std::to_string(countKind(root, GroupKind::GroupParallel) + 1));
     ToolGroup a;
     a.id = ObjectId::create();
-    a.kind = GroupSequence;
+    a.kind = GroupKind::GroupSequence;
     a.name = std::string(Translate::tr("支路A"));
     ToolGroup b;
     b.id = ObjectId::create();
-    b.kind = GroupSequence;
+    b.kind = GroupKind::GroupSequence;
     b.name = std::string(Translate::tr("支路B"));
     g.children.push_back(a);
     g.children.push_back(b);
@@ -1034,20 +1034,20 @@ ObjectId JobCfg::addIfGroup(const ObjectId& selectId)
     ensureTree();
     ToolGroup g;
     g.id = ObjectId::create();
-    g.kind = GroupIf;
-    g.name = Translate::format("条件组{0}", std::to_string(countKind(root, GroupIf) + 1));
-    g.condWant = CondThenOnOk;
+    g.kind = GroupKind::GroupIf;
+    g.name = Translate::format("条件组{0}", std::to_string(countKind(root, GroupKind::GroupIf) + 1));
+    g.condWant = static_cast<int>(CondWant::CondThenOnOk);
     ToolGroup* sel = resolveSelect(this, selectId);
     if (sel && isToolLeaf(*sel)) {
         g.condSourceId = sel->toolId;
     }
     ToolGroup a;
     a.id = ObjectId::create();
-    a.kind = GroupSequence;
+    a.kind = GroupKind::GroupSequence;
     a.name = std::string(Translate::tr("Then"));
     ToolGroup b;
     b.id = ObjectId::create();
-    b.kind = GroupSequence;
+    b.kind = GroupKind::GroupSequence;
     b.name = std::string(Translate::tr("Else"));
     g.children.push_back(a);
     g.children.push_back(b);
@@ -1059,7 +1059,7 @@ ObjectId JobCfg::addIfGroup(const ObjectId& selectId)
 bool JobCfg::setLoopCount(const ObjectId& loopId, int count)
 {
     ToolGroup* g = findGroup( loopId);
-    if (!g || g->kind != GroupLoop) {
+    if (!g || g->kind != GroupKind::GroupLoop) {
         return false;
     }
     g->loopCount = (count < 1) ? 1 : count;
@@ -1072,8 +1072,8 @@ ObjectId JobCfg::addLoopGroup(const ObjectId& selectId)
     ensureTree();
     ToolGroup g;
     g.id = ObjectId::create();
-    g.kind = GroupLoop;
-    g.name = Translate::format("循环组{0}", std::to_string(countKind(root, GroupLoop) + 1));
+    g.kind = GroupKind::GroupLoop;
+    g.name = Translate::format("循环组{0}", std::to_string(countKind(root, GroupKind::GroupLoop) + 1));
     g.loopCount = 1;
     return insertGroupNear(this, g, selectId);
 }
@@ -1082,11 +1082,11 @@ ObjectId JobCfg::addLoopGroup(const ObjectId& selectId)
 bool JobCfg::setIfCondition(const ObjectId& ifId, const ObjectId& sourceId, int want)
 {
     ToolGroup* g = findGroup( ifId);
-    if (!g || g->kind != GroupIf) {
+    if (!g || g->kind != GroupKind::GroupIf) {
         return false;
     }
     g->condSourceId = sourceId;
-    g->condWant = (want == CondThenOnNg) ? CondThenOnNg : CondThenOnOk;
+    g->condWant = (want == static_cast<int>(CondWant::CondThenOnNg)) ? static_cast<int>(CondWant::CondThenOnNg) : static_cast<int>(CondWant::CondThenOnOk);
     return true;
 }
 
@@ -1094,12 +1094,12 @@ bool JobCfg::setIfCondition(const ObjectId& ifId, const ObjectId& sourceId, int 
 ObjectId JobCfg::addSequenceBranch(const ObjectId& parallelId)
 {
     ToolGroup* g = findGroup( parallelId);
-    if (!g || g->kind != GroupParallel) {
+    if (!g || g->kind != GroupKind::GroupParallel) {
         return ObjectId();
     }
     ToolGroup br;
     br.id = ObjectId::create();
-    br.kind = GroupSequence;
+    br.kind = GroupKind::GroupSequence;
     br.name = Translate::format("支路{0}", std::to_string(static_cast<int>(g->children.size()) + 1));
     g->children.push_back(br);
     rebuildLinksFromTree();
@@ -1114,7 +1114,7 @@ bool JobCfg::moveTreeNode(const ObjectId& nodeId, int delta)
     }
     ensureTree();
     ToolGroup* p = findParent( nodeId);
-    if (!p || p->kind == GroupIf) {
+    if (!p || p->kind == GroupKind::GroupIf) {
         return false;
     }
     const int i = childIndexOf(*p, nodeId);
@@ -1165,7 +1165,7 @@ bool JobCfg::removeGroup(const ObjectId& id)
     }
     ensureTree();
     ToolGroup* p = findParent( id);
-    if (!p || p->kind == GroupIf) {
+    if (!p || p->kind == GroupKind::GroupIf) {
         return false;
     }
     const int i = childIndexOf(*p, id);
@@ -1230,7 +1230,7 @@ ObjectId JobCfg::duplicateGroup(const ObjectId& id)
     ensureTree();
     ToolGroup* src = findGroup( id);
     ToolGroup* p = findParent( id);
-    if (!src || !p || p->kind == GroupIf) {
+    if (!src || !p || p->kind == GroupKind::GroupIf) {
         return ObjectId();
     }
     const int i = childIndexOf(*p, id);
@@ -1389,12 +1389,12 @@ void JobCfg::normalizeRstRules()
         }
         for (size_t ti = resultRules[ri].terms.size(); ti > 0; --ti) {
             const RstRuleTerm& term = resultRules[ri].terms[ti - 1];
-            if (term.kind == RstTermTool) {
+            if (term.kind == static_cast<int>(RstTermKind::RstTermTool)) {
                 if (!findTool(term.sourceId)) {
                     resultRules[ri].terms.erase(resultRules[ri].terms.begin()
                                                      + static_cast<int>(ti - 1));
                 }
-            } else if (term.kind == RstTermRule) {
+            } else if (term.kind == static_cast<int>(RstTermKind::RstTermRule)) {
                 bool found = false;
                 for (size_t rj = 0; rj < resultRules.size(); ++rj) {
                     if (resultRules[rj].id == term.sourceId) {
@@ -1429,7 +1429,7 @@ int RstRule::termState(int kind, const ObjectId& sourceId) const
             return terms[i].state;
         }
     }
-    return RstTermIgnore;
+    return static_cast<int>(RstTermState::RstTermIgnore);
 }
 
 // 写规则项三态；Ignore 则移除项
@@ -1440,7 +1440,7 @@ void RstRule::setTermState(int kind, const ObjectId& sourceId, int state)
     }
     for (size_t i = 0; i < terms.size(); ++i) {
         if (terms[i].kind == kind && terms[i].sourceId == sourceId) {
-            if (state == RstTermIgnore) {
+            if (state == static_cast<int>(RstTermState::RstTermIgnore)) {
                 terms.erase(terms.begin() + static_cast<int>(i));
             } else {
                 terms[i].state = state;
@@ -1448,7 +1448,7 @@ void RstRule::setTermState(int kind, const ObjectId& sourceId, int state)
             return;
         }
     }
-    if (state == RstTermIgnore) {
+    if (state == static_cast<int>(RstTermState::RstTermIgnore)) {
         return;
     }
     RstRuleTerm term;
@@ -1470,11 +1470,11 @@ static bool evalSingleRstRule(const RstRule& rule,
     std::string parts;
     for (size_t i = 0; i < rule.terms.size(); ++i) {
         const RstRuleTerm& term = rule.terms[i];
-        if (term.state == RstTermIgnore) {
+        if (term.state == static_cast<int>(RstTermState::RstTermIgnore)) {
             continue;
         }
         bool srcOk = false;
-        if (term.kind == RstTermTool) {
+        if (term.kind == static_cast<int>(RstTermKind::RstTermTool)) {
             if (toolRan.find(term.sourceId) == toolRan.end()) {
                 continue;
             }
@@ -1486,7 +1486,7 @@ static bool evalSingleRstRule(const RstRule& rule,
             srcOk = vpMapValue(ruleOk, term.sourceId, false);
         }
         any = true;
-        const bool pass = (term.state == RstTermRequireOk) ? srcOk : !srcOk;
+        const bool pass = (term.state == static_cast<int>(RstTermState::RstTermRequireOk)) ? srcOk : !srcOk;
         if (!pass) {
             rowOk = false;
         }

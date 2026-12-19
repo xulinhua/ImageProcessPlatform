@@ -21,6 +21,7 @@
 
 namespace HsIpc {
 
+/** @brief 带空 DACL 的安全属性，让其他用户的进程也能打开本进程创建的内核对象 */
 class Security {
 public:
     Security();

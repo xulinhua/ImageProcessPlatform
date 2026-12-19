@@ -1,6 +1,6 @@
 /**
  * @file GraphicItem.h
- * @brief GraphicItem头文件
+ * @brief 声明显示一条 Graphic 的场景图元 GraphicItem 和手柄命中结果 HandleHit，支持绘制、选中手柄、缩放与命中测试
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

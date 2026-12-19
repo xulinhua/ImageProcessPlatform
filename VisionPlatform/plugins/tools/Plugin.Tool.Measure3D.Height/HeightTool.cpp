@@ -1,3 +1,11 @@
+/**
+ * @file HeightTool.cpp
+ * @brief HeightTool 实现
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
+ */
+
 #include "HeightTool.h"
 #include "VisionVersion.h"
 #include <HsCommData/HsError.h>
@@ -28,6 +36,7 @@ std::vector<PortDesc> HeightTool::ports() const
     return p;
 }
 
+// 相对输入平面统计点云高度均值/极值/RMS
 ToolOut HeightTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -101,7 +110,7 @@ ToolOut HeightTool::execute(const ToolIn& in)
             continue;
         }
         const ParamValue got = out.values.value(row.name);
-        if (got.kind() != ParamValue::KindInt && got.kind() != ParamValue::KindDouble) {
+        if (got.kind() != ParamValue::Kind::KindInt && got.kind() != ParamValue::Kind::KindDouble) {
             continue;
         }
         const double value = got.toDouble(0);
@@ -118,6 +127,7 @@ ToolOut HeightTool::execute(const ToolIn& in)
     return out;
 }
 
+// 新建 HeightTool，copyInstanceDataFrom 本实例后返回
 ToolBase* HeightTool::clone() const
 {
     HeightTool* p = new HeightTool();

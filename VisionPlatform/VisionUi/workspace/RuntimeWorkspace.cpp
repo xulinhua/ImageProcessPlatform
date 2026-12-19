@@ -1,6 +1,6 @@
 /**
  * @file RuntimeWorkspace.cpp
- * @brief RuntimeWorkspace实现
+ * @brief RuntimeWorkspace 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -311,7 +311,7 @@ void RuntimeWorkspace::setRunImages(const HsCommData::HsImage& source,
     }
 }
 
-// 权限
+// 按权限分别启用或禁用开始、停止、手动测试、清零和切换方案按钮
 void RuntimeWorkspace::setControlPerms(bool canStartStop, bool canReset, bool canSwitch)
 {
     m_btnStart->setEnabled(canStartStop);
@@ -377,7 +377,7 @@ void RuntimeWorkspace::rebuildHost()
         return;
     }
 
-    const bool tiles = (m_sol->runtimeStationLayout == RuntimeStationsTiles);
+    const bool tiles = (m_sol->runtimeStationLayout == RuntimeStationLayout::RuntimeStationsTiles);
     const int n = static_cast<int>(m_sol->stations.size());
 
     if (tiles && !hasCustom) {

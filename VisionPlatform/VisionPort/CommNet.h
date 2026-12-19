@@ -1,6 +1,6 @@
 /**
  * @file CommNet.h
- * @brief CommNet头文件
+ * @brief CommNet 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

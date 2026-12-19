@@ -21,6 +21,7 @@ RunHost::RunHost()
 {
 }
 
+// 调用 stop，停止并释放各工站循环与工站对象
 RunHost::~RunHost()
 {
     stop();
@@ -43,7 +44,7 @@ bool RunHost::mine(const StationCfg& station) const
     if (!station.enabled) {
         return false;
     }
-    if (!m_node || m_node->role == NodeRoleStandalone || !m_deploy || m_deploy->owners.empty()) {
+    if (!m_node || m_node->role == NodeRole::NodeRoleStandalone || !m_deploy || m_deploy->owners.empty()) {
         return true;
     }
     const std::string id = station.id.toString();
@@ -94,7 +95,7 @@ void RunHost::onCycle(Slot* slot, const StationRunRst& result)
     SharedFrames& frames = SharedFrames::instance();
     if (!frames.publishLocal(slot->index, seq, result.ok, result.cycleMs,
                             slot->total, slot->pass, slot->fail, result.summary, jpeg)) {
-        frames.setFault(IpcFaultRejected, "画面超出槽大小，这一拍没有发布");
+        frames.setFault(IpcFault::IpcFaultRejected, "画面超出槽大小，这一拍没有发布");
     }
     frames.signalFrame();
 }
@@ -122,7 +123,7 @@ void RunHost::startOwned()
                 }
             }
             if (claims > 1) {
-                frames.setFault(IpcFaultClaim, "工站 " + id + " 在部署表里出现了两次");
+                frames.setFault(IpcFault::IpcFaultClaim, "工站 " + id + " 在部署表里出现了两次");
                 return;
             }
         }
@@ -137,10 +138,11 @@ void RunHost::startOwned()
     }
     m_running = !m_slots.empty();
     if (m_running) {
-        frames.setFault(IpcFaultNone, std::string());
+        frames.setFault(IpcFault::IpcFaultNone, std::string());
     }
 }
 
+// 停止并释放各工站循环与工站对象，清空槽位并标记未运行
 void RunHost::stop()
 {
     for (size_t i = 0; i < m_slots.size(); ++i) {

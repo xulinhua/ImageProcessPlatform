@@ -1,6 +1,6 @@
 /**
  * @file Xml.h
- * @brief Xml头文件
+ * @brief Xml 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

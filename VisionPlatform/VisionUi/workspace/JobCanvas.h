@@ -1,6 +1,6 @@
 /**
  * @file JobCanvas.h
- * @brief JobCanvas头文件
+ * @brief JobCanvas 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -34,7 +34,7 @@ class QScrollBar;
 namespace Vision {
 
 /** @brief 画布命中：空白、工具、组、数据边 */
-enum CanvasHitKind {
+enum class CanvasHitKind {
     CanvasHitBlank = 0, ///< 空白或标题
     CanvasHitTool,      ///< 工具节点
     CanvasHitGroup,     ///< 并行/条件/序列组

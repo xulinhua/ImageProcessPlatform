@@ -1,6 +1,6 @@
 /**
  * @file SpdlogFileSink.cpp
- * @brief SpdlogFileSink实现
+ * @brief SpdlogFileSink 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -19,7 +19,7 @@ namespace detail {
 
 namespace {
 
-enum {
+enum class SpdlogFileSinkConst {
     kMaxQueue = 4096 ///< 待写队列上限
 };
 
@@ -49,10 +49,10 @@ struct SpdlogFileSink::Impl {
         wake = CreateEventW(0, FALSE, FALSE, 0);
         flushed = CreateEventW(0, TRUE, TRUE, 0);
         for (int i = 0; i < 4; ++i) {
-            minLv[i] = (i == LogChannelAlgo) ? LogLevelWarn : LogLevelInfo;
-            on[i] = (i != LogChannelAlgo);
+            minLv[i] = (i == static_cast<int>(LogChannel::LogChannelAlgo)) ? LogLevel::LogLevelWarn : LogLevel::LogLevelInfo;
+            on[i] = (i != static_cast<int>(LogChannel::LogChannelAlgo));
         }
-        minLv[LogChannelAudit] = LogLevelInfo;
+        minLv[static_cast<int>(LogChannel::LogChannelAudit)] = LogLevel::LogLevelInfo;
     }
 };
 
@@ -158,7 +158,7 @@ LogLevel SpdlogFileSink::minLevel(LogChannel ch) const
 {
     const int i = static_cast<int>(ch);
     if (i < 0 || i > 3) {
-        return LogLevelInfo;
+        return LogLevel::LogLevelInfo;
     }
     return m->minLv[i];
 }
@@ -185,8 +185,8 @@ void SpdlogFileSink::enqueue(const LogRecord& rec)
         LeaveCriticalSection(&m->cs);
         return;
     }
-    if (static_cast<int>(m->q.size()) >= kMaxQueue) {
-        const bool keep = (rec.channel == LogChannelAudit) || (rec.level >= LogLevelError);
+    if (static_cast<int>(m->q.size()) >= static_cast<int>(SpdlogFileSinkConst::kMaxQueue)) {
+        const bool keep = (rec.channel == LogChannel::LogChannelAudit) || (rec.level >= LogLevel::LogLevelError);
         if (!keep) {
             LeaveCriticalSection(&m->cs);
             return;
@@ -196,7 +196,7 @@ void SpdlogFileSink::enqueue(const LogRecord& rec)
         while (!m->q.empty()) {
             LogRecord f = m->q.front();
             m->q.pop();
-            if (!dropped && f.channel != LogChannelAudit && f.level < LogLevelError) {
+            if (!dropped && f.channel != LogChannel::LogChannelAudit && f.level < LogLevel::LogLevelError) {
                 dropped = true;
                 continue;
             }

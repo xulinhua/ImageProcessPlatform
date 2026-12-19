@@ -25,6 +25,7 @@ std::vector<VerNote> OnnxClassify::versionNotes() const
     return verNotesFrom(kVerNotes, static_cast<int>(sizeof(kVerNotes) / sizeof(kVerNotes[0])));
 }
 
+// 校验图像与输入尺寸后跑 ONNX 分类（ORT 未接入时返回错误）
 int OnnxClassify::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) {
@@ -52,7 +53,7 @@ int OnnxClassify::execute(const AlgToolIn& in, AlgToolOut* out)
     return fail(HS_ERR_OPERATOR, "ONNX 分类尚未接到会话", out);
 #else
     (void)in;
-    return fail(HS_ERR_OPERATOR, "ONNX Runtime 未接入", out);
+    return fail(HS_ERR_OPERATOR, "ONNX Runtime 未接入（工程未链接官方 onnxruntime，仅检测到 IDE 附带 DLL 不可用）", out);
 #endif
 }
 

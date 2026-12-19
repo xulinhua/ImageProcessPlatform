@@ -96,6 +96,7 @@ std::string Acquire3DTool::resolvePath(const ToolIn& in, const std::string& file
     return dir + file;
 }
 
+// 采集一帧深度/点云并写入工具输出
 ToolOut Acquire3DTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -128,6 +129,7 @@ ToolOut Acquire3DTool::execute(const ToolIn& in)
     return out;
 }
 
+// 新建 Acquire3DTool，copyInstanceDataFrom 本实例后返回
 ToolBase* Acquire3DTool::clone() const
 {
     Acquire3DTool* p = new Acquire3DTool();

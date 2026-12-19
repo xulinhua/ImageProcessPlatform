@@ -1,6 +1,6 @@
 /**
  * @file CalibMath.cpp
- * @brief CalibMath实现
+ * @brief CalibMath 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -286,7 +286,7 @@ bool fitPlaneMap(CalibPlaneFit fit, const std::vector<PlaneSample>& samples, Pla
     // 只用勾选的点；最少点数：比例尺 2、仿射 3、透视 4
     std::vector<PlaneSample> used;
     const int n = usedSamples(samples, &used);
-    const int need = (fit == CalibFitScale) ? 2 : (fit == CalibFitAffine ? 3 : 4);
+    const int need = (fit == CalibPlaneFit::CalibFitScale) ? 2 : (fit == CalibPlaneFit::CalibFitAffine ? 3 : 4);
     if (n < need) {
         if (err) {
             *err = U(L"\u53C2\u4E0E\u62DF\u5408\u7684\u70B9\u6570\u4E0D\u591F");
@@ -302,8 +302,8 @@ bool fitPlaneMap(CalibPlaneFit fit, const std::vector<PlaneSample>& samples, Pla
 
     // 比例尺：相似变换 [a -b tx; b a ty]，每点两行方程，未知数 a、b、tx、ty
     // 仿射：X、Y 各自对 (x, y, 1) 做一次三元最小二乘
-    if (fit == CalibFitScale || fit == CalibFitAffine) {
-        const int cols = (fit == CalibFitScale) ? 4 : 3;
+    if (fit == CalibPlaneFit::CalibFitScale || fit == CalibPlaneFit::CalibFitAffine) {
+        const int cols = (fit == CalibPlaneFit::CalibFitScale) ? 4 : 3;
         std::vector<double> A;
         std::vector<double> b;
         A.reserve(n * 2 * cols);
@@ -311,7 +311,7 @@ bool fitPlaneMap(CalibPlaneFit fit, const std::vector<PlaneSample>& samples, Pla
         for (int i = 0; i < n; ++i) {
             const double x = used[i].imageX;
             const double y = used[i].imageY;
-            if (fit == CalibFitScale) {
+            if (fit == CalibPlaneFit::CalibFitScale) {
                 A.push_back(x);
                 A.push_back(-y);
                 A.push_back(1.0);
@@ -329,7 +329,7 @@ bool fitPlaneMap(CalibPlaneFit fit, const std::vector<PlaneSample>& samples, Pla
                 b.push_back(used[i].worldX);
             }
         }
-        if (fit == CalibFitAffine) {
+        if (fit == CalibPlaneFit::CalibFitAffine) {
             std::vector<double> bx;
             std::vector<double> by;
             std::vector<double> Ax = A;

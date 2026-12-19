@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Open3dPassthrough.cpp
  * @brief 点云单轴直通滤波（Open3D）
  * @author Hoson
@@ -25,7 +25,9 @@ const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "点云单轴直通滤波" } };
 }
 
 std::vector<VerNote> Open3dPassthrough::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 shot_err_ 置零，轴与阈值范围来自运行参数
 Open3dPassthrough::Open3dPassthrough() : shot_err_(0) {}
+// 空析构，过滤结果不跨调用持有
 Open3dPassthrough::~Open3dPassthrough() {}
 
 int Open3dPassthrough::tool_reset()
@@ -88,8 +90,8 @@ int Open3dPassthrough::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -103,6 +105,7 @@ int Open3dPassthrough::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     *out = result_; return shot_err_;
 }
 
+// 直通滤波：按轴在 [min,max] 内 SelectByIndex 保留点，再判定写回
 int Open3dPassthrough::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) return HS_ERR_NULL;

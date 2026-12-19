@@ -99,11 +99,13 @@ ProdDb& ProdDb::instance()
     return g;
 }
 
+// 创建生产库的内部实现对象，写线程在首次入队时才启动
 ProdDb::ProdDb()
     : m(new Impl())
 {
 }
 
+// 停止写线程并等待其结束，再释放内部实现对象
 ProdDb::~ProdDb()
 {
     shutdown();
@@ -203,11 +205,11 @@ void ProdDb::note(const ProdShot& shot)
                     "WHERE ended_at IS NULL OR ended_at='';",
                     std::vector<DbValue>(), &rows, 0);
                 for (size_t i = 0; i < rows.size(); ++i) {
-                    if (rows[i].size() < 3 || rows[i][1].kind != DbValue::Text) {
+                    if (rows[i].size() < 3 || rows[i][1].kind != DbValue::Kind::Text) {
                         continue;
                     }
                     Impl::OpenBatch ob;
-                    ob.id = rows[i][0].kind == DbValue::Int ? rows[i][0].i : 0;
+                    ob.id = rows[i][0].kind == DbValue::Kind::Int ? rows[i][0].i : 0;
                     ob.startMonth = TableRouter::monthSuffix(rows[i][2].text);
                     if (ob.id > 0) {
                         m->open[rows[i][1].text] = ob;

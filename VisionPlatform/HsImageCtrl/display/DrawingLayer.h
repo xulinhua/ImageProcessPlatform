@@ -1,6 +1,6 @@
 /**
  * @file DrawingLayer.h
- * @brief DrawingLayer头文件
+ * @brief 声明设计态绘制层 DrawingLayer，管理 ROI 图元的新建、更新、删除、查找、命中测试、显隐和视图缩放同步
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

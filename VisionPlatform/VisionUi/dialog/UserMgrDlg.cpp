@@ -1,6 +1,6 @@
 /**
  * @file UserMgrDlg.cpp
- * @brief UserMgrDlg实现
+ * @brief UserMgrDlg 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -61,7 +61,7 @@ UserMgrDlg::UserMgrDlg(Session* session, QWidget* parent)
     connect(enBtn, SIGNAL(clicked()), this, SLOT(onToggleEnabled()));
 
     // 无用户管理权限时只能查看
-    const bool can = m_session->has(PermManageUsers);
+    const bool can = m_session->has(Perm::PermManageUsers);
     addBtn->setEnabled(can);
     editBtn->setEnabled(can);
     delBtn->setEnabled(can);
@@ -104,7 +104,7 @@ void UserMgrDlg::refresh()
     int keepRow = -1;
     for (int i = 0; i < us.count(); ++i) {
         const UserAccount& u = us.at(i);
-        if (u.role == RoleFactory || FactoryAccount::ownsName(u.loginName)) {
+        if (u.role == UserRole::RoleFactory || FactoryAccount::ownsName(u.loginName)) {
             continue;
         }
         const int r = m_table->rowCount();
@@ -158,7 +158,7 @@ void UserMgrDlg::onDelete()
         QMessageBox::warning(this, T("用户"), T("不能删除当前登录账户。"));
         return;
     }
-    if (u->role == RoleAdmin && m_session->users().countRole(RoleAdmin, true) <= 1 && u->enabled) {
+    if (u->role == UserRole::RoleAdmin && m_session->users().countRole(UserRole::RoleAdmin, true) <= 1 && u->enabled) {
         QMessageBox::warning(this, T("用户"), T("不能删除最后一个启用的管理员。"));
         return;
     }
@@ -196,7 +196,7 @@ void UserMgrDlg::onToggleEnabled()
         QMessageBox::warning(this, T("用户"), T("不能禁用当前登录账户。"));
         return;
     }
-    if (u->enabled && u->role == RoleAdmin && m_session->users().countRole(RoleAdmin, true) <= 1) {
+    if (u->enabled && u->role == UserRole::RoleAdmin && m_session->users().countRole(UserRole::RoleAdmin, true) <= 1) {
         QMessageBox::warning(this, T("用户"), T("不能禁用最后一个启用的管理员。"));
         return;
     }

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Open3dDiff.cpp
  * @brief 点云差分：相对参考云超距的点（Open3D）
  * @author Hoson
@@ -24,7 +24,9 @@ const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "点云差分（超距点）" } };
 }
 
 std::vector<VerNote> Open3dDiff::version_notes() const { return verNotesFrom(kVerNotes, 1); }
+// 将 shot_err_ 置 0，差分点云在距离筛选后写入
 Open3dDiff::Open3dDiff() : shot_err_(0) {}
+// 析构体为空
 Open3dDiff::~Open3dDiff() {}
 
 int Open3dDiff::tool_reset()
@@ -93,8 +95,8 @@ int Open3dDiff::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) tol_.put_int(keys[i], v.toInt(0));
-        else if (v.kind() == ParamValue::KindDouble) tol_.put(keys[i], v.toDouble(0));
+        if (v.kind() == ParamValue::Kind::KindInt) tol_.put_int(keys[i], v.toInt(0));
+        else if (v.kind() == ParamValue::Kind::KindDouble) tol_.put(keys[i], v.toDouble(0));
     }
     tol_.judge(para_.judge.empty() ? in.judge : para_.judge, nullptr);
     return HS_OK;
@@ -108,6 +110,7 @@ int Open3dDiff::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     *out = result_; return shot_err_;
 }
 
+// 点云差分：场景相对参考 ComputePointCloudDistance，保留距参考大于阈值的点
 int Open3dDiff::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (!out) return HS_ERR_NULL;

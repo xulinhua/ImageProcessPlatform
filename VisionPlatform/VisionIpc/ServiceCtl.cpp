@@ -109,6 +109,7 @@ bool ServiceCtl::isRunning(const std::wstring& serviceName)
     return processRunning(serviceName + L".exe");
 }
 
+// 优先启动已注册服务，否则在程序目录拉起对应进程
 bool ServiceCtl::start(const std::wstring& serviceName, const std::wstring& exeFile, std::wstring* err)
 {
     SC_HANDLE scm = OpenSCManagerW(NULL, NULL, SC_MANAGER_CONNECT);
@@ -145,6 +146,7 @@ bool ServiceCtl::start(const std::wstring& serviceName, const std::wstring& exeF
     return true;
 }
 
+// 先请求停止服务并等待，再结束对应进程
 bool ServiceCtl::stop(const std::wstring& serviceName, const std::wstring& exeFile, std::wstring* err)
 {
     SC_HANDLE scm = OpenSCManagerW(NULL, NULL, SC_MANAGER_CONNECT);

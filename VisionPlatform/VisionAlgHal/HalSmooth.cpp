@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalSmooth.cpp
  * @brief 图像平滑流水（Halcon）
  * @author Hoson
@@ -33,7 +33,8 @@ HalSmooth::SmoothStep::SmoothStep()
 }
 
 std::string HalSmooth::tool_name() const { return kName; }
-AlgLibKind HalSmooth::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalSmooth::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 返回新建的 HalSmooth 副本
 AlgToolBase* HalSmooth::clone() const { return new HalSmooth(); }
 std::string HalSmooth::version() const { return kVer; }
 std::vector<VerNote> HalSmooth::version_notes() const
@@ -41,6 +42,7 @@ std::vector<VerNote> HalSmooth::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 清零宽高与错误码，并生成空的图像/ROI/结果 Halcon 对象
 HalSmooth::HalSmooth()
     : img_w_(0)
     , img_h_(0)
@@ -51,14 +53,17 @@ HalSmooth::HalSmooth()
     HalconCpp::GenEmptyObj(&result_image_);
 }
 
+// 析构体为空，依赖成员对象自动释放
 HalSmooth::~HalSmooth()
 {
 }
 
+// 预留：按路径加载平滑工具状态（当前为空实现）
 void HalSmooth::init(const std::string&)
 {
 }
 
+// 预留：把平滑工具状态写到路径（当前为空实现）
 void HalSmooth::save(const std::string&)
 {
 }
@@ -237,13 +242,14 @@ int HalSmooth::alg_rst_proc(const AlgToolIn& in, AlgToolOut* out)
             *out = result;
             return HS_ERR_OPERATOR;
         }
-        result.image.native.algLib = AlgLibHal;
+        result.image.native.algLib = AlgLibKind::AlgLibHal;
         result.image.native.ptr = &result_image_;
     }
     *out = result;
     return shot_err_;
 }
 
+// 图像平滑流水线：复位→输入处理→算法→公差判定→写回结果与耗时
 int HalSmooth::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

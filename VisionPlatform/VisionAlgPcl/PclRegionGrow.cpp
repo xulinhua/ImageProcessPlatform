@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file PclRegionGrow.cpp
  * @brief 区域生长分割（PCL RegionGrowing）
  * @author Hoson
@@ -32,7 +32,9 @@ std::vector<VerNote> PclRegionGrow::version_notes() const
     return verNotesFrom(kVerNotes, 1);
 }
 
+// 将 shot_err_ 置 0，最大区域在 RegionGrowing 后写入
 PclRegionGrow::PclRegionGrow() : shot_err_(0) {}
+// 析构体为空
 PclRegionGrow::~PclRegionGrow() {}
 
 int PclRegionGrow::tool_reset()
@@ -145,9 +147,9 @@ int PclRegionGrow::judge_tol(const AlgToolIn& in)
     const std::vector<std::string> keys = result_.values.keys();
     for (size_t i = 0; i < keys.size(); ++i) {
         const ParamValue v = result_.values.value(keys[i]);
-        if (v.kind() == ParamValue::KindInt) {
+        if (v.kind() == ParamValue::Kind::KindInt) {
             tol_.put_int(keys[i], v.toInt(0));
-        } else if (v.kind() == ParamValue::KindDouble) {
+        } else if (v.kind() == ParamValue::Kind::KindDouble) {
             tol_.put(keys[i], v.toDouble(0));
         }
     }
@@ -173,6 +175,7 @@ int PclRegionGrow::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 区域生长：估法向后 RegionGrowing(smoothness°)，输出最大簇与区域数
 int PclRegionGrow::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

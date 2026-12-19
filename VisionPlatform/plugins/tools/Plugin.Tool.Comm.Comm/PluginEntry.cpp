@@ -1,6 +1,6 @@
 /**
  * @file PluginEntry.cpp
- * @brief PluginEntry实现
+ * @brief PluginEntry 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

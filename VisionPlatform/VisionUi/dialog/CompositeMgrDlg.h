@@ -1,6 +1,6 @@
 /**
  * @file CompositeMgrDlg.h
- * @brief CompositeMgrDlg头文件
+ * @brief CompositeMgrDlg 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

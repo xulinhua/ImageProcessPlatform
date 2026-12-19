@@ -1,6 +1,6 @@
 /**
  * @file ToolParaUndistort.hpp
- * @brief ToolParaUndistort头文件
+ * @brief 工具中畸变校正的参数类型，目前没有运行参数字段，只保留判定参数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

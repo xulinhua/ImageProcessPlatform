@@ -1,6 +1,6 @@
 /**
  * @file PluginHost.h
- * @brief PluginHost头文件
+ * @brief PluginHost 声明
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

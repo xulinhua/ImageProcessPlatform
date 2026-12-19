@@ -1,6 +1,6 @@
 /**
  * @file VisionVersion.cpp
- * @brief VisionVersion实现
+ * @brief VisionVersion 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -65,9 +65,9 @@ std::vector<VersionInfo> moduleVersions()
     out.push_back(hal);
 
     VersionInfo grab;
-    grab.id = "vision.grabfile";
-    grab.name = "文件采集 VisionGrabFile";
-    grab.version = VISION_MODULE_GRABFILE_VERSION;
+    grab.id = "vision.camvirtual";
+    grab.name = "虚拟相机 VisionCamVirtual";
+    grab.version = VISION_MODULE_CAMVIRTUAL_VERSION;
     out.push_back(grab);
 
     VersionInfo img;

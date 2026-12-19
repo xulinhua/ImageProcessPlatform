@@ -1,6 +1,6 @@
 /**
  * @file ToolParaFindLine.hpp
- * @brief ToolParaFindLine头文件
+ * @brief Halcon 插件中找直线的参数类型，保存线段选择方式、最短长度、边缘平滑 sigma、Canny 阈值和每块搜索区的直线数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

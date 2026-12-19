@@ -1,6 +1,6 @@
 /**
  * @file ToolParaCalibNPoint.hpp
- * @brief ToolParaCalibNPoint头文件
+ * @brief 工具中 N 点标定的参数类型，保存点表文件路径和标定板图目录
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

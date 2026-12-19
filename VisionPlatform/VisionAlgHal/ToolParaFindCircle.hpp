@@ -1,6 +1,6 @@
 /**
  * @file ToolParaFindCircle.hpp
- * @brief ToolParaFindCircle头文件
+ * @brief Halcon 算法库中找圆的参数类型，保存半径上下限、边缘平滑 sigma 和 Canny 高低阈值，以及算法当前不读的阈值和暗目标标志
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

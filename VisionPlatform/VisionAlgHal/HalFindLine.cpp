@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file HalFindLine.cpp
  * @brief 亚像素边缘拟合直线（Halcon）
  * @author Hoson
@@ -30,7 +30,8 @@ constexpr const char kPortResultRoi[] = "resultRoi";
 }
 
 std::string HalFindLine::tool_name() const { return kName; }
-AlgLibKind HalFindLine::alg_lib() const { return AlgLibHal; }
+AlgLibKind HalFindLine::alg_lib() const { return AlgLibKind::AlgLibHal; }
+// 创建空白直线拟合工具，供工具表登记副本
 AlgToolBase* HalFindLine::clone() const { return new HalFindLine(); }
 std::string HalFindLine::version() const { return kVer; }
 std::vector<VerNote> HalFindLine::version_notes() const
@@ -38,6 +39,7 @@ std::vector<VerNote> HalFindLine::version_notes() const
     return verNotesFrom(kNotes, static_cast<int>(sizeof(kNotes) / sizeof(kNotes[0])));
 }
 
+// 清零图像尺寸与错误码，并生成空的输入图与搜索区域
 HalFindLine::HalFindLine()
     : img_w_(0)
     , img_h_(0)
@@ -47,6 +49,7 @@ HalFindLine::HalFindLine()
     HalconCpp::GenEmptyObj(&search_region_);
 }
 
+// 析构体为空，依赖 HObject 成员自动回收
 HalFindLine::~HalFindLine()
 {
 }
@@ -305,6 +308,7 @@ int HalFindLine::alg_rst_proc(const AlgToolIn&, AlgToolOut* out)
     return shot_err_;
 }
 
+// 亚像素找直线：复位后处理输入，拟合边缘直线，判定公差并写回结果
 int HalFindLine::execute(const AlgToolIn& in, AlgToolOut* out)
 {
     if (out == nullptr) {

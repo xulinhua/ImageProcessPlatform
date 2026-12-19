@@ -1,6 +1,6 @@
 /**
  * @file CvOps.cpp
- * @brief CvOps实现
+ * @brief CvOps 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

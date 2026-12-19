@@ -1,6 +1,6 @@
 /**
  * @file ToolParaCalibMapPose.hpp
- * @brief ToolParaCalibMapPose头文件
+ * @brief 工具中位姿映射标定的参数类型，当前没有运行参数字段，只保留判定参数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

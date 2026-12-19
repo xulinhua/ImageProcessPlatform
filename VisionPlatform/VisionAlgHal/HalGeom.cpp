@@ -1,6 +1,6 @@
 /**
  * @file HalGeom.cpp
- * @brief HalGeom实现
+ * @brief HalGeom 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -85,7 +85,7 @@ HObject roiToRegion(const HsCommData::HsObject& roi, int imgW, int imgH)
     HObject r;
     const ObjectKind k = roi.kind();
     // 只看第一格几何；轴对齐矩形的 w、h 是像素数，Halcon 要闭区间右下角
-    if (k == ObjRect1) {
+    if (k == ObjectKind::ObjRect1) {
         const Rect1P* rc = roi.rect1At(0);
         const double c1 = rc->r.x;
         const double r1 = rc->r.y;
@@ -94,28 +94,28 @@ HObject roiToRegion(const HsCommData::HsObject& roi, int imgW, int imgH)
         GenRectangle1(&r, r1, c1, r2, c2);
         return r;
     }
-    if (k == ObjRect2) {
+    if (k == ObjectKind::ObjRect2) {
         const Rect2P* rc = roi.rect2At(0);
         GenRectangle2(&r, rc->c.y, rc->c.x, rc->phi, rc->l1, rc->l2);
         return r;
     }
     // 椭圆当前用同中心、同角度、半边长取 ra/rb 的旋转矩形生成
-    if (k == ObjEllipse) {
+    if (k == ObjectKind::ObjEllipse) {
         const EllipseP* e = roi.ellipseAt(0);
         GenRectangle2(&r, e->c.y, e->c.x, e->phi, e->ra, e->rb);
         return r;
     }
-    if (k == ObjCircle) {
+    if (k == ObjectKind::ObjCircle) {
         const CircleP* c = roi.circleAt(0);
         GenCircle(&r, c->c.y, c->c.x, c->r);
         return r;
     }
     // 线和两点轮廓按半径 8 膨胀成条带；多点轮廓填充，结果为空时退回整幅图
-    if (k == ObjLine) {
+    if (k == ObjectKind::ObjLine) {
         const LineP* ln = roi.lineAt(0);
         return lineStripRegion(ln->a.x, ln->a.y, ln->b.x, ln->b.y, 8.0);
     }
-    if (k == ObjContour) {
+    if (k == ObjectKind::ObjContour) {
         const HsContour* c = roi.contourAt(0);
         if (c && c->ptCount() >= 2) {
             if (c->ptCount() == 2) {
@@ -135,7 +135,7 @@ HObject roiToRegion(const HsCommData::HsObject& roi, int imgW, int imgH)
         return fullImageRegion(imgW, imgH);
     }
     // 行程区域按原样还原，为空时退回整幅图
-    if (k == ObjRegion) {
+    if (k == ObjectKind::ObjRegion) {
         const HsRegion* reg = roi.regionAt(0);
         if (reg && !reg->runsEmpty()) {
             HTuple row;
@@ -197,7 +197,7 @@ HObject rleRegionsToHObject(const std::vector<HsCommData::HsObject>& regs, int i
         }
         const int n = obj.count();
         for (int ei = 0; ei < n; ++ei) {
-            if (obj.kindAt(ei) != HsCommData::ObjRegion) {
+            if (obj.kindAt(ei) != HsCommData::ObjectKind::ObjRegion) {
                 continue;
             }
             const HsCommData::HsRegion* reg = obj.regionAt(ei);

@@ -1,6 +1,6 @@
 /**
  * @file PluginHost.cpp
- * @brief PluginHost实现
+ * @brief PluginHost 实现
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -41,7 +41,7 @@ void PluginHost::addAlg(AlgToolBase* algor)
 // 加载期系统日志，分类固定为 plugin_load
 void PluginHost::logSystem(const char* message)
 {
-    LogMgr::writeSystem(LogLevelInfo, "plugin_load", message ? message : "");
+    LogMgr::writeSystem(LogLevel::LogLevelInfo, "plugin_load", message ? message : "");
 }
 
 typedef int (*FnApiVersion)();              ///< 插件：VisionPlugin_apiVersion
@@ -114,7 +114,7 @@ int loadDir(const std::string& dir, IPluginHost* host)
     } while (FindNextFileW(h, &fd));
     FindClose(h);
     for (size_t i = 0; i < warns.size(); ++i) {
-        LogMgr::writeSystem(LogLevelWarn, "plugin_load", warns[i]);
+        LogMgr::writeSystem(LogLevel::LogLevelWarn, "plugin_load", warns[i]);
     }
     return n;
 }
@@ -144,6 +144,7 @@ ToolLibMgr& ToolLibMgr::instance()
     return mgr;
 }
 
+// 创建工具库管理的内部实现对象，用于保存已加载 DLL 和登记项
 ToolLibMgr::ToolLibMgr()
     : m_impl(new Impl())
 {
@@ -278,10 +279,10 @@ int ToolLibMgr::loadAll()
     }
     // 全部 LoadLibrary/register 结束后再写日志，避免加载期弄坏堆时断在 enqueue
     for (size_t i = 0; i < warns.size(); ++i) {
-        LogMgr::writeSystem(LogLevelWarn, "plugin_load", warns[i]);
+        LogMgr::writeSystem(LogLevel::LogLevelWarn, "plugin_load", warns[i]);
     }
     if (n > 0) {
-        LogMgr::writeSystem(LogLevelInfo, "plugin_load",
+        LogMgr::writeSystem(LogLevel::LogLevelInfo, "plugin_load",
                             std::to_string(n) + " plugins registered");
     }
     return n;
