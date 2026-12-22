@@ -50,12 +50,12 @@
     <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\plugins\cameras\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='x64'">
-    <HuaraySdkInclude>C:\Program Files\HuarayTech\MV Viewer\Development\Include</HuaraySdkInclude>
-    <HuaraySdkLib>C:\Program Files\HuarayTech\MV Viewer\Development\Lib\x64</HuaraySdkLib>
+    <HuaraySdkInclude>$(SolutionDir)third_party\Camera\Huaray\include</HuaraySdkInclude>
+    <HuaraySdkLib>$(SolutionDir)third_party\Camera\Huaray\lib\x64</HuaraySdkLib>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='Win32'">
-    <HuaraySdkInclude>C:\Program Files\HuarayTech\MV Viewer\Development\Include</HuaraySdkInclude>
-    <HuaraySdkLib>C:\Program Files\HuarayTech\MV Viewer\Development\Lib\win32</HuaraySdkLib>
+    <HuaraySdkInclude>$(SolutionDir)third_party\Camera\Huaray\include</HuaraySdkInclude>
+    <HuaraySdkLib>$(SolutionDir)third_party\Camera\Huaray\lib\Win32</HuaraySdkLib>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -65,6 +65,11 @@
       <AdditionalDependencies>VisionCam.lib;VisionCommon.lib;MVSDKmd.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(HuaraySdkLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+  
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)" mkdir "$(OutDir)"
+if exist "$(SolutionDir)third_party\Camera\Huaray\bin\$(Platform)\*.dll" copy /Y "$(SolutionDir)third_party\Camera\Huaray\bin\$(Platform)\*.dll" "$(OutDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="PluginEntry.cpp" />

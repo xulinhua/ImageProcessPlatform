@@ -1,3 +1,4 @@
 VisionPlatform/third_party/OpenCV/bin/Win32/Debug/hsvisbasalld.dll filter=lfs diff=lfs merge=lfs -text
 VisionPlatform/third_party/OpenCV/bin/x64/Debug/hsvisbasall64d.dll filter=lfs diff=lfs merge=lfs -text
 VisionPlatform/third_party/Open3D/bin/Open3D.dll filter=lfs diff=lfs merge=lfs -text
+VisionPlatform/third_party/Camera/Basler/bin/x64/pylonDataProcessingPlugins/PylonVToolPackageA9.dll filter=lfs diff=lfs merge=lfs -text

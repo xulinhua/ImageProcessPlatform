@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
@@ -50,14 +50,14 @@
     <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\plugins\cameras\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='x64'">
-    <PylonRoot>C:\Program Files\Basler\pylon</PylonRoot>
-    <PylonInclude>$(PylonRoot)\Development\include</PylonInclude>
-    <PylonLib>$(PylonRoot)\Development\lib\x64</PylonLib>
+    <PylonRoot>$(SolutionDir)third_party\Camera\Basler</PylonRoot>
+    <PylonInclude>$(SolutionDir)third_party\Camera\Basler\include</PylonInclude>
+    <PylonLib>$(SolutionDir)third_party\Camera\Basler\lib\x64</PylonLib>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='Win32'">
-    <PylonRoot>C:\Program Files\Basler\pylon</PylonRoot>
-    <PylonInclude>$(PylonRoot)\Development\include</PylonInclude>
-    <PylonLib>$(PylonRoot)\Development\lib\Win32</PylonLib>
+    <PylonRoot>$(SolutionDir)third_party\Camera\Basler</PylonRoot>
+    <PylonInclude>$(SolutionDir)third_party\Camera\Basler\include</PylonInclude>
+    <PylonLib>$(SolutionDir)third_party\Camera\Basler\lib\Win32</PylonLib>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -67,6 +67,11 @@
       <AdditionalDependencies>VisionCam.lib;VisionCommon.lib;PylonBase_v12.lib;GenApi_MD_VC142_v3_5_Basler_pylon_v1.lib;GCBase_MD_VC142_v3_5_Basler_pylon_v1.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(PylonLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+  
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)" mkdir "$(OutDir)"
+if exist "$(SolutionDir)third_party\Camera\Basler\bin\$(Platform)\*.dll" copy /Y "$(SolutionDir)third_party\Camera\Basler\bin\$(Platform)\*.dll" "$(OutDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="PluginEntry.cpp" />

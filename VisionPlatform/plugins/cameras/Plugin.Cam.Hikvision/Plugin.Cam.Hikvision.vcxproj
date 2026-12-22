@@ -50,12 +50,12 @@
     <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\plugins\cameras\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='x64'">
-    <HikSdkInclude>C:\Program Files (x86)\MVS\Development\Includes</HikSdkInclude>
-    <HikSdkLib>C:\Program Files (x86)\MVS\Development\Libraries\win64</HikSdkLib>
+    <HikSdkInclude>$(SolutionDir)third_party\Camera\Hikvision\include</HikSdkInclude>
+    <HikSdkLib>$(SolutionDir)third_party\Camera\Hikvision\lib\x64</HikSdkLib>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='Win32'">
-    <HikSdkInclude>C:\Program Files (x86)\MVS\Development\Includes</HikSdkInclude>
-    <HikSdkLib>C:\Program Files (x86)\MVS\Development\Libraries\win32</HikSdkLib>
+    <HikSdkInclude>$(SolutionDir)third_party\Camera\Hikvision\include</HikSdkInclude>
+    <HikSdkLib>$(SolutionDir)third_party\Camera\Hikvision\lib\Win32</HikSdkLib>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -65,6 +65,11 @@
       <AdditionalDependencies>VisionCam.lib;VisionCommon.lib;MvCameraControl.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(HikSdkLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+  
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)" mkdir "$(OutDir)"
+if exist "$(SolutionDir)third_party\Camera\Hikvision\bin\$(Platform)\*.dll" copy /Y "$(SolutionDir)third_party\Camera\Hikvision\bin\$(Platform)\*.dll" "$(OutDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="PluginEntry.cpp" />

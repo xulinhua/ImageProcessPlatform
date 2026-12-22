@@ -1,0 +1,36 @@
+{
+    "BPVLVersion": 20000,
+    "Copyright": "Copyright (c) 2020-2025 Basler AG",
+    "FirmCode": "6001460",
+    "InfoFileVersion": 20000,
+    "InfoSignature": "5c4474a2e740c5162455881cf8c0a240fda5fbfe7ec30c2fb16205158f8cba10201e369b188e29252e5dc758d69aa4073887e2a883edb13dd5b06446fe3869c4ef5b893bc948df69c527646b9847b185d6661855cc477aea3679c7e8e2b25c1997a7d0364528b63de1905527da846c10507ce9fbccf359092ee955cea9219e56e31c9c8bc0ef7b71d5b0e562a0f633f301a5d9b0c3a00cc4149beffd020dd5c8154e3e8c98d548558d2fa4efa1cf33fd71e5084449c556d144fcc2c07c5c5065989416c9aecb4899ce1cd4c7d0e510b7c81f53f6724112beaa59223d083dc1838c2300fa3170c2c0bb4a5e4f92eefd66b3475c21755ca871db296b53af82ead21fab30e29b840c3e541602d571c82e90c1694f7eb2153b7e4810f6e95449da578f7a2091f5dfc95eec9675b837d46257448cb6e385033fa2ffb729da1d9d0577bb56ce0e5d6a70100c78df30f98d5ec1ee8bbc6a29c3ac39471c06c1f520a1cb92a78c147f19c686966c47c7baebfb884214f1c14b9bbf546fb03de9656094f09a4bb176703bb746f6e8ef900726d1a373031e71b9002deef993069bc0dc9be82c63f32ecfb54818e962f3e90b0c28b834efc656d7538f6e9d0f964157052a42ecf68fdcf0400abc90998e06c6966aaa8137dc214e77edecf2c0dba9eefa6c9b868310b7d01e3901099d6b8530a928c2ca5eaa401111feb06532e2942b76e5f2",
+    "LibraryPublicKey": "30820222300d06092a864886f70d01010105000382020f003082020a0282020100a3e71e6067567d2f7ff34cdc2360aa65befd348f6e2bc24648a34c3823edaaaf5516373f25efee3940e3ec00538169cc8b650dd5cbde7d5c8704cc8ccd8802b135de9d67f924371335d3068eb55ad27f9d386a0e4f0b862655badbc1a51cefdd1a27b817329e15cd37176a4b5b15f2ecfbe75f9e579c2f79b68fd685e76977989d3419963925ac36dd1c66a5656dfc8c03ee9fd7cf159b130455eef03d75aab8ca7178a5a85d703376a52758ccd0cd1bc44fdd1bc1758c69776389a1b444ba1e9d81f308e0d7deed66d0c111da93f141939cbc500602e30640aa6d438ba392f4e4658aa420fffd7419e80f55916b2d9e13161e03cf70ff94daf947e08124b0e762c4ee3018fe6f85f6e738b2631f8c45ee95be0aef9ba09e980beaafba4ed0a9250d6fc29045d85e32968e4d6a1c0602c5c6d8f103dd5dad20f7798ce5007d809c05603410b9ab8f681a246bc7c181b83812cb3b260acaa1f3b218603757f8419d180a0c1fe96ca08d591a409445198ba706c3cc84d9043a7cd6595c070eb6f4b1dbb3098f7513a72338dd4f8d24b0a312e6e85cc1ce7b8fed8fe5e09491fa187c6b9b573135578387ad0689f83aac35183a663cf1508b2be481e00ff46b2977d4a55dbdd56b160c01d756a3ff734597baa1904f3754a4818ccc690da811983518c20af8118f4ff2ea2f0694e84fc35b7a34ee894d93ea3df3d43d609ed12b4d0203010001",
+    "LibrarySignature": "219deb1bff52bb1da3896d3e8d1d6547c0dbc3de48a3f71d59313be5cc4c09c736a4442c328e30e9be0f996e75d1eab01842e11485bb39c9f3b129bcf5fb2be460a0e2adc6a95c5a03c42c1e2de7d1b5e9f8d40605a6a59dd08af999cd264e2f2c4105ef8ef544c34ad05b53c03ec4b5b09c8a1b8969a1e8f5dcdf44eb00fdcabb49a906cf23cfda900353665e11a29622d4ce5b9661029d71d029a2cef413a78d6738836b53e9f546f268f005f5027f6ca31e82062c647c95577fe4ae7d348da96b031d4691c10035554318f8fb09edb0fa8393e45b3f74157ec994731d1fc62513386cafe2b26c75d0a4a79560425983591675e380431ed3dc6076010ad203f8a0c75b5eb7e1e298f765480a9aa2190cc96c20373eeab8f666edbfa98657706379993f3c912851c9221c26b3a6f1b2209cf60ff604c88552de7680a7756118818b90f1109300a51d0df8d007ec6b00dc80f341753ddcc60a6e7deb2621b0b20f09f2c0e6e342d219b68b572cf2d4ce5b5e888688e2d18fedd9e0ff6e84a002ccce1a5636b13b268f5a0e68f81f4760f579cf96a7a462672537992a75e025f950ae008f78327c5146a044b58259b7ba9898d77c6812614adc45962b305369cd232264da2acfb03f93b3c10033855598e338c138303763d9c8cd9c7b113cf0cdd999998cf1abd28578380d18a39dbc4d23ca7e3120d610309c7a6c16291a1f93",
+    "License": "Basler AG internal use only!",
+    "Modules": [
+        {
+            "DetailedDescription": "<!--\n  ~ //-----------------------------------------------------------------------------\n  ~ //  Copyright (c) 2025 Basler AG\n  ~ //  Author: KM\n  ~ //-----------------------------------------------------------------------------\n  -->\n\n<h2><strong>OPC UA Client</strong></h2>\n\n<p>The OPC UA Client vTool allows you to use the data output of other vTools in your recipe as input for the next step in your machine vision environment using the OPC UA standard. You can add as many input pins as you like via the nodemap of the OPC UA Client vTool. The data types of the inputs don't have to be identical (see note below on allowed data types and pin type mapping).\n</p>\n\n<p>\n  <strong>Note:</strong> The OPC UA Client accepts the following data types as input which are mapped to the corresponding OPC UA data types:\n  <ul>\n    <li>Boolean -> Boolean</li>\n    <li>Integer -> Int64</li>\n    <li>Float -> Double</li>\n    <li>String -> String</li>\n  </ul>\n</p>\n\n<h3>\n  Adding Inputs\n</h3>\n<ol>\n  <li>Select the OPC UA Client vTool in the Workbench.</li>\n  <li>Open the <strong>Features - All</strong> pane.</li>\n  <li>Go to the <strong>vTool</strong> group.</li>\n  <li>Execute the <strong>Input Pin Add</strong> command.</li>\n  <li>In the <strong>Input Pin Configuration</strong> field, enter the configuration of the input pin you want to add. Use the following syntax:</li>\n  <i>MyPinName</i>.Type=<i>MyPinType</i>.EndPointNode=<i>'OpcUaNodeIdentifier'</i><br>\n  where:<br>\n  <i>MyPinName</i> = Name of the new input pin<br>\n  <i>MyPinType</i> = Data type of the new input pin (allowed values: Boolean, Float, Integer, and String)<br>\n  <i>OpcUaNodeIdentifier</i> = Name of the node on your OPC UA server\n  <li>Press Enter.</li>\n  The new pin appears in the vTool.\n</ol>\n\n<h4>\n  Configuration Example\n</h4>\n<p>\n  Assume you want to create an input pin with the name <strong>Exposure</strong> and the data type Integer that connects to a node called <strong>ExposureEnd</strong> on your OPC UA server. To do this, enter the following string:<br>Exposure.Type=Integer.EndPointNode='ExposureEnd'\n</p>\n\n<p><br></p>\n<h3>\n  <strong>Configuring the vTool</strong>\n</h3>\n<p>\n  Double-click the vTool to open a settings dialog. This is a graphical representation of the vTool's parameters.\n</p>\n<p>\n  You can also configure the vTool via the pylon API and the <strong>Features - All</strong> pane of the pylon Viewer.\n  All parameters listed there can be set via the pylon API. To study the effects of a parameter, change the parameter\n  values in the <strong>Features - All</strong> pane and watch the results in a pin data view when running the recipe.\n  For more details about parameters, select a parameter and check the <strong>Feature Documentation</strong> pane.\n</p>\n\n<p><br></p>\n<p>\n  <a href=\"pylonVToolOpcUaClient\" rel=\"noopener noreferrer\" target=\"_blank\"><u>Get help</u></a>\n</p>",
+            "DisplayName": "OPC UA Client",
+            "MinRequiredFileVersion": "2.0.0",
+            "MinRequiredSoftwareVersion": "3.0.0",
+            "Name": "OpcUaClient",
+            "ObjectVersion": "3.0.0",
+            "ProductCodeDemo": "10000101",
+            "ProductCodeEval": "10000110",
+            "ProductCodeFull": "30005000",
+            "ShortDescription": "Send inputs to OPCUA server",
+            "SupportedUuids": [
+                "3c1b06a5-148b-40b4-bd1f-8926dc45a900"
+            ],
+            "Tags": [
+                "UseCaseIdentifier=Interface",
+                "OperationLevelGroup=High",
+                "AlgorithmTypeGroup=Management"
+            ],
+            "Type": "VTool",
+            "Uuid": "3c1b06a5-148b-40b4-bd1f-8926dc45a900"
+        }
+    ],
+    "Vendor": "Basler AG",
+    "Version": "3.0.1"
+}
