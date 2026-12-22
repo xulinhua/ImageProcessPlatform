@@ -309,11 +309,11 @@ void FrameView::sendMouse(const QPoint& point, uint8_t action, uint8_t buttons, 
         return;
     }
     // 只为已发过按下的按钮发抬起；按住键期间的移动与抬起在画面外时钳到边界，抬起连画面都没有时用最后位置
-    const bool release = action == InputMsg::ActionRelease;
+    const bool release = action == static_cast<uint8_t>(InputMsg::Action::ActionRelease);
     if (release && (m_buttons & buttons) == 0) {
         return;
     }
-    const bool held = release || (action == InputMsg::ActionMove && wheel == 0 && m_buttons != 0);
+    const bool held = release || (action == static_cast<uint8_t>(InputMsg::Action::ActionMove) && wheel == 0 && m_buttons != 0);
     InputMsg msg;
     if (!mapPoint(point, held, &msg.x, &msg.y)) {
         if (!release) {
@@ -324,12 +324,12 @@ void FrameView::sendMouse(const QPoint& point, uint8_t action, uint8_t buttons, 
     }
     msg.action = action;
     msg.buttons = buttons;
-    msg.down = action == InputMsg::ActionPress ? 1 : 0;
+    msg.down = action == static_cast<uint8_t>(InputMsg::Action::ActionPress) ? 1 : 0;
     msg.wheel = wheel;
     m_sender(msg);
     m_lastX = msg.x;
     m_lastY = msg.y;
-    if (action == InputMsg::ActionPress) {
+    if (action == static_cast<uint8_t>(InputMsg::Action::ActionPress)) {
         m_buttons = static_cast<uint8_t>(m_buttons | buttons);
     } else if (release) {
         m_buttons = static_cast<uint8_t>(m_buttons & ~buttons);
@@ -347,7 +347,7 @@ void FrameView::releaseMouse()
             InputMsg msg;
             msg.x = m_lastX;
             msg.y = m_lastY;
-            msg.action = InputMsg::ActionRelease;
+            msg.action = static_cast<uint8_t>(InputMsg::Action::ActionRelease);
             msg.buttons = bits[i];
             m_sender(msg);
         }
@@ -383,13 +383,13 @@ void FrameView::releaseKeys()
 void FrameView::mousePressEvent(QMouseEvent* event)
 {
     setFocus();
-    sendMouse(event->pos(), InputMsg::ActionPress, buttonBit(event->button()), 0);
+    sendMouse(event->pos(), static_cast<uint8_t>(InputMsg::Action::ActionPress), buttonBit(event->button()), 0);
 }
 
 void FrameView::mouseDoubleClickEvent(QMouseEvent* event)
 {
     if (m_input) {
-        sendMouse(event->pos(), InputMsg::ActionPress, buttonBit(event->button()), 0);
+        sendMouse(event->pos(), static_cast<uint8_t>(InputMsg::Action::ActionPress), buttonBit(event->button()), 0);
         return;
     }
     if (m_toggle) {
@@ -399,13 +399,13 @@ void FrameView::mouseDoubleClickEvent(QMouseEvent* event)
 
 void FrameView::mouseReleaseEvent(QMouseEvent* event)
 {
-    sendMouse(event->pos(), InputMsg::ActionRelease, buttonBit(event->button()), 0);
+    sendMouse(event->pos(), static_cast<uint8_t>(InputMsg::Action::ActionRelease), buttonBit(event->button()), 0);
 }
 
 void FrameView::mouseMoveEvent(QMouseEvent* event)
 {
     // 按钮位用被控端认为按着的那些，失焦补发过抬起后不再带
-    sendMouse(event->pos(), InputMsg::ActionMove, m_buttons, 0);
+    sendMouse(event->pos(), static_cast<uint8_t>(InputMsg::Action::ActionMove), m_buttons, 0);
 }
 
 void FrameView::wheelEvent(QWheelEvent* event)
@@ -414,7 +414,7 @@ void FrameView::wheelEvent(QWheelEvent* event)
     if (notches == 0) {
         return;
     }
-    sendMouse(event->position().toPoint(), InputMsg::ActionMove, 0, static_cast<int16_t>(notches));
+    sendMouse(event->position().toPoint(), static_cast<uint8_t>(InputMsg::Action::ActionMove), 0, static_cast<int16_t>(notches));
 }
 
 void FrameView::keyPressEvent(QKeyEvent* event)

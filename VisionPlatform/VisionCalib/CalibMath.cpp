@@ -1,6 +1,6 @@
 /**
  * @file CalibMath.cpp
- * @brief CalibMath 实现
+ * @brief 实现用点对拟合平面映射，并填写残差与逆矩阵
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file CameraDeviceTool.cpp
- * @brief CameraDeviceTool 实现
+ * @brief 实现相机采集。真相机 SDK 以后走 IGrabber；现绑定文件源设备仍可出图
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

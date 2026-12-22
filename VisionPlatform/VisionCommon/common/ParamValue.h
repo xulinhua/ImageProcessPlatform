@@ -1,6 +1,6 @@
 /**
  * @file ParamValue.h
- * @brief ParamValue 声明
+ * @brief 工具或设备参数取值（无 Qt）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

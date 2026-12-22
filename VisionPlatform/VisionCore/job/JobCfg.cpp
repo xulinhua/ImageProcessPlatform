@@ -1,6 +1,6 @@
 /**
  * @file JobCfg.cpp
- * @brief JobCfg 实现
+ * @brief 实现工站下的一条检测流程：工具实例列表、连线与结果规则
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

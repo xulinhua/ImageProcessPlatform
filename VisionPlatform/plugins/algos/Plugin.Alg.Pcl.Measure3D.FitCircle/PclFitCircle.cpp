@@ -1,6 +1,6 @@
 /**
  * @file PclFitCircle.cpp
- * @brief PclFitCircle 实现
+ * @brief 占位文件。实现已迁到 VisionAlgPcl，本文件不再编译
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

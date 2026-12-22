@@ -1,6 +1,6 @@
 /**
  * @file Station.cpp
- * @brief Station 实现
+ * @brief 实现工站综合体：配置 + 运行态 + 管理/执行
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file DeviceDlg.h
- * @brief DeviceDlg 声明
+ * @brief 单设备配置：按相机/控制卡/PLC 显示不同字段
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

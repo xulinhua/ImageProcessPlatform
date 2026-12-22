@@ -1,28 +1,73 @@
 /**
  * @file MergeTool.cpp
- * @brief MergeTool 实现
+ * @brief 点云合并：按输入顺序拼接非空点云
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #include "MergeTool.h"
-#include "VisionVersion.h"
-#include <HsCommData/HsError.h>
+
 #include <stdio.h>
 
+#include <HsCommData/HsError.h>
+
+#include "VisionVersion.h"
+
 namespace Vision {
+
 namespace {
 const VerNoteRaw kVerNotes[] = { { "1.0.0.0", "点云合并" } };
 }
-std::string MergeTool::toolName() const { return "prepare3d.merge"; }
-ToolType MergeTool::type() const { return ToolType::Prepare3D; }
-std::string MergeTool::displayName() const { return "点云合并"; }
-std::string MergeTool::version() const { return "1.0.0.0"; }
-std::vector<VerNote> MergeTool::versionNotes() const { return verNotesFrom(kVerNotes, 1); }
-std::string MergeTool::description() const { return "合并多路输入点云"; }
-std::vector<ParamField> MergeTool::paramFields() const { return std::vector<ParamField>(); }
-ParamMap MergeTool::defaultParams() const { return ParamMap(); }
+
+// 注册名
+std::string MergeTool::toolName() const
+{
+    return "prepare3d.merge";
+}
+
+// 所属大类
+ToolType MergeTool::type() const
+{
+    return ToolType::Prepare3D;
+}
+
+// 界面显示名
+std::string MergeTool::displayName() const
+{
+    return "点云合并";
+}
+
+// 工具版本
+std::string MergeTool::version() const
+{
+    return "1.0.0.0";
+}
+
+// 版本变更记录
+std::vector<VerNote> MergeTool::versionNotes() const
+{
+    return verNotesFrom(kVerNotes, 1);
+}
+
+// 工具说明
+std::string MergeTool::description() const
+{
+    return "合并多路输入点云";
+}
+
+// 参数说明。本工具没有表单
+std::vector<ParamField> MergeTool::paramFields() const
+{
+    return std::vector<ParamField>();
+}
+
+// 缺省参数。本工具没有可调参数
+ParamMap MergeTool::defaultParams() const
+{
+    return ParamMap();
+}
+// 两路点云输入和一路点云输出
 std::vector<PortDesc> MergeTool::ports() const
 {
     std::vector<PortDesc> p;
@@ -33,7 +78,7 @@ std::vector<PortDesc> MergeTool::ports() const
     p.push_back(PortDesc(PortDir::Out, PortData::Cloud));
     return p;
 }
-// 拼接多路输入点云（含法向）为一份输出
+// 按输入顺序拼接非空点云
 ToolOut MergeTool::execute(const ToolIn& in)
 {
     ToolOut out;
@@ -70,11 +115,12 @@ ToolOut MergeTool::execute(const ToolIn& in)
     out.message = msg;
     return out;
 }
-// 新建 MergeTool，并从本实例复制工具实例数据后返回
+// 复制本工具实例
 ToolBase* MergeTool::clone() const
 {
     MergeTool* p = new MergeTool();
     p->copyInstanceDataFrom(*this);
     return p;
 }
-}
+
+}  // namespace Vision

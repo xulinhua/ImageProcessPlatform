@@ -1,6 +1,6 @@
 /**
  * @file PermGate.cpp
- * @brief PermGate 实现
+ * @brief 实现工具参数节点键。权限模块不打开方案
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file VisionLogRunSink.cpp
- * @brief VisionLogRunSink 实现
+ * @brief 实现把运行日志自动写入 VisionLog（debug 类）；不拥有会话，身份由外部刷新
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

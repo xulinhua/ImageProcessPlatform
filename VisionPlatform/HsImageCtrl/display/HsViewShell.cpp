@@ -1,6 +1,6 @@
 /**
  * @file HsViewShell.cpp
- * @brief HsViewShell 实现
+ * @brief 图像 / 点云外层壳。右键切换 2D·3D，不加浮动条
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

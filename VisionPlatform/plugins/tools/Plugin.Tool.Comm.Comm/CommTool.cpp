@@ -1,6 +1,6 @@
 /**
  * @file CommTool.cpp
- * @brief CommTool 实现
+ * @brief 实现通信原语：写寄存器 / 等到位 / 写位姿到寄存器
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

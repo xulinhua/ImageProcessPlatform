@@ -1,6 +1,6 @@
 /**
  * @file JobCanvas.h
- * @brief JobCanvas 声明
+ * @brief 设计态流程画布：节点可拖、端口拖线、连线随节点更新
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

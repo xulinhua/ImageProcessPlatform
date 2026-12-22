@@ -1,6 +1,6 @@
 /**
  * @file ToolRegistry.cpp
- * @brief ToolRegistry 实现
+ * @brief 实现进程内工具原型表。单例在本 DLL 内；create 经 clone 出实例
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

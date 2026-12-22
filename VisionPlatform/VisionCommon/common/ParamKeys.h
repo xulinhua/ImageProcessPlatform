@@ -1,6 +1,6 @@
 /**
  * @file ParamKeys.h
- * @brief ParamKeys 声明
+ * @brief 算法输出 values 中的标准键
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

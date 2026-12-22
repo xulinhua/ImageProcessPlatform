@@ -101,13 +101,13 @@ private:
             const bool operate = m_session->viewerMayOperate(fingerprint());
             if (m_hadOperate && !operate) {
                 OperateMsg release;
-                release.action = Frame::OperateRelease;
+                release.action = static_cast<uint8_t>(Frame::OperateAction::OperateRelease);
                 m_tcp.write("", Messages::packOperate(release, &err), 1000, &err);
                 std::lock_guard<std::mutex> lock(m_mu);
                 m_hadOperate = false;
             }
             if (seq != m_sent && !picture.jpeg.empty() && picture.imageW > 0) {
-                m_tcp.write("", Messages::packPicture(picture, Frame::ChVideo, &err), 1000, &err);
+                m_tcp.write("", Messages::packPicture(picture, static_cast<uint8_t>(Frame::Channel::ChVideo), &err), 1000, &err);
                 m_sent = seq;
             }
             CursorPosMsg cursor = m_session->cursorCopy();
@@ -118,7 +118,7 @@ private:
     void take(const Frame::Packet& packet)
     {
         std::string err;
-        if (packet.type == Frame::TypeHelloAck && packet.channel == Frame::ChControl) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHelloAck) && packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl)) {
             HelloAckMsg ack;
             if (Messages::unpackHelloAck(packet.payload, &ack)) {
                 std::lock_guard<std::mutex> lock(m_mu);
@@ -129,7 +129,7 @@ private:
             }
             return;
         }
-        if (packet.type == Frame::TypeHeartbeat && packet.channel == Frame::ChControl) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHeartbeat) && packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl)) {
             HeartbeatMsg beat;
             if (Messages::unpackHeartbeat(packet.payload, &beat)) {
                 HeartbeatAckMsg ack;
@@ -139,10 +139,10 @@ private:
             }
             return;
         }
-        if (packet.type == Frame::TypeAuthRequest && packet.channel == Frame::ChControl) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeAuthRequest) && packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl)) {
             AuthResultMsg ack;
             ack.code = 0;
-            ack.perms = PermView;
+            ack.perms = static_cast<uint32_t>(RemotePerm::PermView);
             if (m_session->viewerMayOperate(fingerprint())) {
                 ack.perms = m_session->allowMask();
                 std::lock_guard<std::mutex> lock(m_mu);
@@ -151,7 +151,7 @@ private:
             m_tcp.write("", Messages::packAuthResult(ack, &err), 1000, &err);
             return;
         }
-        if (packet.channel == Frame::ChInput && (packet.type == Frame::TypeMouse || packet.type == Frame::TypeKey)) {
+        if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChInput) && (packet.type == static_cast<uint8_t>(Frame::TypeInput::TypeMouse) || packet.type == static_cast<uint8_t>(Frame::TypeInput::TypeKey))) {
             InputMsg input;
             if (Messages::unpackInput(packet.payload, &input)) {
                 m_session->submitViewerInput(fingerprint(), input);

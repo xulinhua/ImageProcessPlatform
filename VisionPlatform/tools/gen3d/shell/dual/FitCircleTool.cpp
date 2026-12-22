@@ -1,6 +1,6 @@
 /**
  * @file FitCircleTool.cpp
- * @brief FitCircleTool 实现
+ * @brief 鎷熷悎鍦?Measure3D 工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

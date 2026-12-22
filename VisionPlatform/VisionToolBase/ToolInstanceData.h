@@ -1,6 +1,6 @@
 /**
  * @file ToolInstanceData.h
- * @brief ToolInstanceData 声明
+ * @brief 工具持有的输入连线（只存两端；权威存盘）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

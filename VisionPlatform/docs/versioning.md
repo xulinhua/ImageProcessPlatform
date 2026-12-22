@@ -2,10 +2,7 @@
 
 ## 软件版本
 
-改 [`VisionCommon/common/VisionVersion.h`](../VisionCommon/common/VisionVersion.h) 中的：
-
-- `VISION_VERSION_MAJOR` / `MINOR` / `PATCH`
-- 宏展开为 `VISION_VERSION_STRING`（如 `1.0.0`）
+改 [`VisionCommon/common/VisionVersion.h`](../VisionCommon/common/VisionVersion.h) 中的 `VISION_VERSION_STRING`（如 `1.0.0`）。软件版本只改这一处。
 
 界面：**帮助 → 版本管理…**（`VersionDialog`，模块/工具明细）；**帮助 → 关于**（`AboutDialog`，品牌/简介/版本摘要/版权）。
 

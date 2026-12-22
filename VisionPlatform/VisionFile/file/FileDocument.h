@@ -1,6 +1,6 @@
 /**
  * @file FileDocument.h
- * @brief FileDocument 声明
+ * @brief 表格写出抽象：表头、行、保存到文件
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

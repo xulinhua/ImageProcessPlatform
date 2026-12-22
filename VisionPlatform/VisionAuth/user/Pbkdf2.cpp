@@ -1,6 +1,6 @@
 /**
  * @file Pbkdf2.cpp
- * @brief Pbkdf2 实现
+ * @brief 实现 HMAC-SHA256，输出 32 字节
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

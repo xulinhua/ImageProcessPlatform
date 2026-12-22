@@ -1,6 +1,6 @@
 /**
  * @file GraphicItem.cpp
- * @brief GraphicItem 实现
+ * @brief 实现一条 HsCommData::Graphic 的场景 Item。区域走行程缓存，不在 paint 里扫弦。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

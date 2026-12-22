@@ -1,6 +1,6 @@
 /**
  * @file AppSettings.h
- * @brief 声明本机设置，保存主题、语言、自动登录、启动与关闭偏好和权限勾选
+ * @brief 本机设置：主题、语言、自动登录、启动/关闭偏好、流程试跑弹窗、权限掩码
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

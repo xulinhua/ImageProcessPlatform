@@ -14,6 +14,7 @@
 #include "RemoteLog.h"
 #include "RemotePaths.h"
 #include "RemotePorts.h"
+#include "RemoteVersion.h"
 #include "RemoteTheme.h"
 #include "StartupSweep.h"
 #include <QApplication>
@@ -27,6 +28,7 @@
 
 namespace {
 
+/** @brief 命令行里是否有这个开关 */
 bool hasArg(int argc, char** argv, const char* key)
 {
     for (int i = 1; i < argc; ++i) {
@@ -37,32 +39,16 @@ bool hasArg(int argc, char** argv, const char* key)
     return false;
 }
 
-/** @brief 管理员右键启动时 cwd 常是 System32，先切回 exe 目录再找 Qt 插件 */
-void fixWorkingDirectory()
-{
-    wchar_t path[MAX_PATH] = {};
-    if (GetModuleFileNameW(nullptr, path, MAX_PATH) == 0) {
-        return;
-    }
-    wchar_t* slash = wcsrchr(path, L'\\');
-    if (!slash) {
-        return;
-    }
-    *slash = L'\0';
-    SetCurrentDirectoryW(path);
-    SetDllDirectoryW(path);
-}
-
 }
 
 int main(int argc, char* argv[])
 {
-    fixWorkingDirectory();
+    Vision::RemotePaths::fixWorkingDirectory();
     Vision::RemotePaths::ensureLayout();
     Vision::RemoteCrash::install("client");
     Vision::RemoteLog::install("client");
     Vision::RemoteCrash::checkpoint("main.enter");
-    Vision::RemoteLog::writef(Vision::RemoteLog::Info, "启动", "被控端启动");
+    Vision::RemoteLog::writef(Vision::RemoteLog::Info, "启动", "被控端启动 %s", REMOTE_VERSION_STRING);
     Vision::RemoteCrash::checkpoint("main.cwd");
     if (hasArg(argc, argv, "--install-service")) {
         std::string err;

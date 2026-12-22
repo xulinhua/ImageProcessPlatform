@@ -1,6 +1,6 @@
 /**
  * @file HsObject.cpp
- * @brief HsObject 实现
+ * @brief 实现图形对象容器。拷贝共享缓冲，clone 才深拷
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

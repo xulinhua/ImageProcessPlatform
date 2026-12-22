@@ -1,6 +1,6 @@
 /**
  * @file HsSystem.cpp
- * @brief HsSystem 实现
+ * @brief 实现全局换算约定。单例，全进程共用
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

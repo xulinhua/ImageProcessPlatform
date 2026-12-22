@@ -1,6 +1,6 @@
 /**
  * @file Json.cpp
- * @brief Json 实现
+ * @brief 实现自研 JSON（C++11）。ClassLib 禁止 QJson。支持 null/bool/number/string/array/object
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

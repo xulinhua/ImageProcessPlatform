@@ -1,6 +1,6 @@
 /**
  * @file UserEditDlg.cpp
- * @brief UserEditDlg 实现
+ * @brief 实现添加或编辑本地用户（登录名、显示名、角色、口令、启用）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file StationCfg.h
- * @brief StationCfg 声明
+ * @brief 工站配方配置：多条 JobCfg、绑定设备与运行界面布局
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

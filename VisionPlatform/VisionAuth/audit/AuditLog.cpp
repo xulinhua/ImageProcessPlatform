@@ -1,6 +1,6 @@
 /**
  * @file AuditLog.cpp
- * @brief AuditLog 实现
+ * @brief 实现追加一条审计（登录、改密、改权限等）。写 logs 目录文本，不弹窗
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file AuthDb.h
- * @brief 声明权限库访问，读写用户账号和各角色权限
+ * @brief 权限库。users 只放账号，perm 按角色和权限各一行
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

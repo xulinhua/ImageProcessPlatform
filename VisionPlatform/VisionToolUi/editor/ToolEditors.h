@@ -1,6 +1,6 @@
 /**
  * @file ToolEditors.h
- * @brief 工具参数页工厂声明
+ * @brief 按工具种类创建参数页
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file GeomOps.cpp
- * @brief GeomOps 实现
+ * @brief 实现兼容旧包含路径，二维几何运算已并入 Geom.h
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

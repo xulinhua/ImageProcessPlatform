@@ -1,6 +1,6 @@
 /**
  * @file ChangePwdDlg.cpp
- * @brief ChangePwdDlg 实现
+ * @brief 实现修改口令或管理员重置口令。口令可为空
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

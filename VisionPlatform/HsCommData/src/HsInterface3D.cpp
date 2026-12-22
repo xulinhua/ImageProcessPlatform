@@ -1,6 +1,6 @@
 /**
  * @file HsInterface3D.cpp
- * @brief HsInterface3D 实现
+ * @brief 实现三维自由函数。点、位姿以及以后的三维自由函数放这里
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

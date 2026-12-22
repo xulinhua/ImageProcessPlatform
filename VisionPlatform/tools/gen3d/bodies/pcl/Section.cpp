@@ -1,6 +1,6 @@
 /**
  * @file Section.cpp
- * @brief Section 实现
+ * @brief 实现 平面截取点云截面（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

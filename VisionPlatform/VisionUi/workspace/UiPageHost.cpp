@@ -1,6 +1,6 @@
 /**
  * @file UiPageHost.cpp
- * @brief UiPageHost 实现
+ * @brief 实现运行态自定义 UI 宿主
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

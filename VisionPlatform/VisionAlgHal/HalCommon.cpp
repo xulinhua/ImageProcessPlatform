@@ -1,6 +1,6 @@
 /**
  * @file HalCommon.cpp
- * @brief HalCommon 实现
+ * @brief 实现 Halcon 形态学兼容头（转发 HalOps）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

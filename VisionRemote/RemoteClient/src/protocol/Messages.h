@@ -44,19 +44,19 @@ public:
 };
 
 /** @brief 会话权限位，可按位或 */
-enum RemotePerm {
+enum class RemotePerm : uint32_t {
     PermView = 1 << 0,          ///< 观看（必有）
     PermOperate = 1 << 1,       ///< 键鼠操作
     PermClipboard = 1 << 2,     ///< 剪贴板
     PermFile = 1 << 3,          ///< 文件
     PermPower = 1 << 4,         ///< 电源
     PermPrivacy = 1 << 5,       ///< 隐私屏
-    PermDefaultRequest = PermView | PermOperate,
-    PermAll = PermView | PermOperate | PermClipboard | PermFile | PermPower | PermPrivacy
+    PermDefaultRequest = static_cast<uint32_t>(PermView) | static_cast<uint32_t>(PermOperate),
+    PermAll = static_cast<uint32_t>(PermView) | static_cast<uint32_t>(PermOperate) | static_cast<uint32_t>(PermClipboard) | static_cast<uint32_t>(PermFile) | static_cast<uint32_t>(PermPower) | static_cast<uint32_t>(PermPrivacy)
 };
 
 /** @brief 认证方式 */
-enum AuthMethod {
+enum class AuthMethod : uint8_t {
     AuthMethodCode = 1,         ///< 一次性验证码
     AuthMethodPassword = 2,     ///< 无人值守密码（挑战应答）
     AuthMethodTrusted = 3,      ///< 信任设备指纹
@@ -95,7 +95,7 @@ struct ConfigMsg {
 };
 
 /**
- * @brief Hello 的业务应答（TypeHelloAck），不是 TCP ACK，也不置帧头 FlagAck
+ * @brief Hello 的业务应答（Frame::Type::TypeHelloAck），不是 TCP ACK，也不置帧头 Frame::Flag::FlagAck
  * @note code：1 接受等；fingerprint 为控制端证书指纹
  */
 struct HelloAckMsg {
@@ -114,7 +114,7 @@ struct AuthRequestMsg {
     uint32_t perms;             ///< 申请的权限位
     std::string token;          ///< 验证码明文，或密码挑战应答十六进制，或空（信任设备）
     std::string challenge;      ///< 被控端下发的挑战（密码方式时控制端带回应答）；首次可空由被控生成
-    AuthRequestMsg() : method(AuthMethodTrusted), perms(PermDefaultRequest) {}
+    AuthRequestMsg() : method(static_cast<uint8_t>(AuthMethod::AuthMethodTrusted)), perms(static_cast<uint32_t>(RemotePerm::PermDefaultRequest)) {}
 };
 
 /**
@@ -131,14 +131,14 @@ struct AuthResultMsg {
     AuthResultMsg() : code(1), perms(0), triesLeft(0), lockSec(0) {}
 };
 
-/** @brief 心跳请求（TypeHeartbeat） */
+/** @brief 心跳请求（Frame::Type::TypeHeartbeat） */
 struct HeartbeatMsg {
     uint64_t ms;                ///< 发送方本地时钟毫秒
     HeartbeatMsg() : ms(0) {}
 };
 
 /**
- * @brief 心跳业务应答（TypeHeartbeatAck），用于算 RTT；非 TCP ACK / FlagAck
+ * @brief 心跳业务应答（Frame::Type::TypeHeartbeatAck），用于算 RTT；非 TCP ACK / Frame::Flag::FlagAck
  */
 struct HeartbeatAckMsg {
     uint64_t peerMs;            ///< 对端心跳里带来的 ms（原样回）
@@ -207,7 +207,7 @@ struct CursorShapeMsg {
 };
 
 struct InputMsg {
-    enum Action {
+    enum class Action : uint8_t {
         ActionLegacy = 0,
         ActionMove = 1,
         ActionPress = 2,
@@ -220,17 +220,17 @@ struct InputMsg {
     uint16_t vk;
     uint8_t down;
     uint8_t action;
-    InputMsg() : x(0), y(0), buttons(0), wheel(0), vk(0), down(0), action(ActionLegacy) {}
+    InputMsg() : x(0), y(0), buttons(0), wheel(0), vk(0), down(0), action(static_cast<uint8_t>(InputMsg::Action::ActionLegacy)) {}
 };
 
 struct OperateMsg {
     uint8_t action;             ///< OperateAction
     std::string who;            ///< 交接目标的证书指纹，其他动作为空
-    OperateMsg() : action(Frame::OperateRequest) {}
+    OperateMsg() : action(static_cast<uint8_t>(Frame::OperateAction::OperateRequest)) {}
 };
 
 struct SpecialMsg {
-    enum Kind {
+    enum class Kind : uint8_t {
         KindCad = 1,            ///< Ctrl+Alt+Del
         KindWin = 2,
         KindAltTab = 3,
@@ -238,7 +238,7 @@ struct SpecialMsg {
         KindProcessList = 5     ///< 请求被控端进程列表（回 SysInfo，前缀 PROCESSES\n）
     };
     uint8_t kind;
-    SpecialMsg() : kind(KindCad) {}
+    SpecialMsg() : kind(static_cast<uint8_t>(SpecialMsg::Kind::KindCad)) {}
 };
 
 /**
@@ -253,7 +253,7 @@ public:
     /** @brief 拆 Hello */
     static bool unpackHello(const CommBytes& payload, HelloMsg* msg);
 
-    /** @brief 打包 Hello 业务应答（TypeHelloAck） */
+    /** @brief 打包 Hello 业务应答（Frame::Type::TypeHelloAck） */
     static CommBytes packHelloAck(const HelloAckMsg& msg, std::string* err);
     /** @brief 拆 Hello 业务应答 */
     static bool unpackHelloAck(const CommBytes& payload, HelloAckMsg* msg);
@@ -273,12 +273,12 @@ public:
     /** @brief 拆心跳 */
     static bool unpackHeartbeat(const CommBytes& payload, HeartbeatMsg* msg);
 
-    /** @brief 打包心跳业务应答（TypeHeartbeatAck，供 RTT） */
+    /** @brief 打包心跳业务应答（Frame::Type::TypeHeartbeatAck，供 RTT） */
     static CommBytes packHeartbeatAck(const HeartbeatAckMsg& msg, std::string* err);
     /** @brief 拆心跳业务应答 */
     static bool unpackHeartbeatAck(const CommBytes& payload, HeartbeatAckMsg* msg);
 
-    /** @brief 画面走视频通道。channel 为 ChVideo（主）或 ChThumb（子），负载为 JPEG */
+    /** @brief 画面走视频通道。channel 为 Frame::Channel::ChVideo（主）或 Frame::Channel::ChThumb（子），负载为 JPEG */
     static CommBytes packPicture(const PictureMsg& msg, std::string* err);
     static CommBytes packPicture(const PictureMsg& msg, uint8_t channel, std::string* err);
     /** @brief 拆画面。编码在负载里，不看通道 */
@@ -369,8 +369,8 @@ public:
     static bool unpackFileOpen(const CommBytes& payload, uint32_t* id, uint8_t* pull, std::string* path, uint64_t* size,
         std::string* sha256 = 0, uint64_t* resume = 0);
     /**
-     * @brief 打包文件块业务确认（TypeFileAck）：offset 为已收字节，驱动流控/续传
-     * @note 与帧头 FlagAck、TCP ACK 无关
+     * @brief 打包文件块业务确认（Frame::TypeFile::TypeFileAck）：offset 为已收字节，驱动流控/续传
+     * @note 与帧头 Frame::Flag::FlagAck、TCP ACK 无关
      */
     static CommBytes packFileAck(uint32_t id, uint64_t offset, std::string* err);
     /** @brief 拆文件块业务确认 */

@@ -1,6 +1,6 @@
 /**
  * @file Job.h
- * @brief Job 声明
+ * @brief 流程综合体：配置 + 运行态 + 执行（可独立于工站试跑）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

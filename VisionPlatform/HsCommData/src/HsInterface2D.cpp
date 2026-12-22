@@ -1,6 +1,6 @@
 /**
  * @file HsInterface2D.cpp
- * @brief HsInterface2D 实现
+ * @brief 实现与维数无关以及平面上的自由函数。角度、长度、容差在这里，以后的平面自由函数也放这里
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

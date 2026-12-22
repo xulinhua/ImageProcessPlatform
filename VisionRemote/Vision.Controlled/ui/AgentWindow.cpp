@@ -1056,21 +1056,21 @@ void AgentWindow::applyPolicy()
         trusted.push_back(m_trusted.at(i).toUtf8().constData());
     }
     m_session.setPolicy(m_confirm, trusted, m_lockOnEnd->isChecked());
-    uint32_t allowMask = PermView;
+    uint32_t allowMask = static_cast<uint32_t>(RemotePerm::PermView);
     if (!m_allowOp || m_allowOp->isChecked()) {
-        allowMask |= PermOperate;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermOperate);
     }
     if (!m_allowClip || m_allowClip->isChecked()) {
-        allowMask |= PermClipboard;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermClipboard);
     }
     if (!m_allowFile || m_allowFile->isChecked()) {
-        allowMask |= PermFile;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermFile);
     }
     if (!m_allowPower || m_allowPower->isChecked()) {
-        allowMask |= PermPower;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermPower);
     }
     if (!m_allowPrivacy || m_allowPrivacy->isChecked()) {
-        allowMask |= PermPrivacy;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermPrivacy);
     }
     m_session.setAllow(allowMask);
     m_session.setAllowHighest(m_allowHighest && m_allowHighest->isChecked());
@@ -1462,21 +1462,21 @@ void AgentWindow::apply()
         trusted.push_back(m_trusted.at(i).toUtf8().constData());
     }
     m_session.setPolicy(m_confirm, trusted, m_lockOnEnd->isChecked());
-    uint32_t allowMask = PermView;
+    uint32_t allowMask = static_cast<uint32_t>(RemotePerm::PermView);
     if (!m_allowOp || m_allowOp->isChecked()) {
-        allowMask |= PermOperate;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermOperate);
     }
     if (!m_allowClip || m_allowClip->isChecked()) {
-        allowMask |= PermClipboard;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermClipboard);
     }
     if (!m_allowFile || m_allowFile->isChecked()) {
-        allowMask |= PermFile;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermFile);
     }
     if (!m_allowPower || m_allowPower->isChecked()) {
-        allowMask |= PermPower;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermPower);
     }
     if (!m_allowPrivacy || m_allowPrivacy->isChecked()) {
-        allowMask |= PermPrivacy;
+        allowMask |= static_cast<uint32_t>(RemotePerm::PermPrivacy);
     }
     m_session.setAllow(allowMask);
     m_session.setAllowHighest(m_allowHighest && m_allowHighest->isChecked());

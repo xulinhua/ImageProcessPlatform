@@ -1,6 +1,6 @@
 /**
  * @file Open3dNdt.cpp
- * @brief Open3dNdt 实现
+ * @brief 实现 NDT 点云定位（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

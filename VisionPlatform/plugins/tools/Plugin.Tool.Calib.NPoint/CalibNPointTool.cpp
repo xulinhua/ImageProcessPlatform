@@ -1,6 +1,6 @@
 /**
  * @file CalibNPointTool.cpp
- * @brief CalibNPointTool 实现
+ * @brief 实现九点标定。学习时按点表拟合平面映射
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

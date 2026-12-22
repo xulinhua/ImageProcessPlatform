@@ -209,7 +209,7 @@ QWidget* SessionWindow::buildToolbar()
     QPushButton* cad = RemoteTheme::button("Ctrl+Alt+Del", "keyboard", 0, bar);
     QObject::connect(cad, &QPushButton::clicked, [this]() {
         if (m_online && m_tile.operating) {
-            m_session->sendSpecial(m_tile.peerId, SpecialMsg::KindCad);
+            m_session->sendSpecial(m_tile.peerId, static_cast<uint8_t>(SpecialMsg::Kind::KindCad));
         }
     });
     m_win = RemoteTheme::button(QString(), "win", "icon", bar);
@@ -324,7 +324,7 @@ QWidget* SessionWindow::buildToolbar()
     QObject::connect(m_shot, &QPushButton::clicked, [this]() { takeShot(); });
     QObject::connect(printScr, &QPushButton::clicked, [this]() {
         if (m_online && m_tile.operating) {
-            m_session->sendSpecial(m_tile.peerId, SpecialMsg::KindPrintScreen);
+            m_session->sendSpecial(m_tile.peerId, static_cast<uint8_t>(SpecialMsg::Kind::KindPrintScreen));
             addEvent(QString::fromUtf8("已发送 PrintScreen"));
         } else {
             flash(QString::fromUtf8("需要在线并持有操作权"));
@@ -490,7 +490,7 @@ QWidget* SessionWindow::buildPanel()
         if (!m_online || !m_session) {
             return;
         }
-        m_session->sendSpecial(m_tile.peerId, SpecialMsg::KindProcessList);
+        m_session->sendSpecial(m_tile.peerId, static_cast<uint8_t>(SpecialMsg::Kind::KindProcessList));
         addEvent(QString::fromUtf8("已请求进程列表"));
     });
     QLabel* link = addInfo(grid, 13, QString::fromUtf8("连接"));
@@ -801,7 +801,7 @@ void SessionWindow::requestOperate()
         return;
     }
     if (m_highestPrivilege) {
-        m_session->requestOperate(m_tile.peerId, AuthMethodHighest, std::string());
+        m_session->requestOperate(m_tile.peerId, static_cast<uint8_t>(AuthMethod::AuthMethodHighest), std::string());
         if (m_audit) {
             m_audit->add("operate.highest", m_name, QString::fromUtf8(m_tile.deviceId.c_str()),
                 QString::fromUtf8(m_tile.address.c_str()), QString::fromUtf8("最高权限申请操作"));
@@ -841,11 +841,11 @@ void SessionWindow::requestOperate()
     if (dialog.exec() != QDialog::Accepted) {
         return;
     }
-    uint8_t method = AuthMethodCode;
+    uint8_t method = static_cast<uint8_t>(AuthMethod::AuthMethodCode);
     if (byPass->isChecked()) {
-        method = AuthMethodPassword;
+        method = static_cast<uint8_t>(AuthMethod::AuthMethodPassword);
     } else if (byTrust->isChecked()) {
-        method = AuthMethodTrusted;
+        method = static_cast<uint8_t>(AuthMethod::AuthMethodTrusted);
     }
     m_session->requestOperate(m_tile.peerId, method, token->text().trimmed().toUtf8().constData());
 }
@@ -1077,7 +1077,7 @@ void SessionWindow::refresh(const ControlSession::Tile* tile, const QString& nam
                             return;
                         }
                         OperateMsg op;
-                        op.action = Frame::OperateHandoff;
+                        op.action = static_cast<uint8_t>(Frame::OperateAction::OperateHandoff);
                         op.who = fp.toUtf8().constData();
                         std::string err;
                         m_session->post(m_tile.peerId, Messages::packOperate(op, &err));

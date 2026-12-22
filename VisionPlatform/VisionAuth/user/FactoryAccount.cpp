@@ -1,6 +1,6 @@
 /**
  * @file FactoryAccount.cpp
- * @brief FactoryAccount 实现
+ * @brief 实现厂家账号。用户名和口令写在代码里，不进用户表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

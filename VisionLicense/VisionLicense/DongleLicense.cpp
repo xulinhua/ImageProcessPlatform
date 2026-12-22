@@ -13,12 +13,12 @@ namespace Vision {
 
 LicenseReason DongleLicense::open()
 {
-    return LicenseNotAttached;
+    return LicenseReason::LicenseNotAttached;
 }
 
 LicenseReason DongleLicense::poll()
 {
-    return LicenseNotAttached;
+    return LicenseReason::LicenseNotAttached;
 }
 
 LicenseInfo DongleLicense::describe() const

@@ -1,6 +1,6 @@
 /**
  * @file PortTypes.h
- * @brief PortTypes 声明
+ * @brief 端口槽位：方向、数据类型、口名
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

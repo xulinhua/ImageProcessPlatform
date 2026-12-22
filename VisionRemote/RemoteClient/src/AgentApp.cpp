@@ -355,11 +355,11 @@ void AgentApp::tune(uint16_t fps, uint8_t quality, uint16_t longEdge, bool thumb
 void AgentApp::handle(const Frame::Packet& packet)
 {
     std::string err;
-    if (packet.channel == Frame::ChControl) {
-        if (packet.type == Frame::TypeHelloAck) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl)) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHelloAck)) {
             return;
         }
-        if (packet.type == Frame::TypeHeartbeat) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHeartbeat)) {
             HeartbeatMsg beat;
             if (!Messages::unpackHeartbeat(packet.payload, &beat)) {
                 return;
@@ -370,7 +370,7 @@ void AgentApp::handle(const Frame::Packet& packet)
             sendPacked(Messages::packHeartbeatAck(ack, &err));
             return;
         }
-        if (packet.type == Frame::TypeSubscribe) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeSubscribe)) {
             SubscribeMsg sub;
             if (!Messages::unpackSubscribe(packet.payload, &sub)) {
                 return;
@@ -392,14 +392,14 @@ void AgentApp::handle(const Frame::Packet& packet)
             note((m_mainOn || m_thumbOn) ? "已连接 · 正在送画面" : "已连接 · 等待画面订阅");
             return;
         }
-        if (packet.type == Frame::TypeConfig) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeConfig)) {
             ConfigMsg cfg;
             if (Messages::unpackConfig(packet.payload, &cfg)) {
                 applyConfig(cfg);
             }
             return;
         }
-        if (packet.type == Frame::TypeAuthRequest) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeAuthRequest)) {
             // 这一版不弹确认、不核对验证码。中控台最高权限和普通申请都直接同意。
             AuthRequestMsg req;
             if (!Messages::unpackAuthRequest(packet.payload, &req)) {
@@ -407,34 +407,34 @@ void AgentApp::handle(const Frame::Packet& packet)
             }
             AuthResultMsg result;
             result.code = 0;
-            result.perms = req.perms ? req.perms : static_cast<uint32_t>(PermDefaultRequest);
+            result.perms = req.perms ? req.perms : static_cast<uint32_t>(RemotePerm::PermDefaultRequest));
             m_perms = result.perms;
-            m_operating = (result.perms & PermOperate) != 0;
+            m_operating = (result.perms & static_cast<uint32_t>(RemotePerm::PermOperate)) != 0;
             sendPacked(Messages::packAuthResult(result, &err));
             refreshCode();
             return;
         }
-        if (packet.type == Frame::TypeOperate) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeOperate)) {
             OperateMsg op;
             if (!Messages::unpackOperate(packet.payload, &op)) {
                 return;
             }
-            m_operating = op.action != Frame::OperateRelease;
+            m_operating = op.action != static_cast<uint8_t>(Frame::OperateAction::OperateRelease);
             return;
         }
-        if (packet.type == Frame::TypeBye) {
+        if (packet.type == static_cast<uint8_t>(Frame::Type::TypeBye)) {
             m_link.close();
         }
         return;
     }
-    if (packet.channel == Frame::ChInput && m_operating) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChInput) && m_operating) {
         InputMsg input;
         if (m_imageW > 0 && m_imageH > 0 && Messages::unpackInput(packet.payload, &input)) {
             m_desk.inject(input, m_imageW, m_imageH);
         }
         return;
     }
-    if (packet.channel == Frame::ChChat && packet.type == Frame::TypeChatText) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChChat) && packet.type == static_cast<uint8_t>(Frame::TypeChat::TypeChatText)) {
         std::string name;
         std::string text;
         uint8_t kind = 0;
@@ -443,9 +443,9 @@ void AgentApp::handle(const Frame::Packet& packet)
         }
         return;
     }
-    if (packet.channel == Frame::ChFile) {
-        const bool allow = m_operating && (m_perms & PermFile) != 0;
-        const char* deny = (m_perms & PermFile) == 0 ? "未允许文件" : "需要操作权";
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChFile)) {
+        const bool allow = m_operating && (m_perms & static_cast<uint32_t>(RemotePerm::PermFile)) != 0;
+        const char* deny = (m_perms & static_cast<uint32_t>(RemotePerm::PermFile)) == 0 ? "未允许文件" : "需要操作权";
         flushFile(m_files.take(packet, allow, deny));
     }
 }
@@ -482,7 +482,7 @@ void AgentApp::sendPictures()
                 picture.jpeg.swap(jpeg);
                 bool sentMain = false;
                 if (m_mainOn) {
-                    sentMain = sendPacked(Messages::packPicture(picture, Frame::ChVideo, &err));
+                    sentMain = sendPacked(Messages::packPicture(picture, static_cast<uint8_t>(Frame::Channel::ChVideo), &err));
                     if (sentMain && picture.codec == 1) {
                         showPreview(picture.jpeg, w, h);
                     }
@@ -500,7 +500,7 @@ void AgentApp::sendPictures()
                             picture.jpeg.swap(thumb);
                         }
                     }
-                    sendPacked(Messages::packPicture(picture, Frame::ChThumb, &err));
+                    sendPacked(Messages::packPicture(picture, static_cast<uint8_t>(Frame::Channel::ChThumb), &err));
                     if (!sentMain) {
                         showPreview(picture.jpeg, static_cast<int>(picture.imageW), static_cast<int>(picture.imageH));
                     }

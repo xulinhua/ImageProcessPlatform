@@ -1,6 +1,6 @@
 /**
  * @file Color.cpp
- * @brief Color 实现
+ * @brief 实现颜色。RGBA，几何本身不带颜色
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

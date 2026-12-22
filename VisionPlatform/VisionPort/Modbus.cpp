@@ -1,6 +1,6 @@
 /**
  * @file Modbus.cpp
- * @brief Modbus 实现
+ * @brief 实现从站。后台收请求并应答，映像可被本机读写
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file CalibMgr.cpp
- * @brief CalibMgr 实现
+ * @brief 实现标定管理。进程内单例，按相机保存参数和结果
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

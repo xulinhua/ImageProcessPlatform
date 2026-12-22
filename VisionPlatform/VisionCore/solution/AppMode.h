@@ -1,6 +1,6 @@
 /**
  * @file AppMode.h
- * @brief AppMode 声明
+ * @brief 应用模式：设计态 / 运行态 / 复检态
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

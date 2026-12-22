@@ -1,6 +1,6 @@
 /**
  * @file TextEncoding.cpp
- * @brief TextEncoding 实现
+ * @brief 实现 UTF-8路径转宽字符，供 CreateFileW / _wfopen
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

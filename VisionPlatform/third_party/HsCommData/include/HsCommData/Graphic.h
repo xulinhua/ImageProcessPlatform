@@ -1,6 +1,6 @@
 /**
  * @file Graphic.h
- * @brief Graphic头文件
+ * @brief 一条叠加或 ROI。本类不负责往屏幕上画
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

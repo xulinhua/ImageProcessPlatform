@@ -1,6 +1,6 @@
 /**
  * @file Theme.cpp
- * @brief Theme 实现
+ * @brief 实现当前默认档（浅色工业）的全局 QSS
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file StationEnums.cpp
- * @brief 工站与硬件枚举显示名与持久化字符串
+ * @brief 实现硬件设备种类（方案级台账顶层三类）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file Shape3.cpp
- * @brief Shape3 实现
+ * @brief 实现三维线段，端点 a 到 b。不是无限直线
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

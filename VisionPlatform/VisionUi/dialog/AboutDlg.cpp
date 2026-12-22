@@ -1,6 +1,6 @@
 /**
  * @file AboutDlg.cpp
- * @brief AboutDlg 实现
+ * @brief 实现关于：品牌、简介、版本摘要与版权（详细版本见「版本管理」）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

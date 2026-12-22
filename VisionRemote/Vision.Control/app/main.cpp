@@ -13,6 +13,7 @@
 #include "RemoteLog.h"
 #include "RemotePaths.h"
 #include "RemotePorts.h"
+#include "RemoteVersion.h"
 #include "RemoteTheme.h"
 #include "StartupSweep.h"
 #include <vector>
@@ -21,22 +22,6 @@
 #include <windows.h>
 
 namespace {
-
-/** @brief 管理员右键启动时 cwd 常是 System32，先切回 exe 目录再找 Qt 插件 */
-void fixWorkingDirectory()
-{
-    wchar_t path[MAX_PATH] = {};
-    if (GetModuleFileNameW(nullptr, path, MAX_PATH) == 0) {
-        return;
-    }
-    wchar_t* slash = wcsrchr(path, L'\\');
-    if (!slash) {
-        return;
-    }
-    *slash = L'\0';
-    SetCurrentDirectoryW(path);
-    SetDllDirectoryW(path);
-}
 
 /** @brief 把已在跑的中控台主窗拉到前台（含最小化、托盘隐藏后仍有 HWND 的情况） */
 void activateRunningControl()
@@ -72,12 +57,12 @@ HANDLE takeControlMutex(bool* already)
 
 int main(int argc, char* argv[])
 {
-    fixWorkingDirectory();
+    Vision::RemotePaths::fixWorkingDirectory();
     Vision::RemotePaths::ensureLayout();
     Vision::RemoteCrash::install("master");
     Vision::RemoteLog::install("master");
     Vision::RemoteCrash::checkpoint("main.enter");
-    Vision::RemoteLog::writef(Vision::RemoteLog::Info, "启动", "中控台启动");
+    Vision::RemoteLog::writef(Vision::RemoteLog::Info, "启动", "中控台启动 %s", REMOTE_VERSION_STRING);
     Vision::RemoteCrash::checkpoint("main.cwd");
     HMODULE user = GetModuleHandleW(L"user32.dll");
     typedef BOOL (WINAPI *SetDpiContext)(HANDLE);

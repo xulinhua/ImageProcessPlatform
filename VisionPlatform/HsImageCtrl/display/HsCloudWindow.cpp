@@ -1,6 +1,6 @@
 /**
  * @file HsCloudWindow.cpp
- * @brief HsCloudWindow 实现。点云 VBO + 轨道球；形状线框
+ * @brief 点云 VBO + 轨道球；形状线框
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

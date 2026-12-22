@@ -1,6 +1,6 @@
 /**
  * @file SqliteDatabase.cpp
- * @brief SqliteDatabase实现
+ * @brief 实现 IDatabase 的 SQLite 实现（WAL、忙等待超时）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file AuthMgr.cpp
- * @brief AuthMgr 实现
+ * @brief 实现内存用户库。持久化走 AuthDb，本类不直接访问数据库
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

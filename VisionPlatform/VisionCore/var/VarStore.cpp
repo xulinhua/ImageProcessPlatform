@@ -1,6 +1,6 @@
 /**
  * @file VarStore.cpp
- * @brief VarStore 实现
+ * @brief 实现方案级全局变量表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

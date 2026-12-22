@@ -1,6 +1,6 @@
 /**
  * @file Mask.cpp
- * @brief Mask 实现
+ * @brief 实现与底图同尺寸的 8bit 掩码。像素 0 为透明，不含颜色
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

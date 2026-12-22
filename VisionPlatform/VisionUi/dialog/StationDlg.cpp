@@ -1,6 +1,6 @@
 /**
  * @file StationDlg.cpp
- * @brief StationDlg 实现
+ * @brief 实现单工站配置：名称、编号、编排、超时、绑定设备、JobCfg 列表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

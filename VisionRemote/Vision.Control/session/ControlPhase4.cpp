@@ -192,20 +192,20 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
     if (!machine) {
         return false;
     }
-    if (packet.channel == Frame::ChClip) {
-        if (packet.type == Frame::TypeClipText) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChClip)) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeClip::TypeClipText)) {
             std::string text;
             if (Messages::unpackClipText(packet.payload, &text)) {
                 machine->tile.clipText = text;
                 machine->tile.clipSeq += 1;
             }
-        } else if (packet.type == Frame::TypeClipImage) {
+        } else if (packet.type == static_cast<uint8_t>(Frame::TypeClip::TypeClipImage)) {
             CommBytes png;
             if (Messages::unpackClipImage(packet.payload, &png)) {
                 machine->tile.clipPng.swap(png);
                 machine->tile.clipSeq += 1;
             }
-        } else if (packet.type == Frame::TypeClipFiles) {
+        } else if (packet.type == static_cast<uint8_t>(Frame::TypeClip::TypeClipFiles)) {
             std::string paths;
             if (Messages::unpackClipFiles(packet.payload, &paths)) {
                 machine->tile.clipFiles = paths;
@@ -216,7 +216,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.channel == Frame::ChChat && packet.type == Frame::TypeChatText) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChChat) && packet.type == static_cast<uint8_t>(Frame::TypeChat::TypeChatText)) {
         std::string name;
         std::string text;
         if (Messages::unpackChat(packet.payload, &name, &text)) {
@@ -225,7 +225,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.channel == Frame::ChControl && packet.type == Frame::TypeViewers) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl) && packet.type == static_cast<uint8_t>(Frame::Type::TypeViewers)) {
         std::string listing;
         if (Messages::unpackViewers(packet.payload, &listing) && listing != machine->tile.viewers) {
             machine->tile.viewers = listing;
@@ -233,18 +233,18 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.channel == Frame::ChControl && packet.type == Frame::TypeSysInfo) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl) && packet.type == static_cast<uint8_t>(Frame::Type::TypeSysInfo)) {
         std::string text;
         if (Messages::unpackSysInfo(packet.payload, &text)) {
             fillStation(&machine->tile, text);
         }
         return true;
     }
-    if (packet.channel != Frame::ChFile) {
+    if (packet.channel != static_cast<uint8_t>(Frame::Channel::ChFile)) {
         return false;
     }
     // 被控端发起的列目录 / 建目录 / 打开文件：中控台当服务端
-    if (packet.type == Frame::TypeListDir) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeListDir)) {
         std::string path;
         if (Messages::unpackListDir(packet.payload, &path)) {
             std::string err;
@@ -252,7 +252,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.type == Frame::TypeMkDir) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeMkDir)) {
         uint32_t id = 0;
         std::string path;
         if (Messages::unpackMkDir(packet.payload, &id, &path)) {
@@ -262,7 +262,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.type == Frame::TypeFileOpen) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileOpen)) {
         uint32_t id = 0;
         uint8_t pull = 0;
         std::string path;
@@ -328,7 +328,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.type == Frame::TypeDirEntries) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeDirEntries)) {
         std::string listing;
         if (Messages::unpackDirEntries(packet.payload, &listing)) {
             machine->tile.dirList = listing;
@@ -336,7 +336,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.type == Frame::TypeFileChunk) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileChunk)) {
         uint32_t id = 0;
         uint32_t offset = 0;
         CommBytes data;
@@ -365,7 +365,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.type == Frame::TypeFileAck) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileAck)) {
         uint32_t id = 0;
         uint64_t offset = 0;
         if (Messages::unpackFileAck(packet.payload, &id, &offset) && id == machine->upId && machine->upOn) {
@@ -379,7 +379,7 @@ bool ControlSession::takePhase4(Machine* machine, const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.type == Frame::TypeFileDone) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileDone)) {
         uint32_t id = 0;
         uint8_t ok = 0;
         std::string note;

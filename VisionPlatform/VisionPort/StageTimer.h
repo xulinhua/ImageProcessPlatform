@@ -1,6 +1,6 @@
 /**
  * @file StageTimer.h
- * @brief StageTimer 声明
+ * @brief 高精度多段计时。用 QPC，可同时开多段，也可串行切段
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

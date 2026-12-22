@@ -840,7 +840,7 @@ void ControlWindow::trackTiles(const std::vector<ControlSession::Tile>& tiles)
         }
         // 最高权限：刚连上且未操作时自动申请满权限；本轮在线只试一次，手动释放后不重申
         if (online && !operating && !seen.highestTried && !tile.peerId.empty() && highestForDevice(it->first)) {
-            m_session.requestOperate(tile.peerId, AuthMethodHighest, std::string());
+            m_session.requestOperate(tile.peerId, static_cast<uint8_t>(AuthMethod::AuthMethodHighest), std::string());
             seen.highestTried = true;
             m_audit.add("operate.highest", name, id, address, QString::fromUtf8("连上自动最高权限"));
         }

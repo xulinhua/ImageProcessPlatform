@@ -1,6 +1,6 @@
 /**
  * @file StationRuntimePanel.h
- * @brief StationRuntimePanel 声明
+ * @brief 单工站运行面板：图像网格、产量卡、结果历史（不含全局开始/停止）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

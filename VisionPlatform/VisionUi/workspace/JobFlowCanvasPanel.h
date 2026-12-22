@@ -1,6 +1,6 @@
 /**
  * @file JobFlowCanvasPanel.h
- * @brief JobFlowCanvasPanel 声明
+ * @brief 流程画布面板：JobCanvas + 提示 + 连线/断线/节点坐标写回（主页与流程编辑共用）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

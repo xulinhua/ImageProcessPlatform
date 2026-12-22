@@ -1,6 +1,6 @@
 /**
  * @file JudgeTool.cpp
- * @brief JudgeTool 实现
+ * @brief 实现汇总上游 OK/NG，或按引用字段做数值判定
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

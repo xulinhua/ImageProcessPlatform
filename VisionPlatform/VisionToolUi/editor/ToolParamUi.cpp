@@ -1,6 +1,6 @@
 /**
  * @file ToolParamUi.cpp
- * @brief ToolParamUi 实现
+ * @brief 实现参数页根样式（objectName=toolDebugParam）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

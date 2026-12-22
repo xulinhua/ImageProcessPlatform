@@ -1,6 +1,6 @@
 /**
  * @file CommMgr.cpp
- * @brief CommMgr 实现
+ * @brief 实现通信通道管理。按台账创建传输，Modbus 主从挂在通道上
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

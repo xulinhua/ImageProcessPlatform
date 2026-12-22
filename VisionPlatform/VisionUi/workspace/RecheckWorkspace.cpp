@@ -1,6 +1,6 @@
 /**
  * @file RecheckWorkspace.cpp
- * @brief RecheckWorkspace 实现
+ * @brief 实现复检页：选文件夹与流程，批量跑图，表格浏览，点选看详情
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

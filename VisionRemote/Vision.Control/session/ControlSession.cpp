@@ -271,9 +271,9 @@ void ControlSession::adoptHello(const std::string& peerId, const HelloMsg& hello
     current.tile.operating = false;
     std::map<std::string, std::string>::iterator pending = m_accessCodes.find(hello.deviceId);
     if (pending != m_accessCodes.end()) {
-        current.auth.method = AuthMethodCode;
+        current.auth.method = static_cast<uint8_t>(AuthMethod::AuthMethodCode);
         current.auth.token = pending->second;
-        current.auth.perms = PermDefaultRequest;
+        current.auth.perms = static_cast<uint32_t>(RemotePerm::PermDefaultRequest);
         current.wantAuth = true;
         current.tile.hint = "正在核对验证码…";
         m_accessCodes.erase(pending);
@@ -299,17 +299,17 @@ void ControlSession::requestOperate(const std::string& peerId, uint8_t method, c
     machine.auth.challenge.clear();
     machine.authRound = 0;
     machine.authSecret.clear();
-    if (method == AuthMethodPassword) {
+    if (method == static_cast<uint8_t>(AuthMethod::AuthMethodPassword)) {
         // 第一次只申请挑战，密码留在本机，等被控端回 salt.nonce 再算应答
         machine.authSecret = token;
         machine.auth.token.clear();
     } else {
         machine.auth.token = token;
     }
-    machine.auth.perms = method == AuthMethodHighest ? PermAll : PermDefaultRequest;
+    machine.auth.perms = method == static_cast<uint8_t>(AuthMethod::AuthMethodHighest) ? static_cast<uint32_t>(RemotePerm::PermAll) : static_cast<uint32_t>(RemotePerm::PermDefaultRequest);
     machine.wantAuth = true;
-    machine.tile.hint = method == AuthMethodHighest ? "最高权限申请操作…"
-        : (method == AuthMethodPassword ? "正在核对密码…" : "正在申请操作…");
+    machine.tile.hint = method == static_cast<uint8_t>(AuthMethod::AuthMethodHighest) ? "最高权限申请操作…"
+        : (method == static_cast<uint8_t>(AuthMethod::AuthMethodPassword) ? "正在核对密码…" : "正在申请操作…");
 }
 
 void ControlSession::pushConfig(const std::string& peerId, const ConfigMsg& cfg)
@@ -486,8 +486,8 @@ void ControlSession::readMain()
                 if (takePhase4(&machine, packet)) {
                     continue;
                 }
-                if (packet.channel == Frame::ChCursor) {
-                    if (packet.type == Frame::TypeCursorShape) {
+                if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChCursor)) {
+                    if (packet.type == static_cast<uint8_t>(Frame::TypeCursor::TypeCursorShape)) {
                         CursorShapeMsg shape;
                         if (Messages::unpackCursorShape(packet.payload, &shape)) {
                             machine.tile.cursorShape.swap(shape.png);
@@ -507,8 +507,8 @@ void ControlSession::readMain()
                     }
                     continue;
                 }
-                if ((packet.channel == Frame::ChVideo || packet.channel == Frame::ChThumb)
-                    && packet.type == Frame::TypeVideoFrame) {
+                if ((packet.channel == static_cast<uint8_t>(Frame::Channel::ChVideo) || packet.channel == static_cast<uint8_t>(Frame::Channel::ChThumb))
+                    && packet.type == static_cast<uint8_t>(Frame::TypeVideo::TypeVideoFrame)) {
                     const uint64_t t0 = RemoteLog::tickMs();
                     machine.tile.bytesRx += packet.payload.size();
                     PictureMsg picture;
@@ -524,7 +524,7 @@ void ControlSession::readMain()
                         continue;
                     }
                     machine.tile.operable = picture.operable != 0;
-                    if (packet.channel == Frame::ChVideo) {
+                    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChVideo)) {
                         machine.tile.imageW = picture.imageW;
                         machine.tile.imageH = picture.imageH;
                         if (machine.tile.codec != picCodec) {
@@ -543,7 +543,7 @@ void ControlSession::readMain()
                         machine.tile.imageW = picture.imageW;
                         machine.tile.imageH = picture.imageH;
                     }
-                    CommBytes* slot = packet.channel == Frame::ChThumb ? &machine.tile.thumb : &machine.tile.jpeg;
+                    CommBytes* slot = packet.channel == static_cast<uint8_t>(Frame::Channel::ChThumb) ? &machine.tile.thumb : &machine.tile.jpeg;
                     const size_t cap = picCodec == 3 ? 12u * 1024u * 1024u
                         : (picCodec == 4 ? 8u * 1024u * 1024u
                         : (picCodec == 2 ? 2u * 1024u * 1024u : 512u * 1024u));
@@ -552,7 +552,7 @@ void ControlSession::readMain()
                     } else {
                         slot->clear();
                     }
-                    if (packet.channel == Frame::ChThumb) {
+                    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChThumb)) {
                         machine.tile.thumbSeq += 1;
                     } else {
                         machine.tile.pictureSeq += 1;
@@ -628,15 +628,15 @@ void ControlSession::readMain()
                             machine.tile.imageH,
                             static_cast<unsigned long long>(machine.tile.pixelsSeq));
                     }
-                } else if (packet.channel != Frame::ChControl) {
+                } else if (packet.channel != static_cast<uint8_t>(Frame::Channel::ChControl)) {
                     continue;
-                } else if (packet.type == Frame::TypeHello) {
+                } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHello)) {
                     HelloMsg hello;
                     if (!Messages::unpackHello(packet.payload, &hello)) {
                         continue;
                     }
                     adoptHello(peer, hello);
-                } else if (packet.type == Frame::TypeHeartbeat) {
+                } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHeartbeat)) {
                     HeartbeatMsg beat;
                     if (!Messages::unpackHeartbeat(packet.payload, &beat)) {
                         continue;
@@ -645,20 +645,20 @@ void ControlSession::readMain()
                     ack.peerMs = beat.ms;
                     ack.selfMs = nowMs();
                     enqueue(&machine, Messages::packHeartbeatAck(ack, &err));
-                } else if (packet.type == Frame::TypeHeartbeatAck) {
+                } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHeartbeatAck)) {
                     HeartbeatAckMsg ack;
                     if (Messages::unpackHeartbeatAck(packet.payload, &ack) && ack.peerMs != 0 && nowMs() >= ack.peerMs) {
                         machine.tile.rttMs = static_cast<int>(nowMs() - ack.peerMs);
                     }
-                } else if (packet.type == Frame::TypeAuthResult) {
+                } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeAuthResult)) {
                     AuthResultMsg ack;
                     const bool ok = Messages::unpackAuthResult(packet.payload, &ack);
                     if (ok && ack.code == 0) {
-                        machine.tile.operating = (ack.perms & PermOperate) != 0;
+                        machine.tile.operating = (ack.perms & static_cast<uint32_t>(RemotePerm::PermOperate)) != 0;
                         machine.tile.hint.clear();
                         machine.authSecret.clear();
                         machine.authRound = 0;
-                    } else if (ok && ack.code == 1 && machine.auth.method == AuthMethodPassword
+                    } else if (ok && ack.code == 1 && machine.auth.method == static_cast<uint8_t>(AuthMethod::AuthMethodPassword)
                         && !ack.challenge.empty() && !machine.authSecret.empty() && machine.authRound < 1) {
                         const std::string proof = RemoteAuth().passwordProof(machine.authSecret, ack.challenge);
                         machine.authRound += 1;
@@ -687,15 +687,15 @@ void ControlSession::readMain()
                             machine.tile.hint = "当前无法操作";
                         }
                     }
-                } else if (packet.type == Frame::TypeOperate) {
+                } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeOperate)) {
                     OperateMsg op;
-                    if (Messages::unpackOperate(packet.payload, &op) && op.action == Frame::OperateRelease) {
+                    if (Messages::unpackOperate(packet.payload, &op) && op.action == static_cast<uint8_t>(Frame::OperateAction::OperateRelease)) {
                         if (machine.tile.operating) {
                             machine.tile.hint = "对方已释放操作";
                         }
                         machine.tile.operating = false;
                     }
-                } else if (packet.type == Frame::TypeBye) {
+                } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeBye)) {
                     machine.tile.online = false;
                     machine.tile.operating = false;
                 }
@@ -778,14 +778,14 @@ void ControlSession::writeMain()
             if (auths[i]) {
                 AuthRequestMsg req = authMsgs[i];
                 if (req.method == 0) {
-                    req.method = AuthMethodTrusted;
-                    req.perms = PermDefaultRequest;
+                    req.method = static_cast<uint8_t>(AuthMethod::AuthMethodTrusted);
+                    req.perms = static_cast<uint32_t>(RemotePerm::PermDefaultRequest);
                 }
                 m_tcp.write(peers[i], Messages::packAuthRequest(req, &err), 1000, &err);
             }
             if (releases[i]) {
                 OperateMsg op;
-                op.action = Frame::OperateRelease;
+                op.action = static_cast<uint8_t>(Frame::OperateAction::OperateRelease);
                 m_tcp.write(peers[i], Messages::packOperate(op, &err), 1000, &err);
             }
             if (configs[i]) {

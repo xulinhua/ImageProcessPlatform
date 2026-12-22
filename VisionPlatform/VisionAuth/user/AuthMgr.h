@@ -1,6 +1,6 @@
 /**
  * @file AuthMgr.h
- * @brief 声明内存用户库，管理用户账号、口令校验和出厂账户
+ * @brief 内存用户库。持久化走 AuthDb，本类不直接访问数据库
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file HsArrow.h
- * @brief HsArrow头文件
+ * @brief Arrow marker. Tail, head and head size stay together.
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

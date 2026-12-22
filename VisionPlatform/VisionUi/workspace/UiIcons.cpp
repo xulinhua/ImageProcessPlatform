@@ -1,6 +1,6 @@
 /**
  * @file UiIcons.cpp
- * @brief UiIcons 实现
+ * @brief 实现主界面/工具栏图标键（对应 icons/ui/*.svg）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

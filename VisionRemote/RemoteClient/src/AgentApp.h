@@ -4,6 +4,10 @@
  *
  * 直连听 19102，也可以按参数反连中控台。中控台无论哪一种都是 TLS 服务端，
  * 这里只做 TLS 客户端。同一时间只保留一路会话。画面在收到订阅后才发。
+ *
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #ifndef REMOTE_CLIENT_AGENT_APP_H

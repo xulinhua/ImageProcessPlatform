@@ -1,6 +1,6 @@
 /**
  * @file WidgetPermBinder.cpp
- * @brief WidgetPermBinder 实现
+ * @brief 实现把页面上的控件、动作绑到权限位。登录或改权限后 apply
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file PdfReportWriter.cpp
- * @brief PdfReportWriter 实现
+ * @brief 实现将 ReportDocument 写成嵌入中文字体子集的 PDF
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

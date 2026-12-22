@@ -1,6 +1,6 @@
 /**
  * @file JobRstRulePanel.h
- * @brief JobRstRulePanel 声明
+ * @brief JobCfg 输出结果配置：逻辑判断矩阵与「流程结果取自」
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

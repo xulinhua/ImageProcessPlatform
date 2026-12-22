@@ -1,6 +1,6 @@
 /**
  * @file DesignWorkspace.h
- * @brief DesignWorkspace 声明
+ * @brief 设计工作区：方案树+算法库 | 流程画布 | 图像与调试
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

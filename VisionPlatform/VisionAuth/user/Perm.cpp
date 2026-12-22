@@ -1,6 +1,6 @@
 /**
  * @file Perm.cpp
- * @brief Perm 实现
+ * @brief 实现权限表的一页：页面名 + 该页下的控件权限列表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

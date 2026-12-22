@@ -12,40 +12,21 @@
 #include "RemoteLog.h"
 #include "RemotePaths.h"
 #include "RemoteTheme.h"
+#include "RemoteVersion.h"
 #include "StartupSweep.h"
 #include <QApplication>
 #include <QMessageBox>
 #include <windows.h>
 #include <vector>
 
-namespace {
-
-/** @brief 管理员右键启动时 cwd 常是 System32，先切回 exe 目录再找 Qt 插件 */
-void fixWorkingDirectory()
-{
-    wchar_t path[MAX_PATH] = {};
-    if (GetModuleFileNameW(nullptr, path, MAX_PATH) == 0) {
-        return;
-    }
-    wchar_t* slash = wcsrchr(path, L'\\');
-    if (!slash) {
-        return;
-    }
-    *slash = L'\0';
-    SetCurrentDirectoryW(path);
-    SetDllDirectoryW(path);
-}
-
-}
-
 int main(int argc, char* argv[])
 {
-    fixWorkingDirectory();
+    Vision::RemotePaths::fixWorkingDirectory();
     Vision::RemotePorts::useDesk();
     Vision::RemotePaths::ensureLayout();
     Vision::RemoteCrash::install("desk");
     Vision::RemoteLog::install("desk");
-    Vision::RemoteLog::writef(Vision::RemoteLog::Info, "启动", "远程启动");
+    Vision::RemoteLog::writef(Vision::RemoteLog::Info, "启动", "远程启动 %s", REMOTE_VERSION_STRING);
     HMODULE user = GetModuleHandleW(L"user32.dll");
     typedef BOOL (WINAPI *SetDpiContext)(HANDLE);
     SetDpiContext setDpi = user ? reinterpret_cast<SetDpiContext>(GetProcAddress(user, "SetProcessDpiAwarenessContext")) : 0;

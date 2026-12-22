@@ -182,7 +182,7 @@ public:
      * @brief 向在线设备认证并申请操作权
      * @param method AuthMethod；token 为验证码或密码明文
      */
-    void requestOperate(const std::string& peerId, uint8_t method = AuthMethodTrusted, const std::string& token = std::string());
+    void requestOperate(const std::string& peerId, uint8_t method = static_cast<uint8_t>(AuthMethod::AuthMethodTrusted), const std::string& token = std::string());
     /** @brief 释放操作权，本地立即标为未操作 */
     void releaseOperate(const std::string& peerId);
     /** @brief 给在线设备下发共享配置（桌面/显示器/窗口），后发的覆盖未发出的 */

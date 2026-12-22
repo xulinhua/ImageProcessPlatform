@@ -1,6 +1,6 @@
 /**
  * @file DeviceMgrDlg.h
- * @brief 硬件管理：左设备树 / 中预览或状态 / 右属性分组
+ * @brief 设备管理：相机/控制卡/PLC 三类；每类含遍历与管理
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

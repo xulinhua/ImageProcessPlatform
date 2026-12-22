@@ -1,6 +1,6 @@
 /**
  * @file HsException.h
- * @brief HsException头文件
+ * @brief 接口失败。对应 Halcon HException 里和数据有关的部分
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

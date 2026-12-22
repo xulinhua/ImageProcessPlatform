@@ -1,6 +1,6 @@
 /**
  * @file ToolEnums.cpp
- * @brief ToolEnums 实现
+ * @brief 实现工具箱分组（类型插件大类，不是具体工具实例）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

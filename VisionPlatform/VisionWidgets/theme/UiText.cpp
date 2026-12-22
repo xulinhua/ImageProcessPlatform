@@ -1,6 +1,6 @@
 /**
  * @file UiText.cpp
- * @brief UiText 实现
+ * @brief 实现界面文本：走 VisionLang。源语言键为简体中文
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

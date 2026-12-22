@@ -1,15 +1,18 @@
 /**
  * @file DrawingLayer.cpp
- * @brief DrawingLayer 实现
+ * @brief 绘制层：把设计态 ROI 挂到图层节点上，并做显隐和命中
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #include "DrawingLayer.h"
+
 #include <HsCtrl/HsImageWindowTypes.h>
+
 namespace HsCtrl {
-// 创建绘图层节点，默认可见，采用绘图样式并设为绘图层深度
+
+// 建图层节点，Z 序取 LayerDrawing，画笔取 drawingStyle
 DrawingLayer::DrawingLayer()
     : m_node(new LayerItem)
     , m_visible(true)
@@ -17,6 +20,8 @@ DrawingLayer::DrawingLayer()
 {
     m_node->setZValue(windowLayerZ(WindowLayer::LayerDrawing));
 }
+
+// 把视图缩放同步给全部图元
 void DrawingLayer::setViewScale(qreal scale)
 {
     QHash<QString, GraphicItem*>::iterator it = m_items.begin();
@@ -24,13 +29,24 @@ void DrawingLayer::setViewScale(qreal scale)
         it.value()->setViewScale(scale);
     }
 }
-void DrawingLayer::setVisible(bool visible) { m_node->setVisible(visible); }
-// 按 id 在绘图项表中查找图元，找不到返回空指针
-GraphicItem* DrawingLayer::find(const QString& id) const { return m_items.value(id, 0); }
+
+// 显隐图层节点
+void DrawingLayer::setVisible(bool visible)
+{
+    m_node->setVisible(visible);
+}
+
+// 按 id 查图元，没有返回空
+GraphicItem* DrawingLayer::find(const QString& id) const
+{
+    return m_items.value(id, nullptr);
+}
+
+// 已有同 id 则更新几何，否则新建挂到节点下
 GraphicItem* DrawingLayer::upsert(const HsCommData::Graphic& g, qreal scale)
 {
     const QString id = toQ(g.id);
-    GraphicItem* item = m_items.value(id, 0);
+    GraphicItem* item = m_items.value(id, nullptr);
     if (item) {
         item->setGraphic(g);
         return item;
@@ -40,7 +56,8 @@ GraphicItem* DrawingLayer::upsert(const HsCommData::Graphic& g, qreal scale)
     m_items.insert(id, item);
     return item;
 }
-// 按 id 从绘图项表中取出并删除对应图元
+
+// 删除并释放一个图元
 void DrawingLayer::remove(const QString& id)
 {
     GraphicItem* item = m_items.take(id);
@@ -48,7 +65,8 @@ void DrawingLayer::remove(const QString& id)
         delete item;
     }
 }
-// 逐个移除绘图项表中的全部图元
+
+// 删除全部图元
 void DrawingLayer::clear()
 {
     const QList<QString> ids = m_items.keys();
@@ -56,12 +74,14 @@ void DrawingLayer::clear()
         remove(ids[i]);
     }
 }
+
+// 命中测试：图层隐藏时返回空；先试 preferId，再按其余图元倒序试
 GraphicItem* DrawingLayer::hit(const QPointF& scenePos, qreal tol, const QString& preferId) const
 {
     if (!m_node->isVisible()) {
-        return 0;
+        return nullptr;
     }
-    GraphicItem* selected = m_items.value(preferId, 0);
+    GraphicItem* selected = m_items.value(preferId, nullptr);
     if (selected && selected->hitShape(scenePos, tol)) {
         return selected;
     }
@@ -71,7 +91,7 @@ GraphicItem* DrawingLayer::hit(const QPointF& scenePos, qreal tol, const QString
             return list[i];
         }
     }
-    return 0;
+    return nullptr;
 }
 
 // 图层节点
@@ -104,4 +124,4 @@ HsCommData::GeomStyle& DrawingLayer::pen()
     return m_pen;
 }
 
-}
+}  // namespace HsCtrl

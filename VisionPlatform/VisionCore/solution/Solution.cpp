@@ -1,6 +1,6 @@
 /**
  * @file Solution.cpp
- * @brief Solution 实现
+ * @brief 实现整包视觉方案 Solution（*.vpsol 根对象）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file Open3dCluster.cpp
- * @brief Open3dCluster 实现
+ * @brief 实现欧氏聚类分割点云（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

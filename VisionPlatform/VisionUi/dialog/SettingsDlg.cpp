@@ -1,6 +1,6 @@
 /**
  * @file SettingsDlg.cpp
- * @brief SettingsDlg 实现
+ * @brief 实现本机设置中心：左导航分类 + 右内容页（常规/界面/路径/运行日志）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

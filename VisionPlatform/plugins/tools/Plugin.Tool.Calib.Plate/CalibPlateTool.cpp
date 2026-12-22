@@ -1,6 +1,6 @@
 /**
  * @file CalibPlateTool.cpp
- * @brief CalibPlateTool 实现
+ * @brief 实现标定板。学习时导入已算好的相机模型
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

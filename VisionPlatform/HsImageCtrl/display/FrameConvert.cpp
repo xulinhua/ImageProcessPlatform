@@ -1,6 +1,6 @@
 /**
  * @file FrameConvert.cpp
- * @brief FrameConvert 实现
+ * @brief 实现像素尺寸。与 HsCommData::HsImage 宽高一致，供 Qt 使用
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

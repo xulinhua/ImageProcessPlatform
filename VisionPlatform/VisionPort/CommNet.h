@@ -1,6 +1,6 @@
 /**
  * @file CommNet.h
- * @brief CommNet 声明
+ * @brief 进程内初始化 Winsock，可重复调用
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

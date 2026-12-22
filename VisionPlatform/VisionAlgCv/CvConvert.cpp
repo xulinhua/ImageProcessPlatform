@@ -1,6 +1,6 @@
 /**
  * @file CvConvert.cpp
- * @brief CvConvert 实现
+ * @brief 实现 OpenCV 图像转换兼容头（转发 CvImageConvert）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

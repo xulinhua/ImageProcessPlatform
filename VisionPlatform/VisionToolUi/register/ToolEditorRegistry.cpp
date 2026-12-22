@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorRegistry.cpp
- * @brief ToolEditorRegistry 实现
+ * @brief 实现按 toolName 建参数页；未登记走通用键值页
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

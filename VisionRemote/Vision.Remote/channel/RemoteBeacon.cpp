@@ -150,7 +150,7 @@ void RemoteBeacon::threadMain()
         Frame frame;
         std::vector<Frame::Packet> packets;
         std::string err;
-        if (!frame.push(chunk, &packets, &err) || packets.empty() || packets[0].type != Frame::TypeProbe) {
+        if (!frame.push(chunk, &packets, &err) || packets.empty() || packets[0].type != static_cast<uint8_t>(Frame::Type::TypeProbe)) {
             continue;
         }
         HelloMsg info;
@@ -173,7 +173,7 @@ std::vector<HelloMsg> RemoteBeacon::scan(int timeoutMs)
     if (!startup(&err)) {
         return found;
     }
-    const CommBytes probe = Messages::packEmpty(Frame::TypeProbe, &err);
+    const CommBytes probe = Messages::packEmpty(static_cast<uint8_t>(Frame::Type::TypeProbe), &err);
     const DWORD tv = timeoutMs <= 0 ? 800 : static_cast<DWORD>(timeoutMs);
     std::vector<SOCKET> socks;
 
@@ -285,7 +285,7 @@ std::vector<HelloMsg> RemoteBeacon::scan(int timeoutMs)
                 continue;
             }
             for (size_t p = 0; p < packets.size(); ++p) {
-                if (packets[p].type != Frame::TypeAnnounce) {
+                if (packets[p].type != static_cast<uint8_t>(Frame::Type::TypeAnnounce)) {
                     continue;
                 }
                 HelloMsg msg;

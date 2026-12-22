@@ -1,6 +1,6 @@
 /**
  * @file ToolRstPanel.cpp
- * @brief ToolRstPanel 实现
+ * @brief 实现设计区右侧：运行结果与输出数值（只读，不含算法参数）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

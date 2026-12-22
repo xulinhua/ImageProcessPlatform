@@ -1,6 +1,6 @@
 /**
  * @file HsObjectIo.cpp
- * @brief HsObjectIo 实现
+ * @brief 图形对象文件读写，对应 write_object / read_object
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

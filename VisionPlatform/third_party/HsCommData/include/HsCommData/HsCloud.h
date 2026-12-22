@@ -1,6 +1,6 @@
 /**
  * @file HsCloud.h
- * @brief HsCloud头文件
+ * @brief 点云单点颜色，无透明度。叠加绘制颜色用 Color4，不要混用
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

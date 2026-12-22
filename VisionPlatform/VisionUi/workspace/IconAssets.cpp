@@ -1,6 +1,6 @@
 /**
  * @file IconAssets.cpp
- * @brief IconAssets 实现
+ * @brief 实现从 exe/icons/ 加载矢量/位图图标
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

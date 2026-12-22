@@ -1,6 +1,6 @@
 /**
  * @file HsObject.h
- * @brief HsObject头文件
+ * @brief 图形对象容器。拷贝共享缓冲，clone 才深拷
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

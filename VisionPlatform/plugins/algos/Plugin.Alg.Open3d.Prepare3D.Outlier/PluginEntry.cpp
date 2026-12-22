@@ -1,6 +1,6 @@
 /**
  * @file PluginEntry.cpp
- * @brief PluginEntry 实现
+ * @brief 登记插件 Plugin.Alg.Open3d.Prepare3D.Outlier 的算法或工具
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

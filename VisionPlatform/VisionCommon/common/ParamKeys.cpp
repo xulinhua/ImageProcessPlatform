@@ -1,6 +1,6 @@
 /**
  * @file ParamKeys.cpp
- * @brief ParamKeys 实现
+ * @brief 实现算法输出 values 中的标准键
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

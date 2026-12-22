@@ -1,6 +1,6 @@
 /**
  * @file RecipeDraft.cpp
- * @brief RecipeDraft 实现
+ * @brief 实现设备配方 draft 字段
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

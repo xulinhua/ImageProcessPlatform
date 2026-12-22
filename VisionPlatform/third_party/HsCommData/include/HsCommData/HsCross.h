@@ -1,6 +1,6 @@
 /**
  * @file HsCross.h
- * @brief HsCross头文件
+ * @brief Cross marker. Center, arm half-length and angle stay together.
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

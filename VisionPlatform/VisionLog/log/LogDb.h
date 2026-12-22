@@ -1,6 +1,6 @@
 /**
  * @file LogDb.h
- * @brief LogDb 声明
+ * @brief 日志库 data\log.db。按种类和月份分表，如 op_log_2026_10
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

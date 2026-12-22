@@ -1,6 +1,6 @@
 /**
  * @file NdtTool.cpp
- * @brief NdtTool 实现
+ * @brief NDT 点云定位（Open3D） 的工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

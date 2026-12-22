@@ -1,6 +1,6 @@
 /**
  * @file HsImageWindow.h
- * @brief HsImageWindow头文件
+ * @brief 图像显示与交互窗口。场景坐标与图像像素 1:1，缩放只改视口变换。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

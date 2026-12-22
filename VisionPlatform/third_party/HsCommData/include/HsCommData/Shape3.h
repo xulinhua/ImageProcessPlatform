@@ -1,6 +1,6 @@
 /**
  * @file Shape3.h
- * @brief Shape3头文件
+ * @brief 三维线段，端点 a 到 b。不是无限直线
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

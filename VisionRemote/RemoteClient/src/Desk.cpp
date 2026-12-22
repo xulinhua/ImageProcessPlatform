@@ -650,8 +650,8 @@ void Desk::inject(const InputMsg& msg, int imageW, int imageH)
     }
     const int buttons[3] = { 1, 3, 2 };
     const uint8_t bits[3] = { 1, 2, 4 };
-    const bool press = msg.action == InputMsg::ActionPress || (msg.action == InputMsg::ActionLegacy && msg.down);
-    const bool release = msg.action == InputMsg::ActionRelease || (msg.action == InputMsg::ActionLegacy && !msg.down && msg.buttons);
+    const bool press = msg.action == static_cast<uint8_t>(InputMsg::Action::ActionPress) || (msg.action == static_cast<uint8_t>(InputMsg::Action::ActionLegacy) && msg.down);
+    const bool release = msg.action == static_cast<uint8_t>(InputMsg::Action::ActionRelease) || (msg.action == static_cast<uint8_t>(InputMsg::Action::ActionLegacy) && !msg.down && msg.buttons);
     if (press || release) {
         for (int i = 0; i < 3; ++i) {
             if (msg.buttons & bits[i]) {

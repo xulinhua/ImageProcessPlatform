@@ -92,7 +92,7 @@ public:
         int secondsLeft;            ///< 剩余秒数，向上取整；无申请为 0
         uint32_t requestPerms;      ///< 申请中的权限位
         /** @brief 无申请 */
-        Pending() : active(false), seq(0), secondsLeft(0), requestPerms(PermView) {}
+        Pending() : active(false), seq(0), secondsLeft(0), requestPerms(static_cast<uint32_t>(RemotePerm::PermView)) {}
     };
 
     static const int kConfirmMs = 30000;    ///< 现场确认的等待时长 ms，超时回 AuthAck code 4
@@ -154,10 +154,10 @@ public:
     /** @brief 允许远端的权限，Perm* 按位或。观看始终保留。关掉操作会立刻收回键鼠 */
     void setAllow(uint32_t mask);
     /**
-     * @brief 允许最高权限：对中控台开放全部权限，跳过现场确认/工站拦截。中控台 AuthMethodHighest 始终放行
+     * @brief 允许最高权限：对中控台开放全部权限，跳过现场确认/工站拦截。中控台 AuthMethod::AuthMethodHighest 始终放行
      */
     void setAllowHighest(bool on);
-    /** @brief 当前是否允许这一项。bit 取 PermOperate 等 */
+    /** @brief 当前是否允许这一项。bit 取 RemotePerm::PermOperate 等 */
     bool allows(uint32_t bit) const;
     /** @brief 允许远端的权限掩码，含观看 */
     uint32_t allowMask() const;
@@ -243,7 +243,7 @@ public:
     /** @brief 向当前中控台发一条聊天；name 空则用本机名 */
     void sendChat(const std::string& text, const std::string& name = std::string());
     /** @brief 现场的答复。seq 不是当前申请时忽略；allow 时 perms 为授予的权限位 */
-    void answerAuth(uint64_t seq, bool allow, uint32_t perms = PermView);
+    void answerAuth(uint64_t seq, bool allow, uint32_t perms = static_cast<uint32_t>(RemotePerm::PermView));
     /** @brief 现场收回操作，控制端回到只看 */
     void pauseOperate();
     /** @brief 断开当前控制端，直到 resume 才重连 */

@@ -1,6 +1,6 @@
 /**
  * @file HsMat.h
- * @brief HsMat 声明
+ * @brief 双精度矩阵。行优先、紧凑存放。拷贝共享缓冲，写入时才复制
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

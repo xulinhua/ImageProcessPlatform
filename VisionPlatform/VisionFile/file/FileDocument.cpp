@@ -1,6 +1,6 @@
 /**
  * @file FileDocument.cpp
- * @brief FileDocument 实现
+ * @brief 实现表格写出抽象：表头、行、保存到文件
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

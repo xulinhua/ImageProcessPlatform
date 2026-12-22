@@ -1,6 +1,6 @@
 /**
  * @file DeviceMgrDlg.cpp
- * @brief 硬件管理 V1.3：设备树、大图预览、分组属性
+ * @brief 实现设备管理：相机/控制卡/PLC 三类；每类含遍历与管理
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

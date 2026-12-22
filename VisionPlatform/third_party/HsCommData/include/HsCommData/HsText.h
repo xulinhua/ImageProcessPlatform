@@ -1,6 +1,6 @@
 /**
  * @file HsText.h
- * @brief HsText头文件
+ * @brief Overlay text. Anchor, content and font size stay together.
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

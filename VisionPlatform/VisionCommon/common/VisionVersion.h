@@ -1,6 +1,6 @@
 /**
  * @file VisionVersion.h
- * @brief VisionVersion 声明
+ * @brief 产品与模块版本号，以及版本变更记录
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

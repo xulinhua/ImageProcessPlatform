@@ -1,6 +1,6 @@
 /**
  * @file ThreadPool.h
- * @brief ThreadPool 声明
+ * @brief 固定线程数的 C++ 任务池（无 Qt）；设计态/复检/工站并行 Job 共用
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

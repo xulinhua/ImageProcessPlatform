@@ -8,6 +8,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Vision.LicenseRequest", "Vi
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Vision.LicenseSign", "Vision.LicenseSign\Vision.LicenseSign.vcxproj", "{B4E91A10-7C22-4F18-9A01-A0B1C2D3E4C7}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Lib", "Lib", "{A11B0001-0000-4000-8000-000000000011}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "App", "App", "{A11B0001-0000-4000-8000-000000000012}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -43,5 +47,10 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{B4E91A10-7C22-4F18-9A01-A0B1C2D3E4C2} = {A11B0001-0000-4000-8000-000000000011}
+		{B4E91A10-7C22-4F18-9A01-A0B1C2D3E4C6} = {A11B0001-0000-4000-8000-000000000012}
+		{B4E91A10-7C22-4F18-9A01-A0B1C2D3E4C7} = {A11B0001-0000-4000-8000-000000000012}
 	EndGlobalSection
 EndGlobal

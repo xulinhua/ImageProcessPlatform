@@ -3,6 +3,10 @@
  * @brief 当前登录会话的 X11 桌面
  * @note 抓整屏，按长边缩小后压 JPEG。键鼠用 XTest 注入，虚拟键码按 Windows VK 对照。
  *       登录界面和锁屏不在这个显示里，注入不到。
+ *
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #ifndef REMOTE_CLIENT_DESK_H

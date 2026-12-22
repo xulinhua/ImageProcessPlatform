@@ -1,6 +1,6 @@
 /**
  * @file FrameOverlay.h
- * @brief FrameOverlay头文件
+ * @brief 一帧的结果叠加。frameId 须与当前底图一致，否则这一帧不画
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

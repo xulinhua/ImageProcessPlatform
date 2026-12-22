@@ -1,6 +1,6 @@
 /**
  * @file RuntimeViewDlg.cpp
- * @brief RuntimeViewDlg 实现
+ * @brief 实现配置多工站壳布局与单站 runtimeView：面板显隐、行列、每格底图
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

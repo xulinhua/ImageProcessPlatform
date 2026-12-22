@@ -1,6 +1,6 @@
 /**
  * @file Template.cpp
- * @brief Template 实现
+ * @brief 实现 点云模板 ICP 定位（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

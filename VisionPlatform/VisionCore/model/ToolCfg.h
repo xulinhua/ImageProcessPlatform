@@ -1,6 +1,6 @@
 /**
  * @file ToolCfg.h
- * @brief ToolCfg 声明
+ * @brief 流程内工具存盘聚合：info / links / param 平行；runtime 不落盘
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

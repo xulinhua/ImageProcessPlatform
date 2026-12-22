@@ -1,6 +1,6 @@
 /**
  * @file HalGeom.cpp
- * @brief HalGeom 实现
+ * @brief 实现 Halcon 几何转换兼容头（转发 HalObjectConvert）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

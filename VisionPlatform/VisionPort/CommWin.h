@@ -1,6 +1,6 @@
 /**
  * @file CommWin.h
- * @brief CommWin 声明
+ * @brief Windows 套接字与系统头。先含 winsock2，再含 windows.h，避免顺序冲突
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

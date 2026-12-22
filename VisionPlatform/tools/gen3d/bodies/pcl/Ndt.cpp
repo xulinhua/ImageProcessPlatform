@@ -1,6 +1,6 @@
 /**
  * @file Ndt.cpp
- * @brief Ndt 实现
+ * @brief 实现 NDT 点云定位（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

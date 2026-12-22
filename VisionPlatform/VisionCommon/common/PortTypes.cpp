@@ -1,6 +1,6 @@
 /**
  * @file PortTypes.cpp
- * @brief PortTypes 实现
+ * @brief 实现端口槽位：方向、数据类型、口名
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file FitCircle.cpp
- * @brief FitCircle 实现
+ * @brief 实现 RANSAC 拟合空间圆（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

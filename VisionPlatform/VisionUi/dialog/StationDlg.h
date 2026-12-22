@@ -1,6 +1,6 @@
 /**
  * @file StationDlg.h
- * @brief StationDlg 声明
+ * @brief 单工站配置：名称、编号、编排、超时、绑定设备、JobCfg 列表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

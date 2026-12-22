@@ -312,7 +312,7 @@ void AgentSession::takeNotices(std::vector<Notice>* out)
 bool AgentSession::takePhase4(const Frame::Packet& packet)
 {
     std::string err;
-    if (packet.channel == Frame::ChChat && packet.type == Frame::TypeChatText) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChChat) && packet.type == static_cast<uint8_t>(Frame::TypeChat::TypeChatText)) {
         std::string name;
         std::string text;
         uint8_t kind = 0;
@@ -330,16 +330,16 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
         m_notices.push_back(note);
         return true;
     }
-    if (packet.channel == Frame::ChClip) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChClip)) {
         bool operating = false;
         {
             std::lock_guard<std::mutex> lock(m_mu);
             operating = m_operating;
         }
-        if (!operating || !allows(PermClipboard)) {
+        if (!operating || !allows(static_cast<uint32_t>(RemotePerm::PermClipboard))) {
             return true;
         }
-        if (packet.type == Frame::TypeClipText) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeClip::TypeClipText)) {
             std::string text;
             if (!Messages::unpackClipText(packet.payload, &text)) {
                 return true;
@@ -364,7 +364,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
                 CloseClipboard();
                 m_clipSeq = GetClipboardSequenceNumber();
             }
-        } else if (packet.type == Frame::TypeClipImage) {
+        } else if (packet.type == static_cast<uint8_t>(Frame::TypeClip::TypeClipImage)) {
             CommBytes png;
             if (!Messages::unpackClipImage(packet.payload, &png)) {
                 return true;
@@ -406,9 +406,9 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.channel == Frame::ChFile) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChFile)) {
         // 中控台回的目录 / 块 / 完成：本机文件窗用，不要求对方持有操作权
-        if (packet.type == Frame::TypeDirEntries) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeDirEntries)) {
             std::string listing;
             if (Messages::unpackDirEntries(packet.payload, &listing)) {
                 std::lock_guard<std::mutex> lock(m_mu);
@@ -417,7 +417,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             }
             return true;
         }
-        if (packet.type == Frame::TypeFileAck) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileAck)) {
             uint32_t id = 0;
             uint64_t offset = 0;
             if (!Messages::unpackFileAck(packet.payload, &id, &offset)) {
@@ -432,7 +432,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             }
             return true;
         }
-        if (packet.type == Frame::TypeFileChunk) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileChunk)) {
             uint32_t id = 0;
             uint32_t offset = 0;
             CommBytes data;
@@ -457,7 +457,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             }
             return true;
         }
-        if (packet.type == Frame::TypeFileDone) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileDone)) {
             uint32_t id = 0;
             uint8_t ok = 0;
             std::string note;
@@ -517,11 +517,11 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             std::lock_guard<std::mutex> lock(m_mu);
             operating = m_operating;
         }
-        if (!operating || !allows(PermFile)) {
-            enqueue(Messages::packFileDone(0, 0, !allows(PermFile) ? "未允许文件" : "需要操作权", &err));
+        if (!operating || !allows(static_cast<uint32_t>(RemotePerm::PermFile))) {
+            enqueue(Messages::packFileDone(0, 0, !allows(static_cast<uint32_t>(RemotePerm::PermFile)) ? "未允许文件" : "需要操作权", &err));
             return true;
         }
-        if (packet.type == Frame::TypeListDir) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeListDir)) {
             std::string path;
             if (!Messages::unpackListDir(packet.payload, &path)) {
                 return true;
@@ -534,7 +534,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             enqueue(Messages::packDirEntries(listDirectory(wide), &err));
             return true;
         }
-        if (packet.type == Frame::TypeMkDir) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeMkDir)) {
             uint32_t id = 0;
             std::string path;
             if (!Messages::unpackMkDir(packet.payload, &id, &path)) {
@@ -548,7 +548,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             }
             return true;
         }
-        if (packet.type == Frame::TypeFileOpen) {
+        if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileOpen)) {
             uint32_t id = 0;
             uint8_t pull = 0;
             std::string path;
@@ -622,7 +622,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.channel == Frame::ChControl && packet.type == Frame::TypeInvite) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl) && packet.type == static_cast<uint8_t>(Frame::Type::TypeInvite)) {
         std::string host;
         uint16_t port = 0;
         if (Messages::unpackInvite(packet.payload, &host, &port)) {
@@ -630,7 +630,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
         }
         return true;
     }
-    if (packet.channel == Frame::ChControl && packet.type == Frame::TypePower) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl) && packet.type == static_cast<uint8_t>(Frame::Type::TypePower)) {
         uint8_t action = 0;
         if (!Messages::unpackPower(packet.payload, &action)) {
             return true;
@@ -640,7 +640,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             std::lock_guard<std::mutex> lock(m_mu);
             operating = m_operating;
         }
-        if (!operating || !allows(PermPower)) {
+        if (!operating || !allows(static_cast<uint32_t>(RemotePerm::PermPower))) {
             return true;
         }
         if (action == 1) {
@@ -667,7 +667,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
         ExitWindowsEx(flags | EWX_FORCE, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED);
         return true;
     }
-    if (packet.channel == Frame::ChControl && packet.type == Frame::TypePrivacy) {
+    if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChControl) && packet.type == static_cast<uint8_t>(Frame::Type::TypePrivacy)) {
         uint8_t on = 0;
         if (!Messages::unpackPrivacy(packet.payload, &on)) {
             return true;
@@ -677,7 +677,7 @@ bool AgentSession::takePhase4(const Frame::Packet& packet)
             std::lock_guard<std::mutex> lock(m_mu);
             operating = m_operating;
         }
-        if (on != 0 && (!operating || !allows(PermPrivacy))) {
+        if (on != 0 && (!operating || !allows(static_cast<uint32_t>(RemotePerm::PermPrivacy)))) {
             return true;
         }
         std::lock_guard<std::mutex> lock(m_mu);
@@ -716,7 +716,7 @@ void AgentSession::pumpPhase4(std::vector<CommBytes>* extra)
     }
     std::string err;
     const uint32_t seq = GetClipboardSequenceNumber();
-    if (allows(PermClipboard) && seq != 0 && seq != m_clipSeq && OpenClipboard(0)) {
+    if (allows(static_cast<uint32_t>(RemotePerm::PermClipboard)) && seq != 0 && seq != m_clipSeq && OpenClipboard(0)) {
         m_clipSeq = seq;
         std::string text;
         HANDLE mem = GetClipboardData(CF_UNICODETEXT);

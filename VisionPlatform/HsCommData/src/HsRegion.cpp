@@ -1,6 +1,6 @@
 /**
  * @file HsRegion.cpp
- * @brief HsRegion 实现
+ * @brief 实现行程编码区域。可与 path/pixmap 互转
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

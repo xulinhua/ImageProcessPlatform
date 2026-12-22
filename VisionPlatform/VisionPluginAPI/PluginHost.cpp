@@ -1,6 +1,6 @@
 /**
  * @file PluginHost.cpp
- * @brief PluginHost 实现
+ * @brief 实现默认宿主实现：接入进程内工具/算法注册表与 VisionLog
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

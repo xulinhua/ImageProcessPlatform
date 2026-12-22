@@ -1,6 +1,6 @@
 /**
  * @file ToolGeom.cpp
- * @brief ToolGeom 实现
+ * @brief 实现一条搜索区或检测区。绘制和引用同一结构
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

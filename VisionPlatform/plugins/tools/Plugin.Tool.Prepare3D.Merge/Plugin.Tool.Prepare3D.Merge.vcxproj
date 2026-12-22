@@ -7,7 +7,7 @@
     <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <ProjectGuid>{{B4E91A10-7C22-4F18-9A01-A0B1C2D3E5500}}</ProjectGuid>
+    <ProjectGuid>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E550}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
     <RootNamespace>Merge</RootNamespace>
     <WindowsTargetPlatformVersion>8.1</WindowsTargetPlatformVersion>

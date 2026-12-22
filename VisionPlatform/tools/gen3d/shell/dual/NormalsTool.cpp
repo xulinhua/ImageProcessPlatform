@@ -1,6 +1,6 @@
 /**
  * @file NormalsTool.cpp
- * @brief NormalsTool 实现
+ * @brief 估计点云法线（Open3D） 的工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

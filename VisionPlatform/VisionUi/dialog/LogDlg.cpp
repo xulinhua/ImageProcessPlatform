@@ -1,6 +1,6 @@
 /**
  * @file LogDlg.cpp
- * @brief LogDlg 实现
+ * @brief 实现日志管控：操作日志、调试日志查询，以及按日期删除数据库记录
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

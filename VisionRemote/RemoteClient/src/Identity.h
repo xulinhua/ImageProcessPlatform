@@ -3,6 +3,10 @@
  * @brief 被控端设备号和自签证书
  * @note 存在 ~/.config/RemoteClient。指纹是证书 DER 的 SHA-256，十六进制小写，
  *       与 Windows 端 RemoteIdentity 的算法一致。证书带服务器认证和客户端认证两种用途。
+ *
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #ifndef REMOTE_CLIENT_IDENTITY_H

@@ -20,7 +20,7 @@
 namespace Vision {
 
 /** @brief 许可校验结果 */
-enum LicenseReason {
+enum class LicenseReason {
     LicenseOk = 0,          ///< 许可有效
     LicenseMissing,         ///< 还没有许可证文件
     LicenseBadSign,         ///< 注册码签名不对，或前缀不是注册码
@@ -66,12 +66,12 @@ public:
     LicenseView view() const;
 
 private:
-    License(const License&);
-    License& operator=(const License&);
+    License(const License&) = delete;
+    License& operator=(const License&) = delete;
     class Impl;
-    Impl* m;
+    Impl* m_impl = nullptr;  ///< 内部实现，由本类创建和释放
 };
 
-}
+}  // namespace Vision
 
-#endif
+#endif  // VISION_LICENSE_H

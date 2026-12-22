@@ -1,6 +1,6 @@
 /**
  * @file XlsxDocument.cpp
- * @brief XlsxDocument 实现
+ * @brief 最小 xlsx：无压缩包加工作表 XML
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

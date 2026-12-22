@@ -1,6 +1,6 @@
 /**
  * @file StationMgrDlg.cpp
- * @brief StationMgrDlg 实现
+ * @brief 实现工站管理：列表、概要、绑定设备摘要、通信通道、JobCfg 摘要
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

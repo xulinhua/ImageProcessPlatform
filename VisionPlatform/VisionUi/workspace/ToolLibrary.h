@@ -1,6 +1,6 @@
 /**
  * @file ToolLibrary.h
- * @brief ToolLibrary 声明
+ * @brief 按 ToolType 分组填充已注册的具体工具。父节点是类型，子节点是 toolName
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

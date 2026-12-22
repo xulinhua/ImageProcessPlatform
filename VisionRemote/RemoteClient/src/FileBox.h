@@ -4,6 +4,10 @@
  *
  * 控制端路径用反斜杠，这里先换成 Linux 路径。下载写到 path.vrpart，
  * 校验 SHA-256 后再改成正式名字。同一时间只传一个文件。
+ *
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #ifndef REMOTE_CLIENT_FILE_BOX_H

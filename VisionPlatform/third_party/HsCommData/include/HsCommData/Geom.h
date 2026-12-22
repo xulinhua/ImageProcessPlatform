@@ -1,6 +1,6 @@
 /**
  * @file Geom.h
- * @brief Geom头文件
+ * @brief Integer pixel rect. right/bottom are inclusive.
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

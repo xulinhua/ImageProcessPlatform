@@ -1,6 +1,6 @@
 /**
  * @file HsImageWindowMenu.h
- * @brief HsImageWindowMenu头文件
+ * @brief 图像窗口右键菜单
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

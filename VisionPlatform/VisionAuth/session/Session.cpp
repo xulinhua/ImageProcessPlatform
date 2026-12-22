@@ -1,6 +1,6 @@
 /**
  * @file Session.cpp
- * @brief Session 实现
+ * @brief 实现当前登录用户。权限在设置的树上，不另存掩码
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

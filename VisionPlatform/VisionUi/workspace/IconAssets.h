@@ -1,6 +1,6 @@
 /**
  * @file IconAssets.h
- * @brief IconAssets 声明
+ * @brief 从 exe/icons/ 加载矢量/位图图标
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

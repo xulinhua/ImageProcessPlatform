@@ -1,6 +1,6 @@
 /**
  * @file Graphic.cpp
- * @brief Graphic 实现
+ * @brief 实现一条叠加或 ROI。本类不负责往屏幕上画
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

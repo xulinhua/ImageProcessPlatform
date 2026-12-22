@@ -1,6 +1,9 @@
 /**
  * @file AgentWindow.h
  * @brief 被控端窗口。左上设备卡、右上会话、下方共享范围和右侧小预览，对齐 Windows 被控端
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #ifndef REMOTE_CLIENT_AGENT_WINDOW_H

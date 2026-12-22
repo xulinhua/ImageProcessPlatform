@@ -6,7 +6,8 @@
 | 文档 | 内容 |
 |---|---|
 | 本文 | 环境、编译、运行程序、数据目录、账户、许可、远程与节点 |
-| [docs/architecture.md](docs/architecture.md) | 领域模型、调度与插件加载（工程名有旧称，以本文与 `.sln` 为准） |
+| [docs/architecture.md](docs/architecture.md) | 领域模型、调度与插件加载 |
+| [docs/约定.md](docs/约定.md) | 本解决方案相对通用开发规范的补充约定 |
 | [docs/versioning.md](docs/versioning.md) | 软件 / 模块 / 工具版本与方案字段 `platformVersion` |
 | [docs/3d-tools.md](docs/3d-tools.md) | 三维工具清单与分期 |
 | [docs/15-工具插件方案.md](docs/15-工具插件方案.md) | 工具 / 算法插件约定 |
@@ -26,6 +27,7 @@
 | （同级解决方案 `../VisionRemote`） | `RemoteMaster.exe` | 远程中控台（工程 Vision.Control） |
 | （同级解决方案 `../VisionRemote`） | `RemoteClient.exe` | 远程被控端（工程 Vision.Controlled，可 `--service`） |
 | （同级解决方案 `../VisionRemote`） | `RemoteRelay.exe` | 配对 / NAT 中继（工程 Vision.Relay） |
+| （同级解决方案 `../VisionRemote`） | `RemoteDesk.exe` | 同一进程里可选控制端或被控端（工程 Vision.Desk） |
 | （同级解决方案 `../VisionLicense`） | `Vision.LicenseRequest.exe` | 客户机：申请码 / 写入许可证。主程序注册时启动它 |
 | （同级解决方案 `../VisionLicense`） | `Vision.LicenseSign.exe` | 厂家机：签发注册码（勿随客户包分发） |
 | VisionCoreTest | `VisionCoreTest.exe` | 方案 IO 自检 |

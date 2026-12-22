@@ -1,6 +1,6 @@
 /**
  * @file HsArrow.h
- * @brief 声明箭头标记 HsArrow，保存箭尾、箭头位置和箭头长度、半宽，并可计算箭头两翼的端点
+ * @brief Arrow marker. Tail, head and head size stay together.
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

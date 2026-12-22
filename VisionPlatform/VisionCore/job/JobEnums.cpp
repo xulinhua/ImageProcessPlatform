@@ -1,6 +1,6 @@
 /**
  * @file JobEnums.cpp
- * @brief JobEnums 实现
+ * @brief 实现流程实例（JobCfg）触发方式
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

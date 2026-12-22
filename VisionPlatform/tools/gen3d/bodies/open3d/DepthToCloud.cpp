@@ -1,6 +1,6 @@
 /**
  * @file DepthToCloud.cpp
- * @brief DepthToCloud 实现
+ * @brief 实现 深度图转点云（Open3D / 针孔模型）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

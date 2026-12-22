@@ -1,6 +1,6 @@
 /**
  * @file HsMesh.cpp
- * @brief HsMesh 实现
+ * @brief 实现三角网格。顶点加下标三元组，不存任意多边形。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

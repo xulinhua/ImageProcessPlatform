@@ -1,6 +1,6 @@
 /**
  * @file AlgLibKind.cpp
- * @brief AlgLibKind 实现
+ * @brief 实现算法库种类（与插件 algLib() 登记名对应；UI 列名用短标题）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

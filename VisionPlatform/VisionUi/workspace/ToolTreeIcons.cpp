@@ -1,6 +1,6 @@
 /**
  * @file ToolTreeIcons.cpp
- * @brief ToolTreeIcons 实现
+ * @brief 实现本流程工具树图标键（与 icons/tools/*.svg 文件名对应）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file DeviceDlg.cpp
- * @brief DeviceDlg 实现
+ * @brief 实现单设备配置：按相机/控制卡/PLC 显示不同字段
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

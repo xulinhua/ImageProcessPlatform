@@ -1,6 +1,6 @@
 /**
  * @file StageTimer.cpp
- * @brief StageTimer 实现
+ * @brief 实现高精度多段计时。用 QPC，可同时开多段，也可串行切段
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

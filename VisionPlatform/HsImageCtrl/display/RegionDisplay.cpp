@@ -1,6 +1,6 @@
 /**
  * @file RegionDisplay.cpp
- * @brief RegionDisplay 实现
+ * @brief 实现 HsCommData::HsRegion 的显示缓存。弦少时画 path，弦多时画 mask。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

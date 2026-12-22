@@ -1,6 +1,6 @@
 /**
  * @file JobDlg.h
- * @brief JobDlg 声明
+ * @brief 流程实例编辑：工具库、工具树、画布，以及并行组 / 条件组
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

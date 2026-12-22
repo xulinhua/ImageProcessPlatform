@@ -1,6 +1,6 @@
 /**
  * @file ToolIo.h
- * @brief ToolIo 声明
+ * @brief 工具层一份输入或输出。按口名存放，一类一个数组
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

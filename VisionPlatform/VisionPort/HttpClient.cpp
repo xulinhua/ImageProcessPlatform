@@ -1,6 +1,6 @@
 /**
  * @file HttpClient.cpp
- * @brief HttpClient 实现
+ * @brief 实现 HTTP/HTTPS 客户端。一次请求一次应答，不走 Modbus 和节点帧
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

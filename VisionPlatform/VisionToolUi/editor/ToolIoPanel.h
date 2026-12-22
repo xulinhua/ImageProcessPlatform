@@ -1,6 +1,6 @@
 /**
  * @file ToolIoPanel.h
- * @brief ToolIoPanel 声明
+ * @brief 工具输入：连接页与 ROI 页（绘制/引用，对齐 BV），供调试窗分栏展示
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

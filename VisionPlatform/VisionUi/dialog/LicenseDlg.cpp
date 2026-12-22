@@ -133,15 +133,15 @@ void LicenseDlg::reload()
     const LicenseReason reason = license.open();
     const LicenseView info = license.view();
     const bool known = !info.licenseId.empty();
-    if (reason == LicenseOk) {
+    if (reason == LicenseReason::LicenseOk) {
         m_pill->setText(T("已注册"));
         paintPill(m_pill, "ok");
         m_state->setText(T("已注册"));
-    } else if (reason == LicenseExpired) {
+    } else if (reason == LicenseReason::LicenseExpired) {
         m_pill->setText(T("已过期"));
         paintPill(m_pill, "bad");
         m_state->setText(T("已过期"));
-    } else if (reason == LicenseClock || reason == LicenseRecordsCleared || reason == LicenseDamaged) {
+    } else if (reason == LicenseReason::LicenseClock || reason == LicenseReason::LicenseRecordsCleared || reason == LicenseReason::LicenseDamaged) {
         m_pill->setText(T("需处理"));
         paintPill(m_pill, "bad");
         m_state->setText(QString::fromUtf8(license.reasonText(reason).c_str()));

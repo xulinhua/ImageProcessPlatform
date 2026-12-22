@@ -1,6 +1,6 @@
 /**
  * @file QtConv.h
- * @brief QtConv 声明
+ * @brief UTF-8 std::string 转 QString
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

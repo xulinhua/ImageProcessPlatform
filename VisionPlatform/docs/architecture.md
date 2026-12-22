@@ -19,7 +19,7 @@ VisionPlatform.sln
 
 | 分组 | 工程 | 职责 |
 |---|---|---|
-| Start | **VisionApp** | 启动程序：单实例、注册工具与编辑器、进入主窗 |
+| Start | **VisionApp** | 启动程序：单实例、注册工具与编辑器、进入主窗。产出 `VisionPlatform.exe` |
 | HMI | **VisionUi** | 主窗、设计/运行/复检工作区、配置对话框、工站循环 |
 | HMI | **VisionToolUi** | `ToolDebugHost`、工具编辑器与编辑器注册 |
 | HMI | **VisionWidgets** | 主题等通用控件 |
@@ -237,7 +237,7 @@ flowchart LR
 
 | 层级 | 来源 | 显示 / 写入文件 |
 |---|---|---|
-| 软件 | `VISION_VERSION_*` → `VISION_VERSION_STRING` | 关于、版本管理、方案 `platformVersion` |
+| 软件 | `VISION_VERSION_STRING` | 关于、版本管理、方案 `platformVersion` |
 | 模块 | `VISION_MODULE_*_VERSION` | 版本管理「模块」表 |
 | 工具 | `ToolBase::version()` → `ToolDesc`，经 `ToolRegistry` | 版本管理「工具」表 |
 

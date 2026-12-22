@@ -1,6 +1,6 @@
 /**
  * @file HsError.h
- * @brief HsError头文件
+ * @brief 错误码。无符号整数
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

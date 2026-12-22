@@ -1,6 +1,6 @@
 /**
  * @file RuntimeWorkspace.cpp
- * @brief RuntimeWorkspace 实现
+ * @brief 实现运行壳：全局开始/停止，按方案布局嵌套各工站面板（分页签或拼贴）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

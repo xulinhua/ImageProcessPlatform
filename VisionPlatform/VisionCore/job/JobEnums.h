@@ -1,6 +1,6 @@
 /**
  * @file JobEnums.h
- * @brief JobEnums 声明
+ * @brief 流程实例（JobCfg）触发方式
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

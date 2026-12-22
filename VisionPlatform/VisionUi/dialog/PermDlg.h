@@ -1,6 +1,6 @@
 /**
  * @file PermDlg.h
- * @brief PermDlg 声明
+ * @brief 按页面、按控件勾选三角色权限。厂家不出现在表里
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

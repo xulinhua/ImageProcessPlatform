@@ -1,6 +1,6 @@
 /**
  * @file OverlayRender.cpp
- * @brief OverlayRender 实现
+ * @brief 实现在已设好的图像坐标系里画一条或一批 HsCommData::Graphic。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

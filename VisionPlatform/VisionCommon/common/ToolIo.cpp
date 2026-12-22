@@ -1,6 +1,6 @@
 /**
  * @file ToolIo.cpp
- * @brief ToolIo 实现
+ * @brief 实现工具层一份输入或输出。按口名存放，一类一个数组
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

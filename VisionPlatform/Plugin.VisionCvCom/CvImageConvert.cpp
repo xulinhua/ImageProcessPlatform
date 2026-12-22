@@ -1,6 +1,6 @@
 /**
  * @file CvImageConvert.cpp
- * @brief CvImageConvert 实现
+ * @brief 实现 HsImage 转灰度 Mat（彩色按亮度折灰后拷贝）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

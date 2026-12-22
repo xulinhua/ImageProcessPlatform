@@ -1,6 +1,6 @@
 /**
  * @file HsImage.h
- * @brief HsImage头文件
+ * @brief 图像缓冲。kind 管样本宽度，encoding 管通道布局。不依赖 Qt
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

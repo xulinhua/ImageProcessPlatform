@@ -1,6 +1,6 @@
 /**
  * @file HtmlReportWriter.cpp
- * @brief HtmlReportWriter 实现
+ * @brief 实现将 ReportDocument 写成 UTF-8 HTML（图表为 SVG）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

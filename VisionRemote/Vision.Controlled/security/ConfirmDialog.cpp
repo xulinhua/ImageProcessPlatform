@@ -80,7 +80,7 @@ ConfirmDialog::ConfirmDialog(QWidget* parent)
     permGrid->setHorizontalSpacing(8);
     permGrid->setVerticalSpacing(8);
     const char* const names[] = { "观看", "操作", "剪贴板", "文件", "电源", "隐私屏" };
-    const uint32_t bits[] = { PermView, PermOperate, PermClipboard, PermFile, PermPower, PermPrivacy };
+    const uint32_t bits[] = { static_cast<uint32_t>(RemotePerm::PermView), static_cast<uint32_t>(RemotePerm::PermOperate), static_cast<uint32_t>(RemotePerm::PermClipboard), static_cast<uint32_t>(RemotePerm::PermFile), static_cast<uint32_t>(RemotePerm::PermPower), static_cast<uint32_t>(RemotePerm::PermPrivacy) };
     for (int i = 0; i < 6; ++i) {
         m_perms[i] = new QCheckBox(QString::fromUtf8(names[i]), perm);
         m_perms[i]->setProperty("permBit", static_cast<int>(bits[i]));
@@ -151,7 +151,7 @@ void ConfirmDialog::setOnAnswer(const std::function<void(uint64_t, bool, bool, u
 
 uint32_t ConfirmDialog::grantedPerms() const
 {
-    uint32_t mask = PermView;
+    uint32_t mask = static_cast<uint32_t>(RemotePerm::PermView);
     for (int i = 1; i < 6; ++i) {
         if (m_perms[i] && m_perms[i]->isChecked()) {
             mask |= static_cast<uint32_t>(m_perms[i]->property("permBit").toInt());
@@ -167,13 +167,13 @@ void ConfirmDialog::showRequest(uint64_t seq, const QString& controller, const Q
     m_total = totalSeconds > 0 ? totalSeconds : 30;
     m_deadline = QDateTime::currentMSecsSinceEpoch() + static_cast<qint64>(secondsLeft) * 1000;
     m_trust->setChecked(false);
-    const uint32_t want = requestPerms ? requestPerms : PermDefaultRequest;
+    const uint32_t want = requestPerms ? requestPerms : static_cast<uint32_t>(RemotePerm::PermDefaultRequest);
     for (int i = 0; i < 6; ++i) {
         if (!m_perms[i]) {
             continue;
         }
         const uint32_t bit = static_cast<uint32_t>(m_perms[i]->property("permBit").toInt());
-        m_perms[i]->setChecked((want & bit) != 0 || bit == PermView);
+        m_perms[i]->setChecked((want & bit) != 0 || bit == static_cast<uint32_t>(RemotePerm::PermView));
     }
     const QString who = controller.isEmpty() ? QString::fromUtf8("未具名中控台") : controller;
     m_who->setText(QString::fromUtf8("<b style='color:#262626'>%1</b>（<span style='font-family:Consolas'>%2</span>）请求操作本机<br>"
@@ -205,7 +205,7 @@ void ConfirmDialog::answer(bool allow)
     m_timer->stop();
     hide();
     if (m_answer) {
-        m_answer(m_seq, allow, allow && m_trust->isChecked(), allow ? grantedPerms() : PermView);
+        m_answer(m_seq, allow, allow && m_trust->isChecked(), allow ? grantedPerms() : static_cast<uint32_t>(RemotePerm::PermView));
     }
 }
 

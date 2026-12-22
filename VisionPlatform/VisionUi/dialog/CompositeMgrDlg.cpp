@@ -1,6 +1,6 @@
 /**
  * @file CompositeMgrDlg.cpp
- * @brief CompositeMgrDlg 实现
+ * @brief 实现组合工具列表：新建、修改、删除独立或项目组合工具
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file TcpServerChannel.cpp
- * @brief TcpServerChannel 实现
+ * @brief 实现 TCP 服务端通道
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file StationEnums.h
- * @brief 工站与硬件相关枚举
+ * @brief 硬件设备种类（方案级台账顶层三类）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

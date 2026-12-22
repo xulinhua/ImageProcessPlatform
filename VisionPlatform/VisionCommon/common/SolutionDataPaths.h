@@ -1,6 +1,6 @@
 /**
  * @file SolutionDataPaths.h
- * @brief SolutionDataPaths 声明
+ * @brief 路径拼接（Windows 反斜杠；路径串为 UTF-8）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

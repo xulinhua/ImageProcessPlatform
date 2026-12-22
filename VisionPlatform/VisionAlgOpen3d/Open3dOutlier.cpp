@@ -1,6 +1,6 @@
 /**
  * @file Open3dOutlier.cpp
- * @brief Open3dOutlier 实现
+ * @brief 实现统计/半径离群点剔除（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

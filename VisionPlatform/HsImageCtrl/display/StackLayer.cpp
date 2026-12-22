@@ -1,6 +1,6 @@
 /**
  * @file StackLayer.cpp
- * @brief StackLayer 实现
+ * @brief 实现叠层：结果几何、图元表与显隐
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

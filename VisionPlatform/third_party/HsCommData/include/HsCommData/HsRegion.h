@@ -1,6 +1,6 @@
 /**
  * @file HsRegion.h
- * @brief HsRegion头文件
+ * @brief 行程编码区域。可与 path/pixmap 互转
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

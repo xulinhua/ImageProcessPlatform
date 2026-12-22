@@ -1,6 +1,6 @@
 /**
  * @file CalibMgrDlg.h
- * @brief CalibMgrDlg 声明
+ * @brief 标定管理：按相机改参数、看生效结果、导入点表或结果
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

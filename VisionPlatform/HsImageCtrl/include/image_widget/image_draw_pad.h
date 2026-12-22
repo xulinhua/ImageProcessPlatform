@@ -6,7 +6,8 @@
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
-#pragma once
+#ifndef HSIMAGE_IMAGE_WIDGET_IMAGE_DRAW_PAD_H_
+#define HSIMAGE_IMAGE_WIDGET_IMAGE_DRAW_PAD_H_
 
 #include <HsCtrl/HsImgCtrlExport.h>
 #include <HsCtrl/HsImageWindowTypes.h>
@@ -116,3 +117,5 @@ private:
 };
 
 }
+
+#endif  // HSIMAGE_IMAGE_WIDGET_IMAGE_DRAW_PAD_H_

@@ -1,6 +1,6 @@
 /**
  * @file CalibMgrDlg.cpp
- * @brief CalibMgrDlg 实现
+ * @brief 实现标定管理：按相机改参数、看生效结果、导入点表或结果
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

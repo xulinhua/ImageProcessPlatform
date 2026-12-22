@@ -1,6 +1,6 @@
 /**
  * @file TextEncoding.h
- * @brief TextEncoding 声明
+ * @brief UTF-8路径转宽字符，供 CreateFileW / _wfopen
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

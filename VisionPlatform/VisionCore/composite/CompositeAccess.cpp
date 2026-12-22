@@ -1,6 +1,6 @@
 /**
  * @file CompositeAccess.cpp
- * @brief CompositeAccess 实现
+ * @brief 组合定义的全局查找，以及把公开字段抄成流程节点
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

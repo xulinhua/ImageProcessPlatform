@@ -1,6 +1,6 @@
 /**
  * @file Shape.cpp
- * @brief Shape 实现
+ * @brief 实现旋转矩形：中心、半长、半宽、转角
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

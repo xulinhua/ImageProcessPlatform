@@ -1,6 +1,6 @@
 /**
  * @file ICommChannel.h
- * @brief ICommChannel 声明
+ * @brief 传输基类：只负责字节进出，不解释 Modbus
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

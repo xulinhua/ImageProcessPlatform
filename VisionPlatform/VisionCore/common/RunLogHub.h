@@ -1,6 +1,6 @@
 /**
  * @file RunLogHub.h
- * @brief RunLogHub 声明
+ * @brief 运行日志多 sink 分发器（扇出）；不拥有 sink；派发加锁，供多线程 Job 安全写入
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

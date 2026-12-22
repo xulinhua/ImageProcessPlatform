@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorBase.cpp
- * @brief ToolEditorBase 实现
+ * @brief 实现工具参数页公共底座。派生类不要再声明 Q_OBJECT，改动接 onEdited
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

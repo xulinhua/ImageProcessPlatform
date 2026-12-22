@@ -1,6 +1,6 @@
 /**
  * @file ObjectId.h
- * @brief ObjectId 声明
+ * @brief 对象稳定标识，内部为去掉花括号的 UUID 文本
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

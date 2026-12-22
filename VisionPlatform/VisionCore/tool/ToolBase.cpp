@@ -1,6 +1,6 @@
 /**
  * @file ToolBase.cpp
- * @brief ToolBase 实现
+ * @brief 实现工具实例基类：四件套成员 + 种类元数据 + execute + clone/destroy
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

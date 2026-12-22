@@ -1,6 +1,6 @@
 /**
  * @file SpdlogFileSink.h
- * @brief SpdlogFileSink 声明
+ * @brief 按 spdlog rotating_file_sink + async 语义实现的输出端：
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

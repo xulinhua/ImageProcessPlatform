@@ -1,6 +1,6 @@
 /**
  * @file HsContour3.cpp
- * @brief HsContour3 实现
+ * @brief 实现三维折线。点列为毫米坐标。整份拷贝，不共享缓冲。不是二维 HsContour
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

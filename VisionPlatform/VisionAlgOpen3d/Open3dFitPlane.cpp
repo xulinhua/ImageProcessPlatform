@@ -1,6 +1,6 @@
 /**
  * @file Open3dFitPlane.cpp
- * @brief Open3dFitPlane 实现
+ * @brief 实现 RANSAC 拟合平面（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file VisionCfgMgr.h
- * @brief 声明方案与本机设置的读写入口，并提供配方指纹和方案数据目录创建
+ * @brief 方案与本机设置的存盘入口。用户与日志在 SQLite，不经过本类
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

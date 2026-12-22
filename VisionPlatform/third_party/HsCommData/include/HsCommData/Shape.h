@@ -1,6 +1,6 @@
 /**
  * @file Shape.h
- * @brief Shape头文件
+ * @brief 旋转矩形：中心、半长、半宽、转角
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

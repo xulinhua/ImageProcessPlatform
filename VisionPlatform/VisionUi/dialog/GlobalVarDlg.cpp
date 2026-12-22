@@ -1,6 +1,6 @@
 /**
  * @file GlobalVarDlg.cpp
- * @brief GlobalVarDlg 实现
+ * @brief 实现全局变量管理对话框
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -2,7 +2,7 @@
 
 /**
  * @file AlgToolBaseRegistry.cpp
- * @brief AlgToolBaseRegistry 实现
+ * @brief 算法基类默认实现，以及 (toolName, algLib) 原型登记表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

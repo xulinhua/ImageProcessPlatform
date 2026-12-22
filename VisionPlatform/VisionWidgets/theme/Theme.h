@@ -1,6 +1,6 @@
 /**
  * @file Theme.h
- * @brief Theme 声明
+ * @brief 当前默认档（浅色工业）的全局 QSS
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

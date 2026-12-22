@@ -81,7 +81,7 @@ private:
     {
         License license;
         const LicenseReason reason = license.poll();
-        if (reason == LicenseOk) {
+        if (reason == LicenseReason::LicenseOk) {
             closeCountdown();
             return;
         }
@@ -155,7 +155,7 @@ private:
         }
         License license;
         const LicenseReason reason = license.poll();
-        if (reason == LicenseOk) {
+        if (reason == LicenseReason::LicenseOk) {
             closeCountdown();
             return;
         }
@@ -192,13 +192,13 @@ bool promptLicense(License* license, LicenseReason reason)
     if (!license) {
         return false;
     }
-    if (reason == LicenseOk) {
+    if (reason == LicenseReason::LicenseOk) {
         return true;
     }
     if (!runLicenseRequest()) {
         return false;
     }
-    return license->open() == LicenseOk;
+    return license->open() == LicenseReason::LicenseOk;
 }
 
 void watchLicense(QApplication* app, MainWindow* window)

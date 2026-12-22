@@ -21,7 +21,7 @@ namespace Vision {
  * @brief 拆组 VRMT 第 2 版帧。半包留在对象里，多字节整数用大端
  *
  * 帧头 16 字节：magic(4) + version(1) + type(1) + channel(1) + flags(1) + seq(4) + payloadLength(4)
- * 分片：同一逻辑报文可拆成多帧；收齐 FlagFin 后合并为一个 Packet
+ * 分片：同一逻辑报文可拆成多帧；收齐 Frame::Flag::FlagFin 后合并为一个 Packet
  */
 class Frame {
 public:
@@ -30,7 +30,7 @@ public:
     static const int kVersion = 2;                               ///< 帧版本；与第 1 期不兼容
 
     /** @brief 通道号，与方案 8.2 一致 */
-    enum Channel {
+    enum class Channel : uint8_t {
         ChControl = 0,      ///< 握手、认证、心跳、权限、配置
         ChInput = 1,        ///< 键鼠
         ChCursor = 2,       ///< 光标
@@ -45,14 +45,14 @@ public:
      * @brief 帧头 flags 位（应用层，不是 TCP 段头里的 ACK）
      *
      * 本协议跑在 TCP（或等价可靠流）之上，字节是否送达由传输层保证，
-     * 不依赖本标志做重传。当前编解码实际只用 FlagFin / FlagCont 做分片。
+     * 不依赖本标志做重传。当前编解码实际只用 Frame::Flag::FlagFin / Frame::Flag::FlagCont 做分片。
      *
-     * FlagAck（0x02）曾预留「需要业务层回执」语义，与报文类型名里的 *Ack 无关：
-     * - TypeHelloAck / TypeHeartbeatAck / TypeFileAck 是独立 type，走正常 request→response；
-     * - 它们的帧 flags 里也不会置 FlagAck。
+     * Frame::Flag::FlagAck（0x02）曾预留「需要业务层回执」语义，与报文类型名里的 *Ack 无关：
+     * - Frame::Type::TypeHelloAck / Frame::Type::TypeHeartbeatAck / Frame::TypeFile::TypeFileAck 是独立 type，走正常 request→response；
+     * - 它们的帧 flags 里也不会置 Frame::Flag::FlagAck。
      * 现网从不置位本标志，收端分片装配亦忽略它；保留枚举以免改协议位宽。
      */
-    enum Flag {
+    enum class Flag : uint8_t {
         FlagFin = 0x01,     ///< 本逻辑报文的最后一帧（单帧也置位）
         FlagAck = 0x02,     ///< 预留位；未使用（勿与 TCP ACK、*Ack 报文类型混淆）
         FlagCont = 0x04     ///< 分片续帧（非首片）
@@ -62,7 +62,7 @@ public:
      * @brief 报文类型。类型号在各自通道内独立；收包须先看 channel
      * @note 控制通道编号与方案 8.3 对齐
      */
-    enum Type {
+    enum class Type : uint8_t {
         // —— 控制通道 ChControl ——
         TypeHello = 1,
         TypeHelloAck = 2,       ///< Hello 业务应答（独立 type，非 FlagAck / TCP ACK）
@@ -88,7 +88,7 @@ public:
     };
 
     /** @brief 输入通道类型（与控制通道编号独立，收包须先看 channel） */
-    enum TypeInput {
+    enum class TypeInput : uint8_t {
         TypeMouse = 1,
         TypeKey = 2,
         TypeText = 3,
@@ -96,14 +96,14 @@ public:
     };
 
     /** @brief 剪贴板通道类型 */
-    enum TypeClip {
+    enum class TypeClip : uint8_t {
         TypeClipText = 1,
         TypeClipImage = 2,
         TypeClipFiles = 3
     };
 
-    /** @brief 文件通道类型（块确认用 TypeFileAck，与帧头 FlagAck 无关） */
-    enum TypeFile {
+    /** @brief 文件通道类型（块确认用 Frame::TypeFile::TypeFileAck，与帧头 Frame::Flag::FlagAck 无关） */
+    enum class TypeFile : uint8_t {
         TypeListDir = 1,
         TypeDirEntries = 2,
         TypeFileOpen = 3,
@@ -114,12 +114,12 @@ public:
     };
 
     /** @brief 聊天通道类型 */
-    enum TypeChat {
+    enum class TypeChat : uint8_t {
         TypeChatText = 1
     };
 
     /** @brief 视频通道类型 */
-    enum TypeVideo {
+    enum class TypeVideo : uint8_t {
         TypeVideoFrame = 1,
         TypeKeyFrameRequest = 2
     };
@@ -128,13 +128,13 @@ public:
      * @brief 光标通道类型
      * @note 位置沿用已上线的 type 1。形状用 type 3，避免把现有位置包改号
      */
-    enum TypeCursor {
+    enum class TypeCursor : uint8_t {
         TypeCursorPos = 1,
         TypeCursorShape = 3
     };
 
-    /** @brief Operate 动作（TypeOperate 负载首字节） */
-    enum OperateAction {
+    /** @brief Operate 动作（Frame::Type::TypeOperate 负载首字节） */
+    enum class OperateAction : uint8_t {
         OperateRequest = 1,     ///< 申请操作
         OperateRelease = 2,     ///< 释放操作
         OperateHandoff = 3      ///< 操作权交接
@@ -144,7 +144,7 @@ public:
     struct Packet {
         uint8_t type;           ///< 报文类型
         uint8_t channel;        ///< 通道
-        uint8_t flags;          ///< 末片 flags（含 FlagFin）
+        uint8_t flags;          ///< 末片 flags（含 Frame::Flag::FlagFin）
         uint32_t seq;           ///< 首片序号（同报文各片共用）
         CommBytes payload;      ///< 合并后的完整负载
         Packet() : type(0), channel(0), flags(0), seq(0) {}
@@ -154,7 +154,7 @@ public:
 
     /**
      * @brief 组一帧或多片。payload 超过 kMaxPayload 时自动分片，返回首片；余片经 encodeMore 取
-     * @note 简便重载：channel=ChControl，flags 由分片逻辑填写，seq=0
+     * @note 简便重载：channel=Frame::Channel::ChControl，flags 由分片逻辑填写，seq=0
      */
     static CommBytes encode(uint8_t type, const CommBytes& payload, std::string* err);
     /** @brief 指定通道与序号组帧；大负载自动分片时只返回第一片，其余用 encodeRest */

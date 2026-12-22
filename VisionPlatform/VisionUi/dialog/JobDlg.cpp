@@ -1,6 +1,6 @@
 /**
  * @file JobDlg.cpp
- * @brief JobDlg 实现
+ * @brief 实现流程树委托：按运行状态和角标绘制节点
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

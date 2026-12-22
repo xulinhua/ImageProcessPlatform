@@ -4,7 +4,7 @@
  * @file StationRuntimePanel.cpp
 
 
- * @brief StationRuntimePanel 实现
+ * @brief 实现单工站运行面板：图像网格、产量卡、结果历史（不含全局开始/停止）
  * @author Hoson
 
 

@@ -1,6 +1,6 @@
 /**
  * @file CvAlgoHelpers.cpp
- * @brief CvAlgoHelpers 实现
+ * @brief 实现从 AlgToolIn 取灰度图与宽高
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

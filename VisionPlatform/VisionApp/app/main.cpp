@@ -1,6 +1,6 @@
 /**
  * @file main.cpp
- * @brief main 实现
+ * @brief VisionPlatform 主程序入口：加载插件、建立会话并进入主窗
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

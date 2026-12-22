@@ -1,6 +1,6 @@
 /**
  * @file PclFitPlane.cpp
- * @brief PclFitPlane 实现
+ * @brief 实现 RANSAC 拟合平面（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

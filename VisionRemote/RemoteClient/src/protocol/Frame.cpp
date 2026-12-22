@@ -30,7 +30,7 @@ std::vector<CommBytes> FrameTx::pack(uint8_t type, uint8_t channel, const CommBy
 
 std::vector<CommBytes> FrameTx::packControl(uint8_t type, const CommBytes& payload, std::string* err)
 {
-    return pack(type, Frame::ChControl, payload, err);
+    return pack(type, static_cast<uint8_t>(Frame::Channel::ChControl), payload, err);
 }
 
 void Frame::appendU8(CommBytes* out, uint8_t v)
@@ -145,7 +145,7 @@ CommBytes Frame::encodeOne(uint8_t type, uint8_t channel, uint8_t flags, uint32_
 
 CommBytes Frame::encode(uint8_t type, const CommBytes& payload, std::string* err)
 {
-    const std::vector<CommBytes> all = encodeAll(type, ChControl, 0, payload, err);
+    const std::vector<CommBytes> all = encodeAll(type, static_cast<uint8_t>(Frame::Channel::ChControl), 0, payload, err);
     if (all.empty()) {
         return CommBytes();
     }
@@ -166,7 +166,7 @@ std::vector<CommBytes> Frame::encodeAll(uint8_t type, uint8_t channel, uint32_t 
 {
     std::vector<CommBytes> out;
     if (payload.empty()) {
-        CommBytes one = encodeOne(type, channel, FlagFin, seq, nullptr, 0, err);
+        CommBytes one = encodeOne(type, channel, static_cast<uint8_t>(Frame::Flag::FlagFin), seq, nullptr, 0, err);
         if (one.empty() && err && !err->empty()) {
             return out;
         }
@@ -180,13 +180,13 @@ std::vector<CommBytes> Frame::encodeAll(uint8_t type, uint8_t channel, uint32_t 
         const uint32_t chunk = remain > kMaxPayload ? kMaxPayload : static_cast<uint32_t>(remain);
         const bool first = (off == 0);
         const bool last = (off + chunk >= total);
-        // 只填分片位；不置 FlagAck（该位预留未用，与 *Ack 报文类型无关）
+        // 只填分片位；不置 Frame::Flag::FlagAck（该位预留未用，与 *Ack 报文类型无关）
         uint8_t flags = 0;
         if (!first) {
-            flags |= FlagCont;
+            flags |= static_cast<uint8_t>(Frame::Flag::FlagCont);
         }
         if (last) {
-            flags |= FlagFin;
+            flags |= static_cast<uint8_t>(Frame::Flag::FlagFin);
         }
         CommBytes one = encodeOne(type, channel, flags, seq,
                                   &payload[off], chunk, err);
@@ -256,9 +256,9 @@ bool Frame::feedAsm(const RawFrame& raw, Packet* out, std::string* err)
 {
     const uint8_t ch = static_cast<uint8_t>(raw.channel & 7);
     Asm& slot = m_asm[ch];
-    // FlagAck 若被对端置位也忽略；装配只看 Cont / Fin
-    const bool cont = (raw.flags & FlagCont) != 0;
-    const bool fin = (raw.flags & FlagFin) != 0;
+    // Frame::Flag::FlagAck 若被对端置位也忽略；装配只看 Cont / Fin
+    const bool cont = (raw.flags & static_cast<uint8_t>(Frame::Flag::FlagCont)) != 0;
+    const bool fin = (raw.flags & static_cast<uint8_t>(Frame::Flag::FlagFin)) != 0;
 
     if (!cont) {
         slot.active = true;

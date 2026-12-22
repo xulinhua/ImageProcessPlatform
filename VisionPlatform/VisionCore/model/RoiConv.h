@@ -1,6 +1,6 @@
 /**
  * @file RoiConv.h
- * @brief RoiConv 声明
+ * @brief ROI 涓?Drawing 浜掕浆锛氳鍙疯В鏋愩€佺绫诲悕銆佹槑缁嗕笌鏍囨敞閿氱偣
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

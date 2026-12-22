@@ -1,6 +1,6 @@
 /**
  * @file Viewport.cpp
- * @brief Viewport 实现
+ * @brief 实现视口。part 是图像坐标系里的可见矩形，缩放和平移只改它。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

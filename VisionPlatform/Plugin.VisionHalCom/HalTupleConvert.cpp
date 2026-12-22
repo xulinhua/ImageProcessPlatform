@@ -1,6 +1,6 @@
 /**
  * @file HalTupleConvert.cpp
- * @brief HalTupleConvert 实现
+ * @brief 实现 HsTuple → HTuple。混合元组按格类型追加；空元组得空 HTuple
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

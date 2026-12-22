@@ -1,6 +1,6 @@
 /**
  * @file Normals.cpp
- * @brief Normals 实现
+ * @brief 实现 估计点云法线（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

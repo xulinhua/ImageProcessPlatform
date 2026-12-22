@@ -1,6 +1,6 @@
 /**
  * @file OverlayRender.h
- * @brief OverlayRender头文件
+ * @brief 在已设好的图像坐标系里画一条或一批 HsCommData::Graphic。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

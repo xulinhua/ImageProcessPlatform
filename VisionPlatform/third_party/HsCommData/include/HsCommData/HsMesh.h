@@ -1,6 +1,6 @@
 /**
  * @file HsMesh.h
- * @brief HsMesh头文件
+ * @brief 三角网格。顶点加下标三元组，不存任意多边形。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

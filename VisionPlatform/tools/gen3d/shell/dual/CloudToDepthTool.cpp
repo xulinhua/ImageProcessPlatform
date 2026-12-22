@@ -1,6 +1,6 @@
 /**
  * @file CloudToDepthTool.cpp
- * @brief CloudToDepthTool 实现
+ * @brief 点云投影成深度图（Open3D / 针孔模型） 的工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file TcpClientChannel.cpp
- * @brief TcpClientChannel 实现
+ * @brief 实现 TCP 客户端通道
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

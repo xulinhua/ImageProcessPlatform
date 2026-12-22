@@ -1,6 +1,6 @@
 /**
  * @file MiscEditors.cpp
- * @brief MiscEditors 实现
+ * @brief 合并、判定、PLC 工具的参数页
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

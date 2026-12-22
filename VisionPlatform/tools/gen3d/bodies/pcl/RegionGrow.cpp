@@ -1,6 +1,6 @@
 /**
  * @file RegionGrow.cpp
- * @brief RegionGrow 实现
+ * @brief 实现 法线区域生长分割（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file image_widget_api.cpp
- * @brief image_widget_api 实现：把 HsImageWindow 包成带信息栏、录制按钮与深度显示的图像面板
+ * @brief ：把 HsImageWindow 包成带信息栏、录制按钮与深度显示的图像面板
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

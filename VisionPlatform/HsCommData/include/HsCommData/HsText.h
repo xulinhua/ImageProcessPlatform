@@ -1,6 +1,6 @@
 /**
  * @file HsText.h
- * @brief 声明叠加文字 HsText，保存图像坐标锚点和文字内容
+ * @brief Overlay text. Anchor, content and font size stay together.
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

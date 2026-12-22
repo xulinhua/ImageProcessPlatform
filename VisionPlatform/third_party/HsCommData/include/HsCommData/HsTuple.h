@@ -1,6 +1,6 @@
 /**
  * @file HsTuple.h
- * @brief HsTuple头文件
+ * @brief 控制参数元组。拷贝共享缓冲，写入时才复制
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

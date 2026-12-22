@@ -1,6 +1,6 @@
 /**
  * @file LogMgr.h
- * @brief 操作/调试/运行日志管理：异步写库、按日查询与删除（无 Qt）
+ * @brief 操作日志与调试日志：异步写入数据库、按日查询、按日删除。无 Qt
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

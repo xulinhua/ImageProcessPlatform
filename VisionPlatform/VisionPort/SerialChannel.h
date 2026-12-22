@@ -1,6 +1,6 @@
 /**
  * @file SerialChannel.h
- * @brief SerialChannel 声明
+ * @brief Win32 串口。同一时刻一个对端，peerId 忽略
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

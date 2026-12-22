@@ -85,13 +85,13 @@ LicenseReason SoftLicense::accept(const std::string& registrationCode)
 {
     const std::string digest = machineId();
     if (digest.empty()) {
-        return LicenseMachine;
+        return LicenseReason::LicenseMachine;
     }
     std::string body;
     std::vector<unsigned char> sig;
     if (!LicenseCodec::splitRegistration(registrationCode, &body, &sig)
         || !LicenseSign::verify(body, &sig[0], static_cast<int>(sig.size()))) {
-        return LicenseBadSign;
+        return LicenseReason::LicenseBadSign;
     }
     std::string product;
     std::string licenseId;
@@ -100,33 +100,33 @@ LicenseReason SoftLicense::accept(const std::string& registrationCode)
     std::string until;
     int serial = 0;
     if (!LicenseCodec::splitPayload(body, &product, &licenseId, &machine, &kind, &until, &serial)) {
-        return LicenseBadSign;
+        return LicenseReason::LicenseBadSign;
     }
     if (product != "VisionPlatform") {
-        return LicenseProduct;
+        return LicenseReason::LicenseProduct;
     }
     if (machine != digest) {
-        return LicenseMachine;
+        return LicenseReason::LicenseMachine;
     }
     if (serial < 1 || serial <= storedSerial(digest)) {
-        return LicenseSerial;
+        return LicenseReason::LicenseSerial;
     }
     if (kind == "until" && pastDue(until)) {
-        return LicenseExpired;
+        return LicenseReason::LicenseExpired;
     }
     if (!LicenseFile().write(digest, body, &sig[0])) {
-        return LicenseSaveFailed;
+        return LicenseReason::LicenseSaveFailed;
     }
     if (!ClockLog().reset()) {
-        return LicenseSaveFailed;
+        return LicenseReason::LicenseSaveFailed;
     }
     m_digest = digest;
     m_info.licenseId = licenseId;
-    m_info.kind = kind == "until" ? LicenseUntil : LicensePerpetual;
+    m_info.kind = kind == "until" ? LicenseKind::LicenseUntil : LicenseKind::LicensePerpetual;
     m_info.until = kind == "until" ? until : std::string();
     m_info.serial = serial;
     m_ready = true;
-    return LicenseOk;
+    return LicenseReason::LicenseOk;
 }
 
 LicenseReason SoftLicense::checkFile(bool writeRecords)
@@ -135,22 +135,22 @@ LicenseReason SoftLicense::checkFile(bool writeRecords)
     m_info = LicenseInfo();
     m_digest = machineId();
     if (m_digest.empty()) {
-        return LicenseMachine;
+        return LicenseReason::LicenseMachine;
     }
     // 解开本机文件：解不开说明换了硬件，头不对说明文件坏了
     LicenseFile file;
     if (!file.exists()) {
-        return LicenseMissing;
+        return LicenseReason::LicenseMissing;
     }
     std::string body;
     unsigned char sig[64];
     bool damaged = false;
     if (!file.read(m_digest, &body, sig, &damaged)) {
-        return damaged ? LicenseDamaged : LicenseMachine;
+        return damaged ? LicenseReason::LicenseDamaged : LicenseReason::LicenseMachine;
     }
     // 验签并核对内容
     if (!LicenseSign::verify(body, sig, 64)) {
-        return LicenseDamaged;
+        return LicenseReason::LicenseDamaged;
     }
     std::string product;
     std::string licenseId;
@@ -159,20 +159,20 @@ LicenseReason SoftLicense::checkFile(bool writeRecords)
     std::string until;
     int serial = 0;
     if (!LicenseCodec::splitPayload(body, &product, &licenseId, &machine, &kind, &until, &serial)) {
-        return LicenseDamaged;
+        return LicenseReason::LicenseDamaged;
     }
     if (product != "VisionPlatform") {
-        return LicenseProduct;
+        return LicenseReason::LicenseProduct;
     }
     if (machine != m_digest) {
-        return LicenseMachine;
+        return LicenseReason::LicenseMachine;
     }
     m_info.licenseId = licenseId;
-    m_info.kind = kind == "until" ? LicenseUntil : LicensePerpetual;
+    m_info.kind = kind == "until" ? LicenseKind::LicenseUntil : LicenseKind::LicensePerpetual;
     m_info.until = kind == "until" ? until : std::string();
     m_info.serial = serial;
     if (kind == "until" && pastDue(until)) {
-        return LicenseExpired;
+        return LicenseReason::LicenseExpired;
     }
     // 防回拨：三处记录全被清掉或现在早于记录都拒绝
     long long stamp = 0;
@@ -180,16 +180,16 @@ LicenseReason SoftLicense::checkFile(bool writeRecords)
     ClockLog clock;
     clock.latest(&stamp, &found);
     if (found == 0) {
-        return LicenseRecordsCleared;
+        return LicenseReason::LicenseRecordsCleared;
     }
     if (clock.now() < stamp) {
-        return LicenseClock;
+        return LicenseReason::LicenseClock;
     }
     if (writeRecords && !clock.writeNow()) {
-        return LicenseSaveFailed;
+        return LicenseReason::LicenseSaveFailed;
     }
     m_ready = true;
-    return LicenseOk;
+    return LicenseReason::LicenseOk;
 }
 
 LicenseReason SoftLicense::open()

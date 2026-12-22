@@ -1,6 +1,6 @@
 /**
  * @file UserMgrDlg.h
- * @brief UserMgrDlg 声明
+ * @brief 本地用户管理：添加、编辑、删除、重置口令、启用/禁用。与方案文件无关
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

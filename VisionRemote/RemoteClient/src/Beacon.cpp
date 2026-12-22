@@ -96,7 +96,7 @@ void Beacon::serve()
         Frame frame;
         std::vector<Frame::Packet> packets;
         std::string err;
-        if (!frame.push(chunk, &packets, &err) || packets.empty() || packets[0].type != Frame::TypeProbe) {
+        if (!frame.push(chunk, &packets, &err) || packets.empty() || packets[0].type != static_cast<uint8_t>(Frame::Type::TypeProbe)) {
             continue;
         }
         char ip[64];

@@ -1,6 +1,6 @@
 /**
  * @file RecheckWorkspace.h
- * @brief RecheckWorkspace 声明
+ * @brief 复检页：选文件夹与流程，批量跑图，表格浏览，点选看详情
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

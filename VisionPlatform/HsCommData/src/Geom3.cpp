@@ -1,6 +1,6 @@
 /**
  * @file Geom3.cpp
- * @brief Geom3 实现
+ * @brief 实现轴对齐包围盒，闭区间。默认构造是空盒（某一维 maxCorner 小于 minCorner）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

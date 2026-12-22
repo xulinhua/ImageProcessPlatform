@@ -1,6 +1,6 @@
 /**
  * @file HsContour.h
- * @brief HsContour头文件
+ * @brief 一条轮廓。点为图像坐标，可亚像素。角度和响应可选，空则没有
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

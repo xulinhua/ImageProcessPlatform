@@ -1,6 +1,6 @@
 /**
  * @file LogMgr.cpp
- * @brief LogMgr 实现
+ * @brief 实现操作日志与调试日志：异步写入数据库、按日查询、按日删除。无 Qt
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

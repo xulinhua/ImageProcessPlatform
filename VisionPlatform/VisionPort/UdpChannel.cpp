@@ -1,6 +1,6 @@
 /**
  * @file UdpChannel.cpp
- * @brief UdpChannel 实现
+ * @brief 实现 UDP。绑定本机端口，写发往 params 里的对端
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

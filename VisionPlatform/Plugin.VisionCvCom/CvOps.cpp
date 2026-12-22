@@ -1,6 +1,6 @@
 /**
  * @file CvOps.cpp
- * @brief CvOps 实现
+ * @brief 实现掩膜开闭运算（椭圆核）。空掩膜直接返回。openR/closeR ≤0.4 跳过对应步
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

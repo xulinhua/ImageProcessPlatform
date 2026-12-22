@@ -36,7 +36,7 @@
 namespace {
 
 /** @brief 程序旁边 sign.key 的核对结果 */
-enum KeyState {
+enum class KeyState {
     KeyMissing = 0,    ///< 没有选中可签发的私钥
     KeyMismatch,       ///< 选中的公钥还没编进当前程序
     KeyReady           ///< 可以签发
@@ -170,7 +170,7 @@ public:
     SignWindow()
         : QWidget()
         , m_vault()
-        , m_keyState(KeyMissing)
+        , m_keyState(KeyState::KeyMissing)
         , m_pill(0)
         , m_request(0)
         , m_productValue(0)
@@ -369,12 +369,12 @@ private:
     {
         m_key.clear();
         if (!m_vault.copyActive(&m_key)) {
-            m_keyState = KeyMissing;
+            m_keyState = KeyState::KeyMissing;
         } else if (!m_vault.activeTrusted()) {
             m_key.clear();
-            m_keyState = KeyMismatch;
+            m_keyState = KeyState::KeyMismatch;
         } else {
-            m_keyState = KeyReady;
+            m_keyState = KeyState::KeyReady;
         }
         applyKeyState();
     }
@@ -382,14 +382,14 @@ private:
     /** @brief 按私钥核对结果设置胶囊、签发按钮和说明 */
     void applyKeyState()
     {
-        const bool ready = m_keyState == KeyReady;
+        const bool ready = m_keyState == KeyState::KeyReady;
         m_issue->setEnabled(ready);
         if (ready) {
             m_pill->setObjectName(QStringLiteral("pillOk"));
             m_pill->setText(QString::fromUtf8("钥匙 %1").arg(m_vault.activeId()));
             m_status->setText(QString::fromUtf8("当前用 %1 号钥匙「%2」签发。先查看申请码。")
                 .arg(m_vault.activeId()).arg(m_vault.activeLabel()));
-        } else if (m_keyState == KeyMissing) {
+        } else if (m_keyState == KeyState::KeyMissing) {
             m_pill->setObjectName(QStringLiteral("pillBad"));
             m_pill->setText(QString::fromUtf8("未选择钥匙"));
             m_status->setText(QString::fromUtf8("打开「密钥」，选择一把本程序已经信任的私钥。没有钥匙时只能查看申请码。"));
@@ -438,7 +438,7 @@ private:
     /** @brief 重新解申请码并校验序号、编号、到期日，签名后再用库内公钥验一次 */
     void issue()
     {
-        if (m_keyState != KeyReady) {
+        if (m_keyState != KeyState::KeyReady) {
             applyKeyState();
             return;
         }

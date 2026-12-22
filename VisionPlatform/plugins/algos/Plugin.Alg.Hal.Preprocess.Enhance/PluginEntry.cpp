@@ -1,6 +1,6 @@
 /**
  * @file PluginEntry.cpp
- * @brief PluginEntry 实现
+ * @brief Plugin.Alg.Hal.Preprocess.Enhance 插件入口：查询接口版本并注册本插件
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

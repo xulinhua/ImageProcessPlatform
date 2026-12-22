@@ -105,7 +105,7 @@ private:
     bool mapPoint(const QPoint& point, bool clamp, uint16_t* x, uint16_t* y) const;
     /**
      * @brief 发一条鼠标消息并维护 m_buttons；down 字段按 action 填，按下为 1
-     * @param action 取 InputMsg::Action 的值（不发 ActionLegacy）
+     * @param action 取 InputMsg::Action 的值（不发 InputMsg::Action::ActionLegacy）
      * @param buttons 按钮位：1 左，2 右，4 中；移动时为当前按住的全部按钮，按下/抬起时为该按钮
      * @param wheel 滚轮格数，向上为正
      * @note 输入关闭时不发。按下、滚轮和无按钮的移动在画面外不发；有按钮按着时的移动和抬起钳到画面边界照发，

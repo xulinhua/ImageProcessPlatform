@@ -1,6 +1,6 @@
 /**
  * @file NetUrl.cpp
- * @brief NetUrl 实现
+ * @brief 实现解析 http/https/ws/wss 地址
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file HalConvert.cpp
- * @brief HalConvert 实现
+ * @brief 实现 Halcon 图像转换兼容头（转发 HalImageConvert）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

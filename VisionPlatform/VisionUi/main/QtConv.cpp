@@ -1,6 +1,6 @@
 /**
  * @file QtConv.cpp
- * @brief QtConv 实现
+ * @brief 实现 UTF-8 std::string 转 QString
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

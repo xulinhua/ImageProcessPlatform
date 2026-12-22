@@ -1,6 +1,6 @@
 /**
  * @file FrameOverlay.cpp
- * @brief FrameOverlay 实现
+ * @brief 实现一帧的结果叠加。frameId 须与当前底图一致，否则这一帧不画
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

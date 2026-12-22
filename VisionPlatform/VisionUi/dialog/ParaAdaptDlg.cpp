@@ -1,6 +1,6 @@
 /**
  * @file ParaAdaptDlg.cpp
- * @brief ParaAdaptDlg 实现
+ * @brief 实现参数版本页：列出方案内全部工具的参数、工具、算法版本，可升级、降级或对比
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

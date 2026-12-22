@@ -1,6 +1,6 @@
 /**
  * @file ParamValue.cpp
- * @brief ParamValue 实现
+ * @brief 实现工具或设备参数取值（无 Qt）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file WebSocketClient.cpp
- * @brief WebSocketClient 实现
+ * @brief 实现 WebSocket/WSS 客户端。长连接，不提供服务端
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file TemplateTool.cpp
- * @brief TemplateTool 实现
+ * @brief TemplateTool 工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

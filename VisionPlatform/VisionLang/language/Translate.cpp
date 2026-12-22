@@ -1,6 +1,6 @@
 /**
  * @file Translate.cpp
- * @brief Translate 实现
+ * @brief 实现翻译入口。键为源语言（简体中文）字面量；英文在本工程词条表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

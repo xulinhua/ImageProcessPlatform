@@ -1,6 +1,6 @@
 /**
  * @file ImageItem.cpp
- * @brief ImageItem 实现
+ * @brief 实现底图。场景变换用 QTransform，paint 里 drawPixmap，不在上一帧上再采样。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

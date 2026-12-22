@@ -1,6 +1,6 @@
 /**
  * @file CalibJson.cpp
- * @brief CalibJson 实现
+ * @brief 实现读整个文本文件；path 为 UTF-8
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file PassthroughTool.cpp
- * @brief PassthroughTool 实现
+ * @brief 按轴范围直通滤波（Open3D） 的工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

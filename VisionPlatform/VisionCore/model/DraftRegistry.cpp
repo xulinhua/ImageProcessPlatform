@@ -1,6 +1,6 @@
 /**
  * @file DraftRegistry.cpp
- * @brief DraftRegistry 实现
+ * @brief 实现配方草稿打开/脏标记，阻止未保存时跑 formal
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

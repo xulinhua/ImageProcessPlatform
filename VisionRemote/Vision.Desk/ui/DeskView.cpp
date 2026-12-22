@@ -102,7 +102,7 @@ void DeskPicture::mousePressEvent(QMouseEvent* event)
     } else if (event->button() == Qt::MiddleButton) {
         bit = 4;
     }
-    m_owner->sendMouse(event->pos(), InputMsg::ActionPress, bit, 0);
+    m_owner->sendMouse(event->pos(), static_cast<uint8_t>(InputMsg::Action::ActionPress), bit, 0);
 }
 
 void DeskPicture::mouseReleaseEvent(QMouseEvent* event)
@@ -113,12 +113,12 @@ void DeskPicture::mouseReleaseEvent(QMouseEvent* event)
     } else if (event->button() == Qt::MiddleButton) {
         bit = 4;
     }
-    m_owner->sendMouse(event->pos(), InputMsg::ActionRelease, bit, 0);
+    m_owner->sendMouse(event->pos(), static_cast<uint8_t>(InputMsg::Action::ActionRelease), bit, 0);
 }
 
 void DeskPicture::mouseMoveEvent(QMouseEvent* event)
 {
-    m_owner->sendMouse(event->pos(), InputMsg::ActionMove, m_owner->m_buttons, 0);
+    m_owner->sendMouse(event->pos(), static_cast<uint8_t>(InputMsg::Action::ActionMove), m_owner->m_buttons, 0);
 }
 
 void DeskPicture::wheelEvent(QWheelEvent* event)
@@ -127,7 +127,7 @@ void DeskPicture::wheelEvent(QWheelEvent* event)
     if (notches == 0) {
         return;
     }
-    m_owner->sendMouse(event->position().toPoint(), InputMsg::ActionMove, 0, static_cast<int16_t>(notches));
+    m_owner->sendMouse(event->position().toPoint(), static_cast<uint8_t>(InputMsg::Action::ActionMove), 0, static_cast<int16_t>(notches));
 }
 
 DeskView::DeskView(ControlSession* session, const QString& deviceId, const QString& code, int quality, QWidget* parent)
@@ -218,13 +218,13 @@ DeskView::DeskView(ControlSession* session, const QString& deviceId, const QStri
     QPushButton* cad = new QPushButton(QString::fromUtf8("Ctrl+Alt+Del"), bar);
     QObject::connect(cad, &QPushButton::clicked, [this]() {
         if (!m_peerId.isEmpty() && m_session) {
-            m_session->sendSpecial(m_peerId.toUtf8().constData(), SpecialMsg::KindCad);
+            m_session->sendSpecial(m_peerId.toUtf8().constData(), static_cast<uint8_t>(SpecialMsg::Kind::KindCad));
         }
     });
     QPushButton* winKey = new QPushButton(QString::fromUtf8("Win"), bar);
     QObject::connect(winKey, &QPushButton::clicked, [this]() {
         if (!m_peerId.isEmpty() && m_session) {
-            m_session->sendSpecial(m_peerId.toUtf8().constData(), SpecialMsg::KindWin);
+            m_session->sendSpecial(m_peerId.toUtf8().constData(), static_cast<uint8_t>(SpecialMsg::Kind::KindWin));
         }
     });
     QPushButton* clip = new QPushButton(QString::fromUtf8("剪贴板"), bar);
@@ -424,7 +424,7 @@ void DeskView::tick()
         subscribeNow();
     }
     if (!m_asked && !tile->operating) {
-        m_session->requestOperate(tile->peerId, m_code.isEmpty() ? AuthMethodTrusted : AuthMethodCode,
+        m_session->requestOperate(tile->peerId, m_code.isEmpty() ? static_cast<uint8_t>(AuthMethod::AuthMethodTrusted) : static_cast<uint8_t>(AuthMethod::AuthMethodCode),
             m_code.toUtf8().constData());
         m_asked = true;
     }
@@ -511,12 +511,12 @@ void DeskView::sendMouse(const QPoint& local, uint8_t action, uint8_t buttons, i
     }
     msg.action = action;
     msg.buttons = buttons;
-    msg.down = action == InputMsg::ActionPress ? 1 : 0;
+    msg.down = action == static_cast<uint8_t>(InputMsg::Action::ActionPress) ? 1 : 0;
     msg.wheel = wheel;
     m_session->sendInput(m_peerId.toUtf8().constData(), msg);
-    if (action == InputMsg::ActionPress) {
+    if (action == static_cast<uint8_t>(InputMsg::Action::ActionPress)) {
         m_buttons = static_cast<uint8_t>(m_buttons | buttons);
-    } else if (action == InputMsg::ActionRelease) {
+    } else if (action == static_cast<uint8_t>(InputMsg::Action::ActionRelease)) {
         m_buttons = static_cast<uint8_t>(m_buttons & ~buttons);
     }
 }
@@ -530,7 +530,7 @@ void DeskView::sendKey(QKeyEvent* event, bool down)
         return;
     }
     InputMsg msg;
-    msg.action = down ? InputMsg::ActionPress : InputMsg::ActionRelease;
+    msg.action = down ? static_cast<uint8_t>(InputMsg::Action::ActionPress) : static_cast<uint8_t>(InputMsg::Action::ActionRelease);
     msg.vk = static_cast<uint16_t>(event->nativeVirtualKey());
     msg.down = down ? 1 : 0;
     m_session->sendInput(m_peerId.toUtf8().constData(), msg);

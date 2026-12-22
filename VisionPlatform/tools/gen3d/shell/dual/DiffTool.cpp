@@ -1,6 +1,6 @@
 /**
  * @file DiffTool.cpp
- * @brief DiffTool 实现
+ * @brief 场景相对模板的点云差分（Open3D） 的工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

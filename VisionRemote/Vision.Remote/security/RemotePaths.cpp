@@ -18,18 +18,16 @@
 
 namespace Vision {
 
-namespace {
-
-std::wstring modulePath()
+std::wstring RemotePaths::modulePath()
 {
     wchar_t path[MAX_PATH] = {};
-    if (GetModuleFileNameW(0, path, MAX_PATH) == 0) {
+    if (GetModuleFileNameW(nullptr, path, MAX_PATH) == 0) {
         return L".";
     }
     return path;
 }
 
-std::wstring moduleDir()
+std::wstring RemotePaths::moduleDir()
 {
     std::wstring path = modulePath();
     const size_t slash = path.find_last_of(L"\\/");
@@ -39,7 +37,7 @@ std::wstring moduleDir()
     return path.empty() ? L"." : path;
 }
 
-std::wstring moduleStem()
+std::wstring RemotePaths::moduleStem()
 {
     std::wstring path = modulePath();
     const size_t slash = path.find_last_of(L"\\/");
@@ -51,26 +49,26 @@ std::wstring moduleStem()
     return name.empty() ? L"Remote" : name;
 }
 
-void makeDir(const std::wstring& dir)
+void RemotePaths::makeDir(const std::wstring& dir)
 {
     if (!dir.empty()) {
-        CreateDirectoryW(dir.c_str(), 0);
+        CreateDirectoryW(dir.c_str(), nullptr);
     }
 }
 
-bool fileExists(const std::wstring& path)
+bool RemotePaths::fileExists(const std::wstring& path)
 {
     const DWORD attr = GetFileAttributesW(path.c_str());
     return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) == 0;
 }
 
-bool dirExists(const std::wstring& path)
+bool RemotePaths::dirExists(const std::wstring& path)
 {
     const DWORD attr = GetFileAttributesW(path.c_str());
     return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
-void moveIfAbsent(const std::wstring& from, const std::wstring& to)
+void RemotePaths::moveIfAbsent(const std::wstring& from, const std::wstring& to)
 {
     if (!fileExists(from) || fileExists(to)) {
         return;
@@ -83,7 +81,7 @@ void moveIfAbsent(const std::wstring& from, const std::wstring& to)
     }
 }
 
-void moveDirFilesIfAbsent(const std::wstring& fromDir, const std::wstring& toDir)
+void RemotePaths::moveDirFilesIfAbsent(const std::wstring& fromDir, const std::wstring& toDir)
 {
     if (!dirExists(fromDir)) {
         return;
@@ -103,24 +101,22 @@ void moveDirFilesIfAbsent(const std::wstring& fromDir, const std::wstring& toDir
     FindClose(handle);
 }
 
-std::wstring localAppVision()
+std::wstring RemotePaths::localAppVision()
 {
     wchar_t dir[MAX_PATH] = {};
-    if (FAILED(SHGetFolderPathW(0, CSIDL_LOCAL_APPDATA, 0, SHGFP_TYPE_CURRENT, dir))) {
+    if (FAILED(SHGetFolderPathW(nullptr, CSIDL_LOCAL_APPDATA, nullptr, SHGFP_TYPE_CURRENT, dir))) {
         return std::wstring();
     }
     return std::wstring(dir) + L"\\Vision.Remote";
 }
 
-std::wstring roamingApp(const wchar_t* app)
+std::wstring RemotePaths::roamingApp(const wchar_t* app)
 {
     wchar_t dir[MAX_PATH] = {};
-    if (FAILED(SHGetFolderPathW(0, CSIDL_APPDATA, 0, SHGFP_TYPE_CURRENT, dir))) {
+    if (FAILED(SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, SHGFP_TYPE_CURRENT, dir))) {
         return std::wstring();
     }
     return std::wstring(dir) + L"\\" + app;
-}
-
 }
 
 std::wstring RemotePaths::exeDirW()
@@ -194,6 +190,16 @@ std::wstring RemotePaths::widen(const char* utf8)
     std::wstring out(static_cast<size_t>(n - 1), L'\0');
     MultiByteToWideChar(CP_UTF8, 0, utf8, -1, &out[0], n);
     return out;
+}
+
+void RemotePaths::fixWorkingDirectory()
+{
+    const std::wstring dir = exeDirW();
+    if (dir.empty() || dir == L".") {
+        return;
+    }
+    SetCurrentDirectoryW(dir.c_str());
+    SetDllDirectoryW(dir.c_str());
 }
 
 void RemotePaths::ensureLayout()

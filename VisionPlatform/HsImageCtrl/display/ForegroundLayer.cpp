@@ -1,6 +1,6 @@
 /**
  * @file ForegroundLayer.cpp
- * @brief ForegroundLayer 实现
+ * @brief 实现前景：drawInfo、信息条与 HUD开关
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

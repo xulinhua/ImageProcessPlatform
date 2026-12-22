@@ -200,7 +200,7 @@ public:
             m_qr->setEnabled(false);
             m_apply->setEnabled(false);
         }
-        const Vision::LicenseReason opened = m_hardwareOk ? m_license.open() : Vision::LicenseMissing;
+        const Vision::LicenseReason opened = m_hardwareOk ? m_license.open() : Vision::LicenseReason::LicenseMissing;
         showState(opened);
         polishWidget(m_apply);
         m_pace = new RegisterPace(m_apply, m_status, this);
@@ -273,14 +273,14 @@ private:
         }
         m_note->setText(QString::fromUtf8(
             "硬件不变时申请码不变。注册成功后序号增加，申请码会变，要重新发给厂家。"));
-        if (reason != Vision::LicenseOk) {
+        if (reason != Vision::LicenseReason::LicenseOk) {
             m_idValue->setText(QString::fromUtf8("—"));
             m_kindValue->setText(QString::fromUtf8("—"));
             m_serialValue->setText(QString::fromUtf8("—"));
         } else {
             const Vision::LicenseInfo info = m_license.describe();
             m_idValue->setText(QString::fromUtf8(info.licenseId.c_str()));
-            if (info.kind == Vision::LicenseUntil) {
+            if (info.kind == Vision::LicenseKind::LicenseUntil) {
                 m_kindValue->setText(QString::fromUtf8("到期 ") + QString::fromUtf8(info.until.c_str()));
             } else {
                 m_kindValue->setText(QString::fromUtf8("永久"));
@@ -288,14 +288,14 @@ private:
             m_serialValue->setText(QString::number(info.serial));
         }
         const QString why = QString::fromUtf8(m_license.reasonText(reason).c_str());
-        if (reason == Vision::LicenseOk) {
+        if (reason == Vision::LicenseReason::LicenseOk) {
             setPill("pillOk", QString::fromUtf8("已注册"));
             m_status->setText(QString::fromUtf8("这台电脑已经注册。换新注册码时，序号必须大于 %1。")
                 .arg(m_serialValue->text()));
             return;
         }
-        if (reason == Vision::LicenseExpired || reason == Vision::LicenseClock
-            || reason == Vision::LicenseRecordsCleared || reason == Vision::LicenseDamaged) {
+        if (reason == Vision::LicenseReason::LicenseExpired || reason == Vision::LicenseReason::LicenseClock
+            || reason == Vision::LicenseReason::LicenseRecordsCleared || reason == Vision::LicenseReason::LicenseDamaged) {
             setPill("pillBad", QString::fromUtf8("需处理"));
         } else {
             setPill("pillIdle", QString::fromUtf8("未注册"));
@@ -306,23 +306,23 @@ private:
     /** @brief 当前许可证状态下，用户下一步该做什么 */
     QString nextStep(Vision::LicenseReason reason) const
     {
-        if (reason == Vision::LicenseMissing) {
+        if (reason == Vision::LicenseReason::LicenseMissing) {
             return QString::fromUtf8("把上面的申请码发给厂家。");
         }
-        if (reason == Vision::LicenseExpired || reason == Vision::LicenseDamaged
-            || reason == Vision::LicenseBadSign || reason == Vision::LicenseProduct) {
+        if (reason == Vision::LicenseReason::LicenseExpired || reason == Vision::LicenseReason::LicenseDamaged
+            || reason == Vision::LicenseReason::LicenseBadSign || reason == Vision::LicenseReason::LicenseProduct) {
             return QString::fromUtf8("向厂家要一份新的注册码，粘贴到下面。");
         }
-        if (reason == Vision::LicenseClock) {
+        if (reason == Vision::LicenseReason::LicenseClock) {
             return QString::fromUtf8("把系统时间改回正确时间后再打开本程序。");
         }
-        if (reason == Vision::LicenseRecordsCleared) {
+        if (reason == Vision::LicenseReason::LicenseRecordsCleared) {
             return QString::fromUtf8("时间记录需要厂家在这台电脑上处理。");
         }
-        if (reason == Vision::LicenseMachine) {
+        if (reason == Vision::LicenseReason::LicenseMachine) {
             return QString::fromUtf8("硬件已变，把新的申请码发给厂家。");
         }
-        if (reason == Vision::LicenseSaveFailed) {
+        if (reason == Vision::LicenseReason::LicenseSaveFailed) {
             return QString::fromUtf8("检查 ProgramData\\VisionPlatform\\license 是否可以写入。");
         }
         return QString();
@@ -359,12 +359,12 @@ private:
             return;
         }
         const Vision::LicenseReason reason = m_license.accept(compact.toUtf8().constData());
-        if (reason == Vision::LicenseOk) {
+        if (reason == Vision::LicenseReason::LicenseOk) {
             const std::string request = m_license.requestCode();
             if (!request.empty()) {
                 m_code->setPlainText(QString::fromUtf8(request.c_str()));
             }
-            showState(Vision::LicenseOk);
+            showState(Vision::LicenseReason::LicenseOk);
             m_status->setText(QString::fromUtf8("注册完成。许可证已写入这台电脑。"));
             return;
         }

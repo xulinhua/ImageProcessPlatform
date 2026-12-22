@@ -1,6 +1,6 @@
 /**
  * @file ParamField.h
- * @brief ParamField 声明
+ * @brief 工具壳上的一项参数说明，界面据此生成表单
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

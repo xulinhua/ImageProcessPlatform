@@ -1,6 +1,6 @@
 /**
  * @file MainWindow.h
- * @brief MainWindow 声明
+ * @brief 主窗：设计/运行页切换、方案存取、权限闸门。实现 IRunListener / ISessionListener
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

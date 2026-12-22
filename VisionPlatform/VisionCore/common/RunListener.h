@@ -1,6 +1,6 @@
 /**
  * @file RunListener.h
- * @brief RunListener 声明
+ * @brief 一条结构化运行日志（非纯字符串）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file Markers.cpp
- * @brief Markers 实现
+ * @brief 十字、箭头、叠加文字的几何与绘制数据
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

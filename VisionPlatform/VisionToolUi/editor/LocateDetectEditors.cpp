@@ -1,6 +1,6 @@
 /**
  * @file LocateDetectEditors.cpp
- * @brief LocateDetectEditors 实现
+ * @brief 模板、找线、找圆、卡尺、Blob、纹理工具的参数页
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

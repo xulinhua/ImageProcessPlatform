@@ -1,6 +1,6 @@
 /**
  * @file MeasureCalib.cpp
- * @brief MeasureCalib 实现
+ * @brief 实现图像平面的像素比例。几何仍用像素，测量时再换成显示单位。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -240,13 +240,13 @@ void WindowInput::releaseAll()
 
 int WindowInput::edgeOf(const InputMsg& msg)
 {
-    if (msg.buttons == 0 || msg.action == InputMsg::ActionMove) {
+    if (msg.buttons == 0 || msg.action == static_cast<uint8_t>(InputMsg::Action::ActionMove)) {
         return 0;
     }
-    if (msg.action == InputMsg::ActionPress) {
+    if (msg.action == static_cast<uint8_t>(InputMsg::Action::ActionPress)) {
         return 1;
     }
-    if (msg.action == InputMsg::ActionRelease) {
+    if (msg.action == static_cast<uint8_t>(InputMsg::Action::ActionRelease)) {
         return -1;
     }
     return msg.down ? 1 : -1;

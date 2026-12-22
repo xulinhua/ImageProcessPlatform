@@ -1,6 +1,6 @@
 /**
  * @file Open3dIcp.cpp
- * @brief Open3dIcp 实现
+ * @brief 实现 ICP 点云配准（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

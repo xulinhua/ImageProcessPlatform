@@ -1,6 +1,6 @@
 /**
  * @file ToolGeom.h
- * @brief ToolGeom 声明
+ * @brief 一条搜索区或检测区。绘制和引用同一结构
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

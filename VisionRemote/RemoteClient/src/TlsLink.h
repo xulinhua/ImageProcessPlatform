@@ -3,6 +3,10 @@
  * @brief 与中控台的 TLS 1.2 连接
  * @note 中控台的 RemoteTcpServer 入站握手是服务端。直连时套接字由本机 accept，
  *       反连时由本机 connect，两边都要 SSL_connect，不能在本机做 SSL_accept。
+ *
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #ifndef REMOTE_CLIENT_TLS_LINK_H

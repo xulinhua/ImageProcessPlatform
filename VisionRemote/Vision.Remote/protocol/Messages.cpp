@@ -112,7 +112,7 @@ CommBytes Messages::packHello(const HelloMsg& msg, std::string* err)
     if (!packHelloBody(&body, msg, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeHello, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeHello), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackHello(const CommBytes& payload, HelloMsg* msg)
@@ -148,7 +148,7 @@ CommBytes Messages::packHelloAck(const HelloAckMsg& msg, std::string* err)
     if (!packText(&body, msg.name, err) || !packText(&body, msg.fingerprint, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeHelloAck, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeHelloAck), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackHelloAck(const CommBytes& payload, HelloAckMsg* msg)
@@ -172,7 +172,7 @@ CommBytes Messages::packAuthRequest(const AuthRequestMsg& msg, std::string* err)
     if (!packText(&body, msg.token, err) || !packText(&body, msg.challenge, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeAuthRequest, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeAuthRequest), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackAuthRequest(const CommBytes& payload, AuthRequestMsg* msg)
@@ -194,7 +194,7 @@ CommBytes Messages::packAuthResult(const AuthResultMsg& msg, std::string* err)
     if (!packText(&body, msg.challenge, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeAuthResult, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeAuthResult), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackAuthResult(const CommBytes& payload, AuthResultMsg* msg)
@@ -211,7 +211,7 @@ CommBytes Messages::packHeartbeat(const HeartbeatMsg& msg, std::string* err)
 {
     CommBytes body;
     Frame::appendU64(&body, msg.ms);
-    return finish(Frame::TypeHeartbeat, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeHeartbeat), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackHeartbeat(const CommBytes& payload, HeartbeatMsg* msg)
@@ -225,7 +225,7 @@ CommBytes Messages::packHeartbeatAck(const HeartbeatAckMsg& msg, std::string* er
     CommBytes body;
     Frame::appendU64(&body, msg.peerMs);
     Frame::appendU64(&body, msg.selfMs);
-    return finish(Frame::TypeHeartbeatAck, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeHeartbeatAck), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackHeartbeatAck(const CommBytes& payload, HeartbeatAckMsg* msg)
@@ -236,7 +236,7 @@ bool Messages::unpackHeartbeatAck(const CommBytes& payload, HeartbeatAckMsg* msg
 
 CommBytes Messages::packPicture(const PictureMsg& msg, std::string* err)
 {
-    return packPicture(msg, Frame::ChVideo, err);
+    return packPicture(msg, static_cast<uint8_t>(Frame::Channel::ChVideo), err);
 }
 
 CommBytes Messages::packPicture(const PictureMsg& msg, uint8_t channel, std::string* err)
@@ -251,7 +251,7 @@ CommBytes Messages::packPicture(const PictureMsg& msg, uint8_t channel, std::str
     Frame::appendU8(&body, msg.codec == 0 ? 1 : msg.codec);
     Frame::appendU8(&body, msg.key);
     body.insert(body.end(), msg.jpeg.begin(), msg.jpeg.end());
-    return finish(Frame::TypeVideoFrame, channel, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeVideo::TypeVideoFrame), channel, body, err);
 }
 
 CommBytes Messages::packSubscribe(const SubscribeMsg& msg, std::string* err)
@@ -264,7 +264,7 @@ CommBytes Messages::packSubscribe(const SubscribeMsg& msg, std::string* err)
     Frame::appendU16(&body, msg.longEdge);
     Frame::appendU8(&body, msg.codec);
     Frame::appendU8(&body, msg.edgeLock);
-    return finish(Frame::TypeSubscribe, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeSubscribe), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackSubscribe(const CommBytes& payload, SubscribeMsg* msg)
@@ -300,7 +300,7 @@ CommBytes Messages::packStreamInfo(const StreamInfoMsg& msg, std::string* err)
     Frame::appendU16(&body, msg.width);
     Frame::appendU16(&body, msg.height);
     Frame::appendU8(&body, msg.fps);
-    return finish(Frame::TypeStreamInfo, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeStreamInfo), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackStreamInfo(const CommBytes& payload, StreamInfoMsg* msg)
@@ -318,7 +318,7 @@ CommBytes Messages::packNetStats(const NetStatsMsg& msg, std::string* err)
     CommBytes body;
     Frame::appendU16(&body, msg.rttMs);
     Frame::appendU8(&body, msg.congested);
-    return finish(Frame::TypeNetStats, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeNetStats), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackNetStats(const CommBytes& payload, NetStatsMsg* msg)
@@ -333,7 +333,7 @@ CommBytes Messages::packCursorPos(const CursorPosMsg& msg, std::string* err)
     Frame::appendU16(&body, msg.x);
     Frame::appendU16(&body, msg.y);
     Frame::appendU8(&body, msg.visible);
-    return finish(Frame::TypeCursorPos, Frame::ChCursor, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeCursor::TypeCursorPos), static_cast<uint8_t>(Frame::Channel::ChCursor), body, err);
 }
 
 CommBytes Messages::packCursorShape(const CursorShapeMsg& msg, std::string* err)
@@ -344,7 +344,7 @@ CommBytes Messages::packCursorShape(const CursorShapeMsg& msg, std::string* err)
     Frame::appendU16(&body, msg.width);
     Frame::appendU16(&body, msg.height);
     body.insert(body.end(), msg.png.begin(), msg.png.end());
-    return finish(Frame::TypeCursorShape, Frame::ChCursor, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeCursor::TypeCursorShape), static_cast<uint8_t>(Frame::Channel::ChCursor), body, err);
 }
 
 bool Messages::unpackCursorShape(const CommBytes& payload, CursorShapeMsg* msg)
@@ -398,8 +398,8 @@ CommBytes Messages::packInput(const InputMsg& msg, std::string* err)
     Frame::appendU16(&body, msg.vk);
     Frame::appendU8(&body, msg.down);
     Frame::appendU8(&body, msg.action);
-    const uint8_t type = msg.vk != 0 ? static_cast<uint8_t>(Frame::TypeKey) : static_cast<uint8_t>(Frame::TypeMouse);
-    return finish(type, Frame::ChInput, body, err);
+    const uint8_t type = msg.vk != 0 ? static_cast<uint8_t>(Frame::TypeInput::TypeKey) : static_cast<uint8_t>(Frame::TypeInput::TypeMouse);
+    return finish(type, static_cast<uint8_t>(Frame::Channel::ChInput), body, err);
 }
 
 bool Messages::unpackInput(const CommBytes& payload, InputMsg* msg)
@@ -414,7 +414,7 @@ bool Messages::unpackInput(const CommBytes& payload, InputMsg* msg)
         return false;
     }
     if (!Frame::readU8(payload, &off, &msg->action)) {
-        msg->action = InputMsg::ActionLegacy;
+        msg->action = static_cast<uint8_t>(InputMsg::Action::ActionLegacy);
     }
     return true;
 }
@@ -426,7 +426,7 @@ CommBytes Messages::packOperate(const OperateMsg& msg, std::string* err)
     if (!msg.who.empty() && !packLong(&body, msg.who, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeOperate, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeOperate), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackOperate(const CommBytes& payload, OperateMsg* msg)
@@ -446,7 +446,7 @@ CommBytes Messages::packSpecial(const SpecialMsg& msg, std::string* err)
 {
     CommBytes body;
     Frame::appendU8(&body, msg.kind);
-    return finish(Frame::TypeSpecial, Frame::ChInput, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeInput::TypeSpecial), static_cast<uint8_t>(Frame::Channel::ChInput), body, err);
 }
 
 bool Messages::unpackSpecial(const CommBytes& payload, SpecialMsg* msg)
@@ -457,7 +457,7 @@ bool Messages::unpackSpecial(const CommBytes& payload, SpecialMsg* msg)
 
 CommBytes Messages::packEmpty(uint8_t type, std::string* err)
 {
-    return finish(type, Frame::ChControl, CommBytes(), err);
+    return finish(type, static_cast<uint8_t>(Frame::Channel::ChControl), CommBytes(), err);
 }
 
 CommBytes Messages::packEmpty(uint8_t type, uint8_t channel, std::string* err)
@@ -480,7 +480,7 @@ CommBytes Messages::packConfig(const ConfigMsg& msg, std::string* err)
     Frame::appendU8(&body, msg.codec);
     Frame::appendU16(&body, msg.bitrateKbps);
     Frame::appendU8(&body, msg.edgeLock);
-    return finish(Frame::TypeConfig, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeConfig), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackConfig(const CommBytes& payload, ConfigMsg* msg)
@@ -537,7 +537,7 @@ CommBytes Messages::packAnnounce(const HelloMsg& msg, std::string* err)
     if (!packHelloBody(&body, msg, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeAnnounce, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeAnnounce), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackAnnounce(const CommBytes& payload, HelloMsg* msg)
@@ -551,7 +551,7 @@ CommBytes Messages::packClipText(const std::string& text, std::string* err)
     if (!packLong(&body, text, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeClipText, Frame::ChClip, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeClip::TypeClipText), static_cast<uint8_t>(Frame::Channel::ChClip), body, err);
 }
 
 bool Messages::unpackClipText(const CommBytes& payload, std::string* text)
@@ -571,7 +571,7 @@ CommBytes Messages::packClipImage(const CommBytes& png, std::string* err)
     CommBytes body;
     Frame::appendU32(&body, static_cast<uint32_t>(png.size()));
     body.insert(body.end(), png.begin(), png.end());
-    return finish(Frame::TypeClipImage, Frame::ChClip, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeClip::TypeClipImage), static_cast<uint8_t>(Frame::Channel::ChClip), body, err);
 }
 
 bool Messages::unpackClipImage(const CommBytes& payload, CommBytes* png)
@@ -591,7 +591,7 @@ CommBytes Messages::packClipFiles(const std::string& paths, std::string* err)
     if (!packLong(&body, paths, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeClipFiles, Frame::ChClip, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeClip::TypeClipFiles), static_cast<uint8_t>(Frame::Channel::ChClip), body, err);
 }
 
 bool Messages::unpackClipFiles(const CommBytes& payload, std::string* paths)
@@ -607,7 +607,7 @@ CommBytes Messages::packChat(const std::string& name, const std::string& text, s
         return CommBytes();
     }
     Frame::appendU8(&body, kind == 1 ? 1 : 0);
-    return finish(Frame::TypeChatText, Frame::ChChat, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeChat::TypeChatText), static_cast<uint8_t>(Frame::Channel::ChChat), body, err);
 }
 
 bool Messages::unpackChat(const CommBytes& payload, std::string* name, std::string* text, uint8_t* kind)
@@ -630,7 +630,7 @@ CommBytes Messages::packPower(uint8_t action, std::string* err)
 {
     CommBytes body;
     Frame::appendU8(&body, action);
-    return finish(Frame::TypePower, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypePower), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackPower(const CommBytes& payload, uint8_t* action)
@@ -643,7 +643,7 @@ CommBytes Messages::packPrivacy(uint8_t on, std::string* err)
 {
     CommBytes body;
     Frame::appendU8(&body, on);
-    return finish(Frame::TypePrivacy, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypePrivacy), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackPrivacy(const CommBytes& payload, uint8_t* on)
@@ -658,7 +658,7 @@ CommBytes Messages::packSysInfo(const std::string& text, std::string* err)
     if (!packLong(&body, text, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeSysInfo, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeSysInfo), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackSysInfo(const CommBytes& payload, std::string* text)
@@ -673,7 +673,7 @@ CommBytes Messages::packListDir(const std::string& path, std::string* err)
     if (!packLong(&body, path, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeListDir, Frame::ChFile, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeFile::TypeListDir), static_cast<uint8_t>(Frame::Channel::ChFile), body, err);
 }
 
 bool Messages::unpackListDir(const CommBytes& payload, std::string* path)
@@ -688,7 +688,7 @@ CommBytes Messages::packDirEntries(const std::string& listing, std::string* err)
     if (!packLong(&body, listing, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeDirEntries, Frame::ChFile, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeFile::TypeDirEntries), static_cast<uint8_t>(Frame::Channel::ChFile), body, err);
 }
 
 bool Messages::unpackDirEntries(const CommBytes& payload, std::string* listing)
@@ -704,7 +704,7 @@ CommBytes Messages::packMkDir(uint32_t id, const std::string& path, std::string*
     if (!packLong(&body, path, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeMkDir, Frame::ChFile, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeFile::TypeMkDir), static_cast<uint8_t>(Frame::Channel::ChFile), body, err);
 }
 
 bool Messages::unpackMkDir(const CommBytes& payload, uint32_t* id, std::string* path)
@@ -727,7 +727,7 @@ CommBytes Messages::packFileOpen(uint32_t id, uint8_t pull, const std::string& p
         return CommBytes();
     }
     Frame::appendU64(&body, resume);
-    return finish(Frame::TypeFileOpen, Frame::ChFile, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeFile::TypeFileOpen), static_cast<uint8_t>(Frame::Channel::ChFile), body, err);
 }
 
 bool Messages::unpackFileOpen(const CommBytes& payload, uint32_t* id, uint8_t* pull, std::string* path, uint64_t* size,
@@ -772,7 +772,7 @@ CommBytes Messages::packFileAck(uint32_t id, uint64_t offset, std::string* err)
     CommBytes body;
     Frame::appendU32(&body, id);
     Frame::appendU64(&body, offset);
-    return finish(Frame::TypeFileAck, Frame::ChFile, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeFile::TypeFileAck), static_cast<uint8_t>(Frame::Channel::ChFile), body, err);
 }
 
 bool Messages::unpackFileAck(const CommBytes& payload, uint32_t* id, uint64_t* offset)
@@ -787,7 +787,7 @@ CommBytes Messages::packViewers(const std::string& listing, std::string* err)
     if (!packLong(&body, listing, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeViewers, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeViewers), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackViewers(const CommBytes& payload, std::string* listing)
@@ -803,7 +803,7 @@ CommBytes Messages::packInvite(const std::string& host, uint16_t port, std::stri
         return CommBytes();
     }
     Frame::appendU16(&body, port);
-    return finish(Frame::TypeInvite, Frame::ChControl, body, err);
+    return finish(static_cast<uint8_t>(Frame::Type::TypeInvite), static_cast<uint8_t>(Frame::Channel::ChControl), body, err);
 }
 
 bool Messages::unpackInvite(const CommBytes& payload, std::string* host, uint16_t* port)
@@ -824,7 +824,7 @@ CommBytes Messages::packFileChunk(uint32_t id, uint32_t offset, const CommBytes&
     Frame::appendU32(&body, id);
     Frame::appendU32(&body, offset);
     body.insert(body.end(), data.begin(), data.end());
-    return finish(Frame::TypeFileChunk, Frame::ChFile, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeFile::TypeFileChunk), static_cast<uint8_t>(Frame::Channel::ChFile), body, err);
 }
 
 bool Messages::unpackFileChunk(const CommBytes& payload, uint32_t* id, uint32_t* offset, CommBytes* data)
@@ -845,7 +845,7 @@ CommBytes Messages::packFileDone(uint32_t id, uint8_t ok, const std::string& not
     if (!packLong(&body, note, err)) {
         return CommBytes();
     }
-    return finish(Frame::TypeFileDone, Frame::ChFile, body, err);
+    return finish(static_cast<uint8_t>(Frame::TypeFile::TypeFileDone), static_cast<uint8_t>(Frame::Channel::ChFile), body, err);
 }
 
 bool Messages::unpackFileDone(const CommBytes& payload, uint32_t* id, uint8_t* ok, std::string* note)

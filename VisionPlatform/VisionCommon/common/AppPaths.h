@@ -1,6 +1,6 @@
 /**
  * @file AppPaths.h
- * @brief AppPaths 头文件
+ * @brief 本机目录约定：一律相对 exe，数据落在 exe/data（不跟系统 AppData）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

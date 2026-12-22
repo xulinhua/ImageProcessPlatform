@@ -1,6 +1,6 @@
 /**
  * @file DbTypes.h
- * @brief DbTypes 声明
+ * @brief 分页结果：总行数和本页行
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

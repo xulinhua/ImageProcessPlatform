@@ -1,6 +1,6 @@
 /**
  * @file SettingsDlg.h
- * @brief SettingsDlg 声明
+ * @brief 本机设置中心：左导航分类 + 右内容页（常规/界面/路径/运行日志）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

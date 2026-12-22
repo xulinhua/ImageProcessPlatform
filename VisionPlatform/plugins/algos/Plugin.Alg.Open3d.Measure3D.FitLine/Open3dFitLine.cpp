@@ -1,6 +1,6 @@
 /**
  * @file Open3dFitLine.cpp
- * @brief Open3dFitLine 实现
+ * @brief 占位文件。实现已迁到 VisionAlgOpen3d，本文件不再编译
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

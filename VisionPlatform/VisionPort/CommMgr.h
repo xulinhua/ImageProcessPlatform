@@ -1,6 +1,6 @@
 /**
  * @file CommMgr.h
- * @brief CommMgr 声明
+ * @brief 通信通道管理。按台账创建传输，Modbus 主从挂在通道上
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

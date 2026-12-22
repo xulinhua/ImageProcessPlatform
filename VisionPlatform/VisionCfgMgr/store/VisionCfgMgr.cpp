@@ -1,6 +1,6 @@
 /**
  * @file VisionCfgMgr.cpp
- * @brief VisionCfgMgr 实现
+ * @brief 实现方案与本机设置的存盘入口。用户与日志在 SQLite，不经过本类
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

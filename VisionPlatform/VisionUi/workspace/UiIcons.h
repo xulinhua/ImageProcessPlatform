@@ -1,6 +1,6 @@
 /**
  * @file UiIcons.h
- * @brief UiIcons 声明
+ * @brief 主界面/工具栏图标键（对应 icons/ui/*.svg）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

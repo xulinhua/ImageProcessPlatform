@@ -16,7 +16,7 @@
 namespace Vision {
 
 /** @brief 许可种类，对应载荷里的 kind 字段 */
-enum LicenseKind {
+enum class LicenseKind {
     LicensePerpetual = 0,   ///< 永久
     LicenseUntil            ///< 限期，到期日见 LicenseInfo::until
 };
@@ -31,7 +31,7 @@ struct LicenseInfo {
     std::string until;      ///< 到期日 YYYY-MM-DD。永久注册时为空
     int serial;             ///< 签发序号。还没有许可证时是 0
     /** @brief 默认永久、序号 0 */
-    LicenseInfo() : kind(LicensePerpetual), serial(0) {}
+    LicenseInfo() : kind(LicenseKind::LicensePerpetual), serial(0) {}
 };
 
 /**
@@ -57,10 +57,10 @@ public:
     std::string reasonText(LicenseReason reason) const;
 
 private:
-    LicenseTool(const LicenseTool&);
-    LicenseTool& operator=(const LicenseTool&);
+    LicenseTool(const LicenseTool&) = delete;
+    LicenseTool& operator=(const LicenseTool&) = delete;
     class Impl;
-    Impl* m;
+    Impl* m_impl = nullptr;  ///< 内部实现，由本类创建和释放
 };
 
 /**

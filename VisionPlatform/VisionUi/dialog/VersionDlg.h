@@ -1,6 +1,6 @@
 /**
  * @file VersionDlg.h
- * @brief VersionDlg 声明
+ * @brief 版本管理：软件 / 模块 / 已注册工具版本
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

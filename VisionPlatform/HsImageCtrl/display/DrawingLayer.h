@@ -51,4 +51,5 @@ private:
     HsCommData::GeomStyle m_pen;          ///< 新绘 ROI 画笔
 };
 }
-#endif
+
+#endif  // HSIMAGE_DRAWINGLAYER_H

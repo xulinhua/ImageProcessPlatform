@@ -1,6 +1,6 @@
 /**
  * @file OutlierTool.cpp
- * @brief OutlierTool 实现
+ * @brief 绂荤兢鐐规护娉?Prepare3D 工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

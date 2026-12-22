@@ -1,6 +1,6 @@
 /**
  * @file Modbus.h
- * @brief Modbus 声明
+ * @brief 从站。后台收请求并应答，映像可被本机读写
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file IDatabase.h
- * @brief IDatabase 声明
+ * @brief 数据库抽象：打开、事务、执行、查询、分页。不含业务表。
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file HsPoly.h
- * @brief HsPoly头文件
+ * @brief 一条 HsContour 的折线逼近。不内嵌原轮廓，first/last 回指调用方那条轮廓。段长和朝向由相邻控制点算出，不另存
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

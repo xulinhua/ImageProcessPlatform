@@ -1,6 +1,6 @@
 /**
  * @file LoginDlg.cpp
- * @brief LoginDlg 实现
+ * @brief 实现用户登录。口令可为空
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

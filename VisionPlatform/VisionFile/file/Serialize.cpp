@@ -1,6 +1,6 @@
 /**
  * @file Serialize.cpp
- * @brief Serialize 实现
+ * @brief 实现 ParamMap / ParamValue / JsonValue 的序列化与反序列化
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

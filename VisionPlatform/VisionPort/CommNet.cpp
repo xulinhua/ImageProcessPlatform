@@ -1,6 +1,6 @@
 /**
  * @file CommNet.cpp
- * @brief CommNet 实现
+ * @brief 实现进程内初始化 Winsock，可重复调用
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

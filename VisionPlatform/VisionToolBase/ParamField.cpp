@@ -1,6 +1,6 @@
 /**
  * @file ParamField.cpp
- * @brief ParamField 实现
+ * @brief 实现工具壳上的一项参数说明，界面据此生成表单
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

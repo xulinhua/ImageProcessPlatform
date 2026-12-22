@@ -1,6 +1,6 @@
 /**
  * @file RoiConv.cpp
- * @brief RoiConv 实现
+ * @brief 实现从 Drawing id（roi.N）解析行号；无效时 -1
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

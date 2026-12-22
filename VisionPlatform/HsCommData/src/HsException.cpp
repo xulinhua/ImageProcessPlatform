@@ -1,6 +1,6 @@
 /**
  * @file HsException.cpp
- * @brief HsException 实现
+ * @brief 按算子名、主说明和附加说明重拼 what
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

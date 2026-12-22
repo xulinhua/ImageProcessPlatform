@@ -215,7 +215,7 @@ std::vector<CommBytes> FileBox::take(const Frame::Packet& packet, bool allow, co
 {
     std::vector<CommBytes> out;
     std::string err;
-    if (packet.type == Frame::TypeFileAck) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileAck)) {
         uint32_t id = 0;
         uint64_t offset = 0;
         if (Messages::unpackFileAck(packet.payload, &id, &offset) && m_pull && m_file && id == m_id
@@ -225,7 +225,7 @@ std::vector<CommBytes> FileBox::take(const Frame::Packet& packet, bool allow, co
         }
         return out;
     }
-    if (packet.type == Frame::TypeFileChunk) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileChunk)) {
         uint32_t id = 0;
         uint32_t offset = 0;
         CommBytes data;
@@ -242,7 +242,7 @@ std::vector<CommBytes> FileBox::take(const Frame::Packet& packet, bool allow, co
         }
         return out;
     }
-    if (packet.type == Frame::TypeFileDone) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileDone)) {
         uint32_t id = 0;
         uint8_t ok = 0;
         std::string note;
@@ -287,7 +287,7 @@ std::vector<CommBytes> FileBox::take(const Frame::Packet& packet, bool allow, co
         m_status = why;
         return out;
     }
-    if (packet.type == Frame::TypeListDir) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeListDir)) {
         std::string raw;
         std::string path;
         if (!Messages::unpackListDir(packet.payload, &raw) || !normalize(raw, &path)) {
@@ -298,7 +298,7 @@ std::vector<CommBytes> FileBox::take(const Frame::Packet& packet, bool allow, co
         m_status = "已列出目录";
         return out;
     }
-    if (packet.type == Frame::TypeMkDir) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeMkDir)) {
         uint32_t id = 0;
         std::string raw;
         std::string path;
@@ -311,7 +311,7 @@ std::vector<CommBytes> FileBox::take(const Frame::Packet& packet, bool allow, co
         m_status = ok ? "已建目录" : "不能建目录";
         return out;
     }
-    if (packet.type == Frame::TypeFileOpen) {
+    if (packet.type == static_cast<uint8_t>(Frame::TypeFile::TypeFileOpen)) {
         uint32_t id = 0;
         uint8_t pull = 0;
         std::string raw;

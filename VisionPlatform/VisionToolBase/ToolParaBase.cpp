@@ -1,6 +1,6 @@
 /**
  * @file ToolParaBase.cpp
- * @brief ToolParaBase 实现
+ * @brief 实现运行时工具参数基类。学习、运行由子类自己的结构体承担
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

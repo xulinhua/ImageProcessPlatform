@@ -1,6 +1,6 @@
 /**
  * @file SectionTool.cpp
- * @brief SectionTool 实现
+ * @brief 平面截取点云截面（Open3D） 的工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

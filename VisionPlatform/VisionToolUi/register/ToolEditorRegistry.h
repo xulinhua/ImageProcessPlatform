@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorRegistry.h
- * @brief ToolEditorRegistry 声明
+ * @brief 按 toolName 建参数页；未登记走通用键值页
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

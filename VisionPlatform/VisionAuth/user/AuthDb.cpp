@@ -1,6 +1,6 @@
 /**
  * @file AuthDb.cpp
- * @brief AuthDb 实现
+ * @brief 实现权限库。users 只放账号，perm 按角色和权限各一行
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

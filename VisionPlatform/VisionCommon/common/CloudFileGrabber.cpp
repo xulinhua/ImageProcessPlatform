@@ -1,6 +1,6 @@
 /**
  * @file CloudFileGrabber.cpp
- * @brief CloudFileGrabber 实现
+ * @brief 实现从文件/目录读取 ASCII 点云（PLY / PCD）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

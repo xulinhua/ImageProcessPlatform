@@ -1,6 +1,6 @@
 /**
  * @file PoseRefine.cpp
- * @brief PoseRefine 实现
+ * @brief 实现 初值附近位姿精修（Open3D）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

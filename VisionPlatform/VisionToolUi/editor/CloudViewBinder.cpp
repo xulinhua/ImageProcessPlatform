@@ -1,6 +1,6 @@
 /**
  * @file CloudViewBinder.cpp
- * @brief CloudViewBinder 实现
+ * @brief 实现把 ToolIo 三维数据灌进 HsViewShell
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

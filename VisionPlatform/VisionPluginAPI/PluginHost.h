@@ -1,6 +1,6 @@
 /**
  * @file PluginHost.h
- * @brief PluginHost 声明
+ * @brief 默认宿主实现：接入进程内工具/算法注册表与 VisionLog
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

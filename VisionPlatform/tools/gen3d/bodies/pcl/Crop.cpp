@@ -1,6 +1,6 @@
 /**
  * @file Crop.cpp
- * @brief Crop 实现
+ * @brief 实现 轴对齐盒裁剪点云（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

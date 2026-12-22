@@ -1,6 +1,9 @@
 /**
  * @file Beacon.h
  * @brief 局域网发现应答。中控台向 UDP 19101 广播 Probe，这里回 Announce
+ * @author Hoson
+ *
+ * @copyright Copyright (c) 2026 Hoson. All rights reserved.
  */
 
 #ifndef REMOTE_CLIENT_BEACON_H

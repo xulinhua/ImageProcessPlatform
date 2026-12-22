@@ -1,6 +1,6 @@
 /**
  * @file ToolTreeIcons.h
- * @brief ToolTreeIcons 声明
+ * @brief 本流程工具树图标键（与 icons/tools/*.svg 文件名对应）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

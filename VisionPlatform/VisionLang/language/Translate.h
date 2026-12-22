@@ -1,6 +1,6 @@
 /**
  * @file Translate.h
- * @brief Translate 声明
+ * @brief 翻译入口。键为源语言（简体中文）字面量；英文在本工程词条表
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

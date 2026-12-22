@@ -1,6 +1,6 @@
 /**
  * @file HsContour3.h
- * @brief HsContour3头文件
+ * @brief 三维折线。点列为毫米坐标。整份拷贝，不共享缓冲。不是二维 HsContour
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

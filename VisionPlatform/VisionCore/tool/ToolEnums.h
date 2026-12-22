@@ -1,6 +1,6 @@
 /**
  * @file ToolEnums.h
- * @brief ToolEnums 声明
+ * @brief 工具箱分组（类型插件大类，不是具体工具实例）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

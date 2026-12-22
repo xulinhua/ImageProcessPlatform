@@ -1,6 +1,6 @@
 /**
  * @file Passthrough.cpp
- * @brief Passthrough 实现
+ * @brief 实现 按轴范围直通滤波（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

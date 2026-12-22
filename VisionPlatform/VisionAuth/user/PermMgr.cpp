@@ -1,6 +1,6 @@
 /**
  * @file PermMgr.cpp
- * @brief PermMgr 实现
+ * @brief 实现已知权限标识目录。未知标识一律视为无权限
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

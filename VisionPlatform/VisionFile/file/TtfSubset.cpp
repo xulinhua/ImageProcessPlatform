@@ -1,6 +1,6 @@
 /**
  * @file TtfSubset.cpp
- * @brief TtfSubset 实现
+ * @brief 实现 TrueType / TTC 解析与按码位子集化，供 PDF 嵌入
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

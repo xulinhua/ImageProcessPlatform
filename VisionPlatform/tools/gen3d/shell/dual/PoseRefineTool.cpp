@@ -1,6 +1,6 @@
 /**
  * @file PoseRefineTool.cpp
- * @brief PoseRefineTool 实现
+ * @brief 初值附近位姿精修（Open3D） 的工具壳
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

@@ -1,6 +1,6 @@
 /**
  * @file HsTupleIo.cpp
- * @brief HsTupleIo 实现
+ * @brief 元组文件读写，对应 write_tuple / read_tuple
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

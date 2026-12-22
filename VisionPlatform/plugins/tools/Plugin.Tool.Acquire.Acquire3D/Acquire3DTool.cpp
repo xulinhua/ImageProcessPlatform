@@ -1,6 +1,6 @@
 /**
  * @file Acquire3DTool.cpp
- * @brief Acquire3DTool 实现
+ * @brief 实现三维采集：从点云文件或文件夹取帧
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

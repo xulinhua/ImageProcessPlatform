@@ -1,6 +1,6 @@
 /**
  * @file CommMgrDlg.h
- * @brief CommMgrDlg 声明
+ * @brief 方案级通信管理：串口、TCP 客户端/服务端、UDP，以及 Modbus 主从测试
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

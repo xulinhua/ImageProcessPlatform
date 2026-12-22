@@ -1,6 +1,6 @@
 /**
  * @file LogDb.cpp
- * @brief LogDb 实现
+ * @brief 实现日志库 data\log.db。按种类和月份分表，如 op_log_2026_10
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

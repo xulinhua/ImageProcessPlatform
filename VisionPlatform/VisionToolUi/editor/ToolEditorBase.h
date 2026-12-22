@@ -1,6 +1,6 @@
 /**
  * @file ToolEditorBase.h
- * @brief ToolEditorBase 声明
+ * @brief 工具参数页公共底座。派生类不要再声明 Q_OBJECT，改动接 onEdited
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

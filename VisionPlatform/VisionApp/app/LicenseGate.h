@@ -16,7 +16,7 @@ namespace Vision {
 
 class MainWindow;
 class License;
-enum LicenseReason : int;
+enum class LicenseReason;
 
 /** @brief 启动失败时打开 Vision.LicenseRequest。注册完成并通过复查后返回 true */
 bool promptLicense(License* license, LicenseReason reason);

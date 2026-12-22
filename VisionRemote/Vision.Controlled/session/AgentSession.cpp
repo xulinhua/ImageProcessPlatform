@@ -112,13 +112,13 @@ AgentSession::AgentSession()
     , m_rawTaken(0)
     , m_confirm(ConfirmNever)
     , m_lockOnEnd(false)
-    , m_allow(PermView | PermOperate | PermClipboard | PermFile | PermPower | PermPrivacy)
+    , m_allow(static_cast<uint32_t>(RemotePerm::PermView) | static_cast<uint32_t>(RemotePerm::PermOperate) | static_cast<uint32_t>(RemotePerm::PermClipboard) | static_cast<uint32_t>(RemotePerm::PermFile) | static_cast<uint32_t>(RemotePerm::PermPower) | static_cast<uint32_t>(RemotePerm::PermPrivacy))
     , m_pendingActive(false)
     , m_pendingSeq(0)
     , m_pendingDeadline(0)
     , m_deviceId(readDeviceId())
     , m_system(readSystemName())
-    , m_pendingPerms(PermView)
+    , m_pendingPerms(static_cast<uint32_t>(RemotePerm::PermView))
     , m_connectTry(0)
     , m_accessOn(true)
     , m_accessHost(AccessTunnel::defaultHost())
@@ -372,7 +372,7 @@ void AgentSession::stop()
         }
         std::string err;
         if (m_tcp.isOpen()) {
-            m_tcp.write("", Messages::packEmpty(Frame::TypeBye, &err), 500, &err);
+            m_tcp.write("", Messages::packEmpty(static_cast<uint8_t>(Frame::Type::TypeBye), &err), 500, &err);
         }
     }
     m_tcp.close();
@@ -591,13 +591,13 @@ void AgentSession::setPolicy(int confirm, const std::vector<std::string>& truste
 void AgentSession::setAllow(uint32_t mask)
 {
     std::lock_guard<std::mutex> lock(m_mu);
-    m_allow = mask | PermView;
-    if ((m_allow & PermOperate) == 0 && m_operating) {
+    m_allow = mask | static_cast<uint32_t>(RemotePerm::PermView);
+    if ((m_allow & static_cast<uint32_t>(RemotePerm::PermOperate)) == 0 && m_operating) {
         m_operating = false;
         m_releaseInput = true;
         m_status = "只看";
     }
-    if ((m_allow & PermPrivacy) == 0) {
+    if ((m_allow & static_cast<uint32_t>(RemotePerm::PermPrivacy)) == 0) {
         m_privacy = false;
     }
 }
@@ -617,7 +617,7 @@ bool AgentSession::allows(uint32_t bit) const
 uint32_t AgentSession::allowMask() const
 {
     std::lock_guard<std::mutex> lock(m_mu);
-    return m_allow | PermView;
+    return m_allow | static_cast<uint32_t>(RemotePerm::PermView);
 }
 
 void AgentSession::setWhitelist(const std::vector<std::string>& allow)
@@ -706,7 +706,7 @@ AgentSession::Pending AgentSession::pending() const
     out.host = m_host;
     const uint64_t now = nowMs();
     out.secondsLeft = m_pendingActive && m_pendingDeadline > now ? static_cast<int>((m_pendingDeadline - now + 999) / 1000) : 0;
-    out.requestPerms = m_pendingActive ? m_pendingPerms : PermView;
+    out.requestPerms = m_pendingActive ? m_pendingPerms : static_cast<uint32_t>(RemotePerm::PermView);
     return out;
 }
 
@@ -756,9 +756,9 @@ void AgentSession::answerAuth(uint64_t seq, bool allow, uint32_t perms)
         m_pendingActive = false;
         if (allow && !m_operating) {
             ack.code = 0;
-            ack.perms = (perms | PermView) & m_allow;
+            ack.perms = (perms | static_cast<uint32_t>(RemotePerm::PermView)) & m_allow;
             m_accessGate = false;
-            m_operating = (ack.perms & PermOperate) != 0;
+            m_operating = (ack.perms & static_cast<uint32_t>(RemotePerm::PermOperate)) != 0;
             if (m_operating) {
                 m_operated = true;
                 m_operateAt = nowMs();
@@ -767,7 +767,7 @@ void AgentSession::answerAuth(uint64_t seq, bool allow, uint32_t perms)
             m_auth.onSuccess();
         } else {
             ack.code = 3;
-            ack.perms = PermView;
+            ack.perms = static_cast<uint32_t>(RemotePerm::PermView);
         }
     }
     std::string err;
@@ -787,7 +787,7 @@ void AgentSession::pauseOperate()
     }
     std::string err;
     OperateMsg op;
-    op.action = Frame::OperateRelease;
+    op.action = static_cast<uint8_t>(Frame::OperateAction::OperateRelease);
     enqueue(Messages::packOperate(op, &err));
 }
 
@@ -2204,7 +2204,7 @@ void AgentSession::readMain()
                 std::string err;
                 AuthResultMsg ack;
                 ack.code = 4;
-                ack.perms = PermView;
+                ack.perms = static_cast<uint32_t>(RemotePerm::PermView);
                 const CommBytes bytes = Messages::packAuthResult(ack, &err);
                 if (m_out.size() >= 64) {
                     m_out.erase(m_out.begin());
@@ -2376,23 +2376,23 @@ void AgentSession::readMain()
         // 逐帧按类型处理。HelloAck 与心跳类刷新 m_lastRx
         for (size_t i = 0; i < packets.size(); ++i) {
             const Frame::Packet& packet = packets[i];
-            if (packet.channel == Frame::ChInput && packet.type == Frame::TypeSpecial) {
+            if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChInput) && packet.type == static_cast<uint8_t>(Frame::TypeInput::TypeSpecial)) {
                 SpecialMsg special;
                 if (Messages::unpackSpecial(packet.payload, &special)) {
-                    if (special.kind == SpecialMsg::KindCad) {
+                    if (special.kind == static_cast<uint8_t>(SpecialMsg::Kind::KindCad)) {
                         AgentService::requestCad();
-                    } else if (special.kind == SpecialMsg::KindPrintScreen) {
+                    } else if (special.kind == static_cast<uint8_t>(SpecialMsg::Kind::KindPrintScreen)) {
                         keybd_event(VK_SNAPSHOT, 0, 0, 0);
                         keybd_event(VK_SNAPSHOT, 0, KEYEVENTF_KEYUP, 0);
-                    } else if (special.kind == SpecialMsg::KindProcessList) {
+                    } else if (special.kind == static_cast<uint8_t>(SpecialMsg::Kind::KindProcessList)) {
                         std::string err;
                         enqueue(Messages::packSysInfo(processListText(), &err));
                     }
                 }
                 continue;
             }
-            if (packet.channel == Frame::ChInput
-                && (packet.type == Frame::TypeMouse || packet.type == Frame::TypeKey)) {
+            if (packet.channel == static_cast<uint8_t>(Frame::Channel::ChInput)
+                && (packet.type == static_cast<uint8_t>(Frame::TypeInput::TypeMouse) || packet.type == static_cast<uint8_t>(Frame::TypeInput::TypeKey))) {
                 InputMsg input;
                 if (!Messages::unpackInput(packet.payload, &input)) {
                     continue;
@@ -2442,10 +2442,10 @@ void AgentSession::readMain()
             if (takePhase4(packet)) {
                 continue;
             }
-            if (packet.channel != Frame::ChControl) {
+            if (packet.channel != static_cast<uint8_t>(Frame::Channel::ChControl)) {
                 continue;
             }
-            if (packet.type == Frame::TypeHelloAck) {
+            if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHelloAck)) {
                 HelloAckMsg ack;
                 const bool ok = Messages::unpackHelloAck(packet.payload, &ack);
                 std::lock_guard<std::mutex> lock(m_mu);
@@ -2456,10 +2456,10 @@ void AgentSession::readMain()
                         m_peerFingerprint = ack.fingerprint;
                     }
                 }
-            } else if (packet.type == Frame::TypeHeartbeatAck) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHeartbeatAck)) {
                 std::lock_guard<std::mutex> lock(m_mu);
                 m_lastRx = nowMs();
-            } else if (packet.type == Frame::TypeHeartbeat) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeHeartbeat)) {
                 HeartbeatMsg beat;
                 if (!Messages::unpackHeartbeat(packet.payload, &beat)) {
                     continue;
@@ -2470,11 +2470,11 @@ void AgentSession::readMain()
                 enqueue(Messages::packHeartbeatAck(ack, &err));
                 std::lock_guard<std::mutex> lock(m_mu);
                 m_lastRx = nowMs();
-            } else if (packet.type == Frame::TypeAuthRequest) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeAuthRequest)) {
                 AuthRequestMsg auth;
                 AuthResultMsg ack;
                 ack.code = 2;
-                ack.perms = PermView;
+                ack.perms = static_cast<uint32_t>(RemotePerm::PermView);
                 bool reply = true;
                 bool dropAccess = false;
                 if (Messages::unpackAuthRequest(packet.payload, &auth)) {
@@ -2488,14 +2488,14 @@ void AgentSession::readMain()
                     } else {
                         bool authed = false;
                         bool waitProof = false;
-                        const bool highestMethod = auth.method == AuthMethodHighest;
-                        // 生产中控台自带最高权限，AuthMethodHighest 直接放行；本机开关只是普通认证也给满权限
+                        const bool highestMethod = auth.method == static_cast<uint8_t>(AuthMethod::AuthMethodHighest);
+                        // 生产中控台自带最高权限，AuthMethod::AuthMethodHighest 直接放行；本机开关只是普通认证也给满权限
                         const bool useHighest = highestMethod || m_allowHighest;
                         if (highestMethod) {
                             authed = true;
-                        } else if (auth.method == AuthMethodCode) {
+                        } else if (auth.method == static_cast<uint8_t>(AuthMethod::AuthMethodCode)) {
                             authed = m_auth.checkCode(auth.token);
-                        } else if (auth.method == AuthMethodPassword) {
+                        } else if (auth.method == static_cast<uint8_t>(AuthMethod::AuthMethodPassword)) {
                             if (auth.token.empty() || auth.challenge.empty()) {
                                 ack.challenge = m_auth.makeChallenge();
                                 if (!ack.challenge.empty()) {
@@ -2505,7 +2505,7 @@ void AgentSession::readMain()
                             } else {
                                 authed = m_auth.checkPasswordProof(auth.token, auth.challenge);
                             }
-                        } else if (auth.method == AuthMethodTrusted) {
+                        } else if (auth.method == static_cast<uint8_t>(AuthMethod::AuthMethodTrusted)) {
                             authed = (!m_peerFingerprint.empty()
                                 && std::find(m_trusted.begin(), m_trusted.end(), m_peerFingerprint) != m_trusted.end())
                                 || (!m_controller.empty()
@@ -2528,11 +2528,11 @@ void AgentSession::readMain()
                                 ack.code = 5;
                                 ack.triesLeft = m_auth.triesLeft();
                             }
-                        } else if (!useHighest && m_stationBlock && (auth.perms & PermOperate) != 0) {
+                        } else if (!useHighest && m_stationBlock && (auth.perms & static_cast<uint32_t>(RemotePerm::PermOperate)) != 0) {
                             ack.code = 2;
-                            ack.perms = PermView;
+                            ack.perms = static_cast<uint32_t>(RemotePerm::PermView);
                         } else {
-                            m_pendingPerms = useHighest ? PermAll : ((auth.perms | PermView) & m_allow);
+                            m_pendingPerms = useHighest ? static_cast<uint32_t>(RemotePerm::PermAll) : ((auth.perms | static_cast<uint32_t>(RemotePerm::PermView)) & m_allow);
                             if (!useHighest && needConfirm()) {
                                 m_pendingActive = true;
                                 m_pendingSeq += 1;
@@ -2543,7 +2543,7 @@ void AgentSession::readMain()
                                 ack.perms = m_pendingPerms;
                                 m_grantFp.clear();
                                 m_accessGate = false;
-                                m_operating = (ack.perms & PermOperate) != 0;
+                                m_operating = (ack.perms & static_cast<uint32_t>(RemotePerm::PermOperate)) != 0;
                                 if (m_operating) {
                                     m_operated = true;
                                     m_operateAt = nowMs();
@@ -2563,37 +2563,37 @@ void AgentSession::readMain()
                 if (dropAccess) {
                     m_tcp.close();
                 }
-            } else if (packet.type == Frame::TypeConfig) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeConfig)) {
                 ConfigMsg cfg;
                 if (!Messages::unpackConfig(packet.payload, &cfg)) {
                     continue;
                 }
                 applyControl(cfg);
-            } else if (packet.type == Frame::TypeSubscribe) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeSubscribe)) {
                 SubscribeMsg sub;
                 if (Messages::unpackSubscribe(packet.payload, &sub)) {
                     applySubscribe(sub);
                 }
-            } else if (packet.type == Frame::TypeNetStats) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeNetStats)) {
                 NetStatsMsg stats;
                 if (Messages::unpackNetStats(packet.payload, &stats)) {
                     applyNetStats(stats);
                 }
-            } else if (packet.type == Frame::TypeOperate) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeOperate)) {
                 OperateMsg op;
                 if (!Messages::unpackOperate(packet.payload, &op)) {
                     continue;
                 }
-                if (op.action == Frame::OperateRelease) {
+                if (op.action == static_cast<uint8_t>(Frame::OperateAction::OperateRelease)) {
                     std::lock_guard<std::mutex> lock(m_mu);
                     m_operating = false;
                     m_grantFp.clear();
                     m_releaseInput = true;
                     m_status = "只看";
-                } else if (op.action == Frame::OperateHandoff && !op.who.empty()) {
+                } else if (op.action == static_cast<uint8_t>(Frame::OperateAction::OperateHandoff) && !op.who.empty()) {
                     handoffTo(op.who);
                 }
-            } else if (packet.type == Frame::TypeBye) {
+            } else if (packet.type == static_cast<uint8_t>(Frame::Type::TypeBye)) {
                 m_tcp.close();
                 std::lock_guard<std::mutex> lock(m_mu);
                 endSession(true);
@@ -2681,7 +2681,7 @@ void AgentSession::writeMain()
         // 现场要求断开：发 Bye 后关连接，队列留给下次登记会话时清掉
         std::string err;
         if (wantBye) {
-            m_tcp.write("", Messages::packEmpty(Frame::TypeBye, &err), 1000, &err);
+            m_tcp.write("", Messages::packEmpty(static_cast<uint8_t>(Frame::Type::TypeBye), &err), 1000, &err);
             m_tcp.close();
             continue;
         }
@@ -2751,7 +2751,7 @@ void AgentSession::writeMain()
                 continue;
             }
             const uint64_t t0 = RemoteLog::tickMs();
-            const CommBytes packet = Messages::packPicture(picture, Frame::ChVideo, &err);
+            const CommBytes packet = Messages::packPicture(picture, static_cast<uint8_t>(Frame::Channel::ChVideo), &err);
             const uint64_t packMs = RemoteLog::tickMs() - t0;
             const uint64_t t1 = RemoteLog::tickMs();
             // 只发最新一帧。识别码上旧 JPEG/H.264 发不及就丢掉，避免越积越卡
@@ -2784,7 +2784,7 @@ void AgentSession::writeMain()
             sentPicture = true;
         }
         if (!sentPicture && thumbSeq != thumbSent && !thumb.jpeg.empty()) {
-            m_tcp.write("", Messages::packPicture(thumb, Frame::ChThumb, &err), 15000, &err);
+            m_tcp.write("", Messages::packPicture(thumb, static_cast<uint8_t>(Frame::Channel::ChThumb), &err), 15000, &err);
             std::lock_guard<std::mutex> lock(m_mu);
             m_thumbSent = thumbSeq;
         }

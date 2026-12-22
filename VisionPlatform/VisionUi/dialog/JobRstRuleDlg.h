@@ -1,6 +1,6 @@
 /**
  * @file JobRstRuleDlg.h
- * @brief JobRstRuleDlg 声明
+ * @brief 输出结果配置独立页：逻辑判断矩阵与流程结果取自
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

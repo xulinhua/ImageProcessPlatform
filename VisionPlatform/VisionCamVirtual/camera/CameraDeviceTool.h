@@ -1,6 +1,6 @@
 /**
  * @file CameraDeviceTool.h
- * @brief 声明相机采集工具，引用工站绑定的相机或文件源设备并产出图像
+ * @brief 相机采集。真相机 SDK 以后走 IGrabber；现绑定文件源设备仍可出图
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

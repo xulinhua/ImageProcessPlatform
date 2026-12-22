@@ -1,6 +1,6 @@
 /**
  * @file ToolLibDlg.cpp
- * @brief ToolLibDlg 实现
+ * @brief 实现工具库管理：插件树表一体，选中节点出详情
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

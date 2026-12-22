@@ -1,6 +1,6 @@
 /**
  * @file Xml.h
- * @brief Xml 声明
+ * @brief 一个 XML 元素。名字按原文保留，不展开命名空间
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

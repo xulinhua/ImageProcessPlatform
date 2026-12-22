@@ -1,6 +1,6 @@
 /**
  * @file VisionLogRunSink.h
- * @brief VisionLogRunSink 声明
+ * @brief 把运行日志自动写入 VisionLog（debug 类）；不拥有会话，身份由外部刷新
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.

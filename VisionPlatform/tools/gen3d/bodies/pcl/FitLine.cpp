@@ -1,6 +1,6 @@
 /**
  * @file FitLine.cpp
- * @brief FitLine 实现
+ * @brief 实现 RANSAC 拟合空间直线（PCL）
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
