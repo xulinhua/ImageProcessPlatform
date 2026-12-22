@@ -1,4 +1,4 @@
-# HsImage Ô´ÂëÎª UTF-8£¨ÎÞ BOM£©£¬¸÷¹¤³Ì±àÒë´ø /utf-8
+# HsImage æºç ä¸º UTF-8ï¼ˆæ—  BOMï¼‰ï¼Œå„å·¥ç¨‹ç¼–è¯‘å¸¦ /utf-8
 root = true
 
 [*.{h,hpp,c,cpp,cc,cxx}]

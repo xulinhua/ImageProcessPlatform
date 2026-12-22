@@ -14,17 +14,17 @@
 
 namespace Vision {
 
-// µÇÂ¼¶Ô»°¿ò£ºÔ¤ÌîÉÏ´ÎÓÃ»§Ãû£¬Ê§°Ü´ÎÊýÏÔÊ¾ÔÚ´íÎó±êÇ©
+// ç™»å½•å¯¹è¯æ¡†ï¼šé¢„å¡«ä¸Šæ¬¡ç”¨æˆ·åï¼Œå¤±è´¥æ¬¡æ•°æ˜¾ç¤ºåœ¨é”™è¯¯æ ‡ç­¾
 LoginDialog::LoginDialog(Session* session, QWidget* parent)
     : QDialog(parent)
     , m_session(session)
     , m_fails(0)
 {
-    setWindowTitle(T("ÓÃ»§µÇÂ¼"));
+    setWindowTitle(T("ç”¨æˆ·ç™»å½•"));
     setModal(true);
     resize(400, 220);
 
-    QLabel* hint = new QLabel(T("Æô¶¯ÒÑ×Ô¶¯½øÈë¹ÜÀíÔ±¡£×¢ÏúºóÔÚ´ËÇÐ»»ÕË»§¡£"), this);
+    QLabel* hint = new QLabel(T("å¯åŠ¨å·²è‡ªåŠ¨è¿›å…¥ç®¡ç†å‘˜ã€‚æ³¨é”€åŽåœ¨æ­¤åˆ‡æ¢è´¦æˆ·ã€‚"), this);
     hint->setWordWrap(true);
     hint->setObjectName(QLatin1String("hint"));
 
@@ -39,12 +39,12 @@ LoginDialog::LoginDialog(Session* session, QWidget* parent)
     m_err->setStyleSheet(QLatin1String("color:#FF4D4F;"));
 
     QFormLayout* form = new QFormLayout();
-    form->addRow(T("µÇÂ¼Ãû"), m_user);
-    form->addRow(T("¿ÚÁî"), m_pwd);
+    form->addRow(T("ç™»å½•å"), m_user);
+    form->addRow(T("å£ä»¤"), m_pwd);
 
     QDialogButtonBox* box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-    box->button(QDialogButtonBox::Ok)->setText(T("µÇÂ¼"));
-    box->button(QDialogButtonBox::Cancel)->setText(T("ÍË³ö"));
+    box->button(QDialogButtonBox::Ok)->setText(T("ç™»å½•"));
+    box->button(QDialogButtonBox::Cancel)->setText(T("é€€å‡º"));
     setButtonRole(box->button(QDialogButtonBox::Ok), "primary");
     connect(box, SIGNAL(accepted()), this, SLOT(onOk()));
     connect(box, SIGNAL(rejected()), this, SLOT(reject()));
@@ -64,19 +64,19 @@ LoginDialog::LoginDialog(Session* session, QWidget* parent)
     }
 }
 
-// µ±Ç°ÊäÈëµÄµÇÂ¼Ãû
+// å½“å‰è¾“å…¥çš„ç™»å½•å
 QString LoginDialog::loginName() const
 {
     return m_user->text().trimmed();
 }
 
-// Ð£Ñé¿ÚÁî£¨¿ÉÎª¿Õ£©¡¢¼Ç×¡ÉÏ´ÎµÇÂ¼Ãû
+// æ ¡éªŒå£ä»¤ï¼ˆå¯ä¸ºç©ºï¼‰ã€è®°ä½ä¸Šæ¬¡ç™»å½•å
 void LoginDialog::onOk()
 {
     std::string err;
     if (!m_session->login(ss(m_user->text().trimmed()), ss(m_pwd->text()), &err)) {
         ++m_fails;
-        m_err->setText(qs(err) + T("£¨ÒÑÊ§°Ü ") + QString::number(m_fails) + T(" ´Î£©"));
+        m_err->setText(qs(err) + T("ï¼ˆå·²å¤±è´¥ ") + QString::number(m_fails) + T(" æ¬¡ï¼‰"));
         m_pwd->selectAll();
         m_pwd->setFocus();
         return;

@@ -13,29 +13,29 @@ class Session;
 
 /**
  * @class LoginDialog
- * @brief ÓÃ»§µÇÂ¼¡£¿ÚÁî¿ÉÎª¿Õ
+ * @brief ç”¨æˆ·ç™»å½•ã€‚å£ä»¤å¯ä¸ºç©º
  */
 class LoginDialog : public QDialog {
     Q_OBJECT
 public:
     /**
-     * @brief ¹¹ÔìµÇÂ¼¶Ô»°¿ò£¬Ô¤ÌîÉÏ´ÎµÇÂ¼Ãû
-     * @param session »á»°£¨²»ÓµÓĞ£©
+     * @brief æ„é€ ç™»å½•å¯¹è¯æ¡†ï¼Œé¢„å¡«ä¸Šæ¬¡ç™»å½•å
+     * @param session ä¼šè¯ï¼ˆä¸æ‹¥æœ‰ï¼‰
      */
     explicit LoginDialog(Session* session, QWidget* parent = 0);
-    /** @brief ÊäÈë¿òÖĞµÄµÇÂ¼Ãû£¨È¥¿Õ°×£© */
+    /** @brief è¾“å…¥æ¡†ä¸­çš„ç™»å½•åï¼ˆå»ç©ºç™½ï¼‰ */
     QString loginName() const;
 
 private slots:
-    /** @brief ³¢ÊÔµÇÂ¼£»Ê§°ÜÀÛ¼Æ´ÎÊı²¢ÏÔÊ¾´íÎó */
+    /** @brief å°è¯•ç™»å½•ï¼›å¤±è´¥ç´¯è®¡æ¬¡æ•°å¹¶æ˜¾ç¤ºé”™è¯¯ */
     void onOk();
 
 private:
-    Session* m_session;  ///< »á»°£¨²»ÓµÓĞ£©
-    QLineEdit* m_user;  ///< µÇÂ¼Ãû
-    QLineEdit* m_pwd;   ///< ¿ÚÁî
-    QLabel* m_err;      ///< ´íÎóÌáÊ¾
-    int m_fails;        ///< Á¬ĞøÊ§°Ü´ÎÊı
+    Session* m_session;  ///< ä¼šè¯ï¼ˆä¸æ‹¥æœ‰ï¼‰
+    QLineEdit* m_user;  ///< ç™»å½•å
+    QLineEdit* m_pwd;   ///< å£ä»¤
+    QLabel* m_err;      ///< é”™è¯¯æç¤º
+    int m_fails;        ///< è¿ç»­å¤±è´¥æ¬¡æ•°
 };
 
 }
