@@ -1,6 +1,6 @@
 /**
  * @file DeviceMgrDlg.h
- * @brief DeviceMgrDlg 声明
+ * @brief 硬件管理：左设备树 / 中预览或状态 / 右属性分组
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -10,76 +10,194 @@
 #define VISION_DEVICEMANAGERDIALOG_H
 #include "VisionUiExport.h"
 
-#include "DeviceControl.h"
+#include "HardwareDevice.h"
+#include "HardwareRuntime.h"
 #include <QDialog>
+#include <QHash>
 #include <QString>
 
-class QListWidget;
+class QTreeWidget;
+class QTreeWidgetItem;
 class QLabel;
-class QTabWidget;
 class QPushButton;
+class QLineEdit;
+class QCheckBox;
+class QComboBox;
+class QDoubleSpinBox;
+class QSpinBox;
+class QScrollArea;
+class QStackedWidget;
+class QTimer;
+class QVBoxLayout;
+class QToolButton;
+class QListWidget;
+class QWidget;
+class QHBoxLayout;
 
 namespace HsCtrl { class HsImageWindow; }
+namespace HsCommData { class HsImage; }
 
 namespace Vision {
 
 class Session;
 struct Solution;
+class HardwareConfigStore;
 
 /**
  * @class DeviceMgrDlg
- * @brief 设备管理：相机/控制卡/PLC 三类；每类含遍历与管理
+ * @brief V1.3 硬件管理主窗口
  */
-class VISION_UI_API DeviceMgrDlg : public QDialog {
+class VISION_UI_API DeviceMgrDlg : public QDialog, public IDeviceStateListener {
     Q_OBJECT
 public:
-    /** @brief 打开设备管理；会话与方案不拥有 */
     DeviceMgrDlg(Session* session, Solution* solution, QWidget* parent = 0);
+    ~DeviceMgrDlg();
+
+    void onDeviceStateChanged(const ObjectId& id, DeviceState state);
 
 signals:
-    /** @brief 请求打开单设备配置 */
     void openDeviceRequested(const QString& deviceId);
 
 private slots:
-    /** @brief 切换相机、控制卡或 PLC 并重新遍历 */
-    void onKindTabChanged(int index);
-    /** @brief 枚举当前种类的设备 */
-    void onScan();
-    /** @brief 把遍历结果登记进台账 */
-    void onRegisterProbe();
-    /** @brief 手工加一台并打开配置 */
-    void onAddManual();
-    /** @brief 从台账移除当前设备 */
-    void onRemove();
-    /** @brief 打开当前台账设备的配置 */
-    void onOpen();
-    /** @brief 选中台账项后刷新摘要 */
-    void onManagedSel();
-    /** @brief 试打开再关闭，并提示成败 */
-    void onTestOpen();
+    void onAddDevice();
+    void onRefreshDiscover();
+    void onConnectAll();
+    void onDisconnectAll();
+    void onOpenCommMgr();
+    void onImportDevices();
+    void onExportDevices();
+    void onImagePrev();
+    void onImageNext();
+    void onTreeSelectionChanged();
+    void onTreeContextMenu(const QPoint& pos);
+    void onConnect();
+    void onDisconnect();
+    void onGrabOne();
+    void onStartPreview();
+    void onStopPreview();
+    void onSoftTrigger();
+    void onApplyToCamera();
+    void onReadBackCamera();
+    void onSaveDeviceDefaults();
+    void onSaveImageSource();
+    void onSaveGeneric();
+    void onRestoreGeneric();
+    void onPreviewTick();
+    void onFilterChanged(const QString& text);
+    void onPropFilterChanged(const QString& text);
+    void onPropSectionToggled(bool on);
+    void onCopyDevice();
+    void onRename();
+    void onDelete();
+    void onShowReferences();
+    void onBrowseFolder();
+    void onPlcReadRegister();
+    void onFitWindow();
+    void onZoomComboChanged(int index);
+    void onVendorFeatureGet();
+    void onVendorFeatureSet();
 
 private:
-    /** @brief 按当前种类重填台账列表 */
-    void refreshManaged();
-    /** @brief 显示最近一次遍历结果 */
-    void refreshProbe();
-    /** @brief 台账当前选中设备 id */
-    QString currentManagedId() const;
-    /** @brief 当前页签对应的设备种类 */
-    DeviceKind currentKind() const;
+    enum class SelKind {
+        SelNone = 0,
+        SelDevice,
+        SelImageSource
+    };
 
-    Session* m_session;                 ///< 会话
-    Solution* m_sol;                    ///< 方案
-    QTabWidget* m_kindTabs;             ///< 三类页签
-    QListWidget* m_probeList;           ///< 遍历列表
-    QListWidget* m_managedList;         ///< 台账列表
-    QLabel* m_summary;                  ///< 摘要
-    HsCtrl::HsImageWindow* m_preview;  ///< 相机预览
-    QPushButton* m_testBtn;             ///< 连接测试
-    CamDeviceControl m_camCtrl;      ///< 相机控制
-    ControlCardDeviceControl m_cardCtrl;///< 控制卡控制
-    PlcDeviceControl m_plcCtrl;         ///< PLC 控制
-    std::vector<DeviceProbeInfo> m_probes; ///< 最近遍历结果
+    void rebuildTree();
+    void refreshStatusBar();
+    void showSelection();
+    void clearPropertyEditors();
+    void buildCameraProperties(HardwareDevice* d);
+    void buildPlcProperties(HardwareDevice* d);
+    void buildLightProperties(HardwareDevice* d);
+    void buildIoProperties(HardwareDevice* d);
+    void buildImageSourceProperties(ImageSourceConfig* s);
+    void updateActionButtons();
+    void updateBottomButtons();
+    void showImageSourceFrame();
+    void applyCameraEditorsToDevice(HardwareDevice* d);
+    void applyImageSourceEditors(ImageSourceConfig* s);
+    void updatePreviewHud(int width, int height, qint64 frameId, const QString& pixelFormat,
+                          bool imageSource, const QString& fileName);
+    void refreshDirectoryList(ImageSourceConfig* s);
+    QWidget* addCollapsibleSection(const QString& title, const QString& rightText, bool expanded);
+    void applyPropFilter();
+    ObjectId currentId() const;
+    SelKind currentSelKind() const;
+    QTreeWidgetItem* findTreeItem(const ObjectId& id) const;
+
+    Session* m_session;
+    Solution* m_sol;
+    HardwareConfigStore* m_store;
+
+    QTreeWidget* m_tree;
+    QLineEdit* m_treeFilter;
+    QLabel* m_workTitle;
+    QLabel* m_workSub;
+    QStackedWidget* m_workStack;
+    HsCtrl::HsImageWindow* m_preview;
+    QWidget* m_statusPane;
+    QLabel* m_statusBody;
+    QWidget* m_plcTestHost;
+    QLineEdit* m_edPlcRegAddr;
+    QPushButton* m_btnPlcRead;
+    QLabel* m_lblPlcResult;
+    QPushButton* m_btnConnect;
+    QPushButton* m_btnDisconnect;
+    QPushButton* m_btnGrabOne;
+    QPushButton* m_btnPreview;
+    QPushButton* m_btnStop;
+    QPushButton* m_btnSoftTrigger;
+    QComboBox* m_cbZoom;
+    QPushButton* m_btnFit;
+    QWidget* m_propHost;
+    QVBoxLayout* m_propLay;
+    QLineEdit* m_propFilter;
+    QLabel* m_statusBar;
+    QTimer* m_previewTimer;
+    QWidget* m_camBtnRow;
+    QWidget* m_genericBtnRow;
+    QPushButton* m_btnApplyCam;
+    QPushButton* m_btnReadCam;
+    QPushButton* m_btnSaveCam;
+    QPushButton* m_btnSaveGeneric;
+    QPushButton* m_btnRestoreGeneric;
+    QHash<QObject*, QWidget*> m_sectionBodies;
+    QHash<QObject*, QString> m_sectionTitles;
+
+    QLineEdit* m_edName;
+    QCheckBox* m_ckAutoConnect;
+    QCheckBox* m_ckReconnect;
+    QSpinBox* m_spReconnectMs;
+    QDoubleSpinBox* m_spExposure;
+    QDoubleSpinBox* m_spGain;
+    QComboBox* m_cbTrigger;
+    QLineEdit* m_edTriggerSource;
+    QDoubleSpinBox* m_spTriggerDelay;
+    QLineEdit* m_edPixelFormat;
+    QSpinBox* m_spRoiX;
+    QSpinBox* m_spRoiY;
+    QSpinBox* m_spRoiW;
+    QSpinBox* m_spRoiH;
+    QDoubleSpinBox* m_spFrameRate;
+    QComboBox* m_cbCommChannel;
+    QSpinBox* m_spSlaveId;
+    QLineEdit* m_edFolder;
+    QCheckBox* m_ckLoop;
+    QComboBox* m_cbSort;
+    QPushButton* m_btnBrowseFolder;
+    QListWidget* m_dirList;
+    QLineEdit* m_edVendorName;
+    QComboBox* m_cbVendorType;
+    QLineEdit* m_edVendorValue;
+
+    ObjectId m_selId;
+    SelKind m_selKind;
+    bool m_updatingUi;
+    int m_nImageFrame;
+    qint64 m_hudFrameCount;
+    QString m_hudPixelFormat;
 };
 
 }

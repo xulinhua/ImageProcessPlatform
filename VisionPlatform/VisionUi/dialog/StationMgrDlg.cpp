@@ -8,6 +8,7 @@
 
 #include "StationMgrDlg.h"
 #include "Solution.h"
+#include "HardwareConfigStore.h"
 #include "QtConv.h"
 #include "VpUtil.h"
 #include "Session.h"
@@ -274,23 +275,33 @@ void StationMgrDlg::fillDetail()
     m_devCount->setText(QString::number(st->boundDevices.size()));
     m_arrange->setText(QString::fromUtf8(scheduleTitle(st->jobSchedule).c_str()));
 
-    // 按设备种类统计并生成摘要芯片
+    // 按设备种类统计并生成摘要芯片（相机以 cameraScope 为准；图源可能在 imageSources）
     int cam = 0, folderN = 0, imageN = 0, card = 0, plc = 0;
-    for (int i = 0; i < st->boundDevices.size(); ++i) {
-        const HardwareDevice* d = m_sol->findDevice(st->boundDevices[i].deviceId);
-        if (!d) {
+    HardwareConfigStore store(m_sol);
+    cam = static_cast<int>(store.allowedCamerasForStation(*st).size());
+    for (int i = 0; i < static_cast<int>(st->boundDevices.size()); ++i) {
+        const ObjectId bid = st->boundDevices[static_cast<size_t>(i)].deviceId;
+        const HardwareDevice* d = m_sol->findDevice(bid);
+        if (d) {
+            if (d->kind == DeviceKind::DeviceFolder) {
+                ++folderN;
+            } else if (d->kind == DeviceKind::DeviceImage) {
+                ++imageN;
+            } else if (d->kind == DeviceKind::DeviceControlCard) {
+                ++card;
+            } else if (d->kind == DeviceKind::DevicePlc) {
+                ++plc;
+            }
             continue;
         }
-        if (d->kind == DeviceKind::DeviceCamera) {
-            ++cam;
-        } else if (d->kind == DeviceKind::DeviceFolder) {
+        const ImageSourceConfig* src = m_sol->findImageSource(bid);
+        if (!src) {
+            continue;
+        }
+        if (src->sourceKind == ImageSourceKind::SourceFolder) {
             ++folderN;
-        } else if (d->kind == DeviceKind::DeviceImage) {
+        } else {
             ++imageN;
-        } else if (d->kind == DeviceKind::DeviceControlCard) {
-            ++card;
-        } else if (d->kind == DeviceKind::DevicePlc) {
-            ++plc;
         }
     }
     if (cam > 0) {

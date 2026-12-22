@@ -1,6 +1,6 @@
 /**
  * @file StationEnums.h
- * @brief StationEnums 声明
+ * @brief 工站与硬件相关枚举
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
@@ -13,55 +13,102 @@
 
 namespace Vision {
 
-/** @brief 硬件设备种类（方案级台账顶层三类） */
+/** @brief 硬件设备种类（方案级台账；文件夹/图像已迁到仿真图源） */
 enum class DeviceKind {
-    DeviceKindUndefined = -1, ///< 未定义
-    DeviceCamera = 0,      ///< 相机（含文件源子类型）
-    DeviceControlCard = 1, ///< 控制卡（含原 IO/光源迁移）
-    DevicePlc = 2,         ///< PLC
-    DeviceFolder = 3,      ///< 文件夹
-    DeviceImage = 4,        ///< 图像，记录每张图的路径
-    DeviceKindMax ///< 个数，不是合法值
+    DeviceKindUndefined = -1,
+    DeviceCamera = 0,
+    DeviceControlCard = 1,
+    DevicePlc = 2,
+    DeviceFolder = 3,
+    DeviceImage = 4,
+    DeviceLight = 5,
+    DeviceKindMax
 };
 
-/** @brief 相机后端：文件源或真相机 SDK */
+/** @brief 相机后端：文件源或真相机 SDK（旧字段；format4 后文件源走 ImageSource） */
 enum class CameraBackend {
-    CameraBackendUndefined = -1, ///< 未定义
-    CameraBackendFile = 0, ///< 文件夹仿真源
-    CameraBackendSdk = 1   ///< 真相机 SDK（经 VisionCam / Plugin.Cam.*）
+    CameraBackendUndefined = -1,
+    CameraBackendFile = 0,
+    CameraBackendSdk = 1
+};
+
+/** @brief 仿真图源种类 */
+enum class ImageSourceKind {
+    SourceFolder = 0,
+    SourceFileList = 1
+};
+
+/** @brief 设备传输接口 */
+enum class DeviceTransport {
+    TransportUnknown = 0,
+    TransportUsb,
+    TransportGigE,
+    TransportCameraLink,
+    TransportSerial,
+    TransportTcp
+};
+
+/** @brief 相机触发模式（设备默认参数） */
+enum class CameraTriggerSetting {
+    TriggerContinuous = 0,
+    TriggerSoftware = 1,
+    TriggerHardware = 2
+};
+
+/** @brief 设备运行状态 */
+enum class DeviceState {
+    StateDisconnected = 0,
+    StateConnecting,
+    StateConnected,
+    StateGrabbing,
+    StateLost,
+    StateFault
+};
+
+/** @brief 工站资源角色 */
+enum class StationResourceRole {
+    ResourceCapture = 0,
+    ResourceLight,
+    ResourcePlc,
+    ResourceIo
 };
 
 /** @brief 工站内多条流程实例（JobCfg）的执行编排 */
 enum class JobSchedule {
-    ScheduleSequence = 0, ///< 串行
-    ScheduleParallel      ///< 并行
+    ScheduleSequence = 0,
+    ScheduleParallel
 };
 
 /** @brief 运行态多工站画面壳布局（方案级） */
 enum class RuntimeStationLayout {
-    RuntimeStationsTabs = 0,  ///< 分页签：一次看一个工站
-    RuntimeStationsTiles = 1  ///< 一屏拼贴：各工站同时可见
+    RuntimeStationsTabs = 0,
+    RuntimeStationsTiles = 1
 };
 
-VISIONCORE_API /** @brief 设备种类界面显示名 */
-std::string deviceKindTitle(DeviceKind k);
-VISIONCORE_API /** @brief 相机后端显示名 */
-std::string cameraBackendTitle(CameraBackend b);
-VISIONCORE_API /**
- * @brief 旧方案 kind 整型迁移到新三类（format&lt;2）
- * @param legacyKind 旧枚举整型（含 File/Io/Light）
- * @param outKind 输出种类
- * @param outBackend 输出相机后端（非相机时忽略）
- */
-void migrateLegacyDeviceKind(int legacyKind, DeviceKind* outKind, CameraBackend* outBackend);
-VISIONCORE_API /** @brief 工站流程执行方式的界面显示名 */
-std::string scheduleTitle(JobSchedule s);
-VISIONCORE_API /** @brief 整数转工站编排；越界回串行 */
-JobSchedule jobScheduleFromInt(int v);
-VISIONCORE_API /** @brief 多工站画面布局显示名 */
-std::string runtimeStationLayoutTitle(RuntimeStationLayout layout);
-VISIONCORE_API /** @brief 整数转多工站布局；越界回分页签 */
-RuntimeStationLayout runtimeStationLayoutFromInt(int v);
+VISIONCORE_API std::string deviceKindTitle(DeviceKind k);
+VISIONCORE_API std::string cameraBackendTitle(CameraBackend b);
+VISIONCORE_API std::string imageSourceKindTitle(ImageSourceKind k);
+VISIONCORE_API std::string deviceStateTitle(DeviceState s);
+VISIONCORE_API std::string deviceTransportTitle(DeviceTransport t);
+VISIONCORE_API std::string cameraTriggerSettingTitle(CameraTriggerSetting m);
+VISIONCORE_API std::string stationResourceRoleTitle(StationResourceRole r);
+
+VISIONCORE_API std::string deviceKindToPersist(DeviceKind k);
+VISIONCORE_API DeviceKind deviceKindFromPersist(const std::string& s, bool* ok = 0);
+VISIONCORE_API std::string imageSourceKindToPersist(ImageSourceKind k);
+VISIONCORE_API ImageSourceKind imageSourceKindFromPersist(const std::string& s, bool* ok = 0);
+VISIONCORE_API std::string cameraTriggerSettingToPersist(CameraTriggerSetting m);
+VISIONCORE_API CameraTriggerSetting cameraTriggerSettingFromPersist(const std::string& s, bool* ok = 0);
+VISIONCORE_API std::string deviceTransportToPersist(DeviceTransport t);
+VISIONCORE_API DeviceTransport deviceTransportFromPersist(const std::string& s, bool* ok = 0);
+VISIONCORE_API std::string stationResourceRoleToPersist(StationResourceRole r);
+VISIONCORE_API StationResourceRole stationResourceRoleFromPersist(const std::string& s, bool* ok = 0);
+
+VISIONCORE_API void migrateLegacyDeviceKind(int legacyKind, DeviceKind* outKind, CameraBackend* outBackend);
+VISIONCORE_API std::string scheduleTitle(JobSchedule s);
+VISIONCORE_API JobSchedule jobScheduleFromInt(int v);
+VISIONCORE_API std::string runtimeStationLayoutTitle(RuntimeStationLayout layout);
+VISIONCORE_API RuntimeStationLayout runtimeStationLayoutFromInt(int v);
 
 }
 

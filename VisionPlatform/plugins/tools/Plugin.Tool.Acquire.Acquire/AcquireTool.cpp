@@ -8,6 +8,8 @@
 
 #include "AcquireTool.h"
 #include "CameraLibMgr.h"
+#include "HardwareRuntime.h"
+#include "ObjectId.h"
 #include "VirtualCamFileSource.h"
 #include "TextEncoding.h"
 #include "VisionVersion.h"
@@ -129,6 +131,10 @@ Vision::ToolOut Vision::AcquireTool::execute(const Vision::ToolIn& in)
             out.message = "未绑定采集模块";
             return out;
         }
+        if (st == "camera_not_in_station") {
+            out.message = "所选相机不在本工站可用相机中";
+            return out;
+        }
         if (st == "not_acquire" || st == "not_camera") {
             out.message = "绑定的不是采集模块";
             return out;
@@ -138,70 +144,26 @@ Vision::ToolOut Vision::AcquireTool::execute(const Vision::ToolIn& in)
             return out;
         }
         if (st == "sdk") {
-            Vision::ParamMap params;
-            params.insert("vendor", in.param.run.value("vendor").toString());
-            params.insert("serialNumber", in.param.run.value("serialNumber").toString());
-            if (params.value("serialNumber").toString().empty()) {
-                params.insert("serialNumber", in.param.run.value("serial").toString());
+            // 经 HardwareRuntime 取图：保持连接与取流，按工具覆盖参数采一帧
+            const Vision::ObjectId deviceId = Vision::ObjectId::fromString(in.param.run.value("deviceId").toString());
+            Vision::ParamMap overrides;
+            if (in.param.run.contains("exposureUs") && !in.param.run.value("exposureUs").isNull()) {
+                overrides.insert("exposureUs", in.param.run.value("exposureUs"));
             }
-            Vision::CameraLibMgr& mgr = Vision::CameraLibMgr::instance();
-            if (!mgr.openCamera(params, &err)) {
-                out.message = err.empty() ? "打开相机失败" : err;
-                return out;
-            }
-            const std::string vendor = params.value("vendor").toString();
-            const std::string serial = params.value("serialNumber").toString();
-
-            const double exposureUs = in.param.run.value("exposureUs").toDouble(0.0);
-            if (exposureUs > 0.0) {
-                if (!mgr.setExposure(vendor, serial, exposureUs, &err)) {
-                    out.message = err.empty() ? "设置曝光失败" : err;
-                    return out;
-                }
-            }
-            // 参数中显式包含 gain 时才写入（含合法的 0）；兼容旧键 gainDb
-            double gainVal = 0.0;
-            bool hasGain = false;
             if (in.param.run.contains("gain") && !in.param.run.value("gain").isNull()) {
-                gainVal = in.param.run.value("gain").toDouble(0.0);
-                hasGain = true;
+                overrides.insert("gain", in.param.run.value("gain"));
             } else if (in.param.run.contains("gainDb") && !in.param.run.value("gainDb").isNull()) {
-                gainVal = in.param.run.value("gainDb").toDouble(0.0);
-                hasGain = true;
+                overrides.insert("gain", in.param.run.value("gainDb"));
             }
-            if (hasGain) {
-                if (!mgr.setGain(vendor, serial, gainVal, &err)) {
-                    out.message = err.empty() ? "设置增益失败" : err;
-                    return out;
-                }
+            if (!in.param.run.value("triggerMode").toString().empty()) {
+                overrides.insert("triggerMode", in.param.run.value("triggerMode").toString());
             }
-
-            std::string modeSym = in.param.run.value("triggerMode").toString();
-            if (modeSym.empty()) {
-                modeSym = "Continuous";
+            if (!in.param.run.value("triggerSource").toString().empty()) {
+                overrides.insert("triggerSource", in.param.run.value("triggerSource").toString());
             }
-            Vision::CameraTriggerMode mode = Vision::CameraTriggerMode::Continuous;
-            if (modeSym == "Software") {
-                mode = Vision::CameraTriggerMode::Software;
-            } else if (modeSym == "Hardware") {
-                mode = Vision::CameraTriggerMode::Hardware;
-            }
-            const std::string src = in.param.run.value("triggerSource").toString();
-            if (!src.empty() && mode == Vision::CameraTriggerMode::Hardware) {
-                mgr.setTriggerSource(vendor, serial, src, &err);
-            }
-            if (!mgr.setTriggerMode(vendor, serial, mode, &err)) {
-                out.message = err.empty() ? "设置触发模式失败" : err;
-                return out;
-            }
-            if (!mgr.startGrabbing(vendor, serial, &err)) {
-                out.message = err.empty() ? "开始取流失败" : err;
-                return out;
-            }
-            if (mode == Vision::CameraTriggerMode::Software) {
-                mgr.executeSoftwareTrigger(vendor, serial, &err);
-            }
-            const HsCommData::HsImage fb = mgr.grab(params, fid, 5000, &err);
+            const int timeoutMs = in.param.run.value("grabTimeoutMs").toInt(5000);
+            const HsCommData::HsImage fb = Vision::HardwareRuntime::instance().grabOne(
+                deviceId, overrides, timeoutMs > 0 ? timeoutMs : 5000, &err);
             out.runtime = runtime;
             if (fb.isNull()) {
                 out.message = err.empty() ? "采图失败" : err;
@@ -210,7 +172,7 @@ Vision::ToolOut Vision::AcquireTool::execute(const Vision::ToolIn& in)
             out.ok = true;
             out.image = fb;
             out.frameId = fb.frameId;
-            out.message = vendor + ":" + serial;
+            out.message = in.param.run.value("vendor").toString() + ":" + in.param.run.value("serialNumber").toString();
             return out;
         }
         // 图像模块：按 runtime 里的 index 轮流取记录的图

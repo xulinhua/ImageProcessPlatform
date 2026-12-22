@@ -53,6 +53,16 @@ public:
     static FileLoadStatus loadSettings(AppSettings* s, std::string* error);
     /** @brief 读本机设置，失败返回出厂默认 */
     static AppSettings loadSettings();
+    /**
+     * @brief 导出方案内硬件设备与仿真图源到独立文件
+     * @param error 失败原因
+     */
+    static bool exportHardware(const Solution& s, const std::string& path, std::string* error);
+    /**
+     * @brief 从文件导入硬件设备与仿真图源；已占用的 id 会换新，名称保证唯一
+     * @param error 失败原因
+     */
+    static bool importHardware(Solution* s, const std::string& path, std::string* error);
 };
 
 }

@@ -102,6 +102,7 @@
     <ClCompile Include="dialog\StationMgrDlg.cpp" />
     <ClCompile Include="dialog\StationDlg.cpp" />
     <ClCompile Include="dialog\DeviceMgrDlg.cpp" />
+    <ClCompile Include="dialog\AddDeviceDlg.cpp" />
     <ClCompile Include="dialog\DeviceDlg.cpp" />
     <ClCompile Include="dialog\CommMgrDlg.cpp" />
     <ClCompile Include="dialog\JobDlg.cpp" />
@@ -146,6 +147,7 @@
     <ClInclude Include="dialog\StationMgrDlg.h" />
     <ClInclude Include="dialog\StationDlg.h" />
     <ClInclude Include="dialog\DeviceMgrDlg.h" />
+    <ClInclude Include="dialog\AddDeviceDlg.h" />
     <ClInclude Include="dialog\DeviceDlg.h" />
     <ClInclude Include="dialog\CommMgrDlg.h" />
     <ClInclude Include="dialog\JobDlg.h" />

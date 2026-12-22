@@ -1,3 +1,4 @@
+#include "HardwareConfigStore.h"
 /**
  * @file CamPipelineEditors.cpp
  * @brief 采集/相机相关工具参数页（含 CameraEditor）
@@ -306,25 +307,33 @@ public:
         pathLay->addWidget(browse);
         pathWrap->setFixedHeight(28);
         QVBoxLayout* lay = mkParamStack(this, 10);
-        addParamStackItem(lay, mkParamCell(this, T("引用设备"), m_dev));
+        m_ckOverrideParams = new QCheckBox(T("本工具覆盖曝光/增益/触发"), this);
+        m_ckOverrideParams->setChecked(false);
+        addParamStackItem(lay, mkParamCell(this, T("图像来源"), m_dev));
         if (fileMode) {
             addParamStackItem(lay, mkParamCell(this, T("来源"), m_mode));
         }
         addParamStackItem(lay, mkParamCell(this, T("路径覆盖"), pathWrap));
+        if (!fileMode) {
+            addParamStackItem(lay, mkParamCell(this, T("参数"), m_ckOverrideParams));
+        }
         addParamStackItem(lay, mkParamRow2(this, T("曝光 us"), m_exp, T("增益"), m_gain));
         if (!fileMode) {
             addParamStackItem(lay, mkParamRow2(this, T("触发模式"), m_triggerMode, T("触发源"), m_triggerSource));
         }
         m_mode->setVisible(fileMode);
+        m_ckOverrideParams->setVisible(!fileMode);
         m_triggerMode->setVisible(!fileMode);
         m_triggerSource->setVisible(!fileMode);
         connect(m_dev, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
         connect(m_path, SIGNAL(editingFinished()), this, SLOT(onEdited()));
         connect(m_mode, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
+        connect(m_ckOverrideParams, SIGNAL(toggled(bool)), this, SLOT(onEdited()));
         connect(m_exp, SIGNAL(valueChanged(int)), this, SLOT(onEdited()));
         connect(m_gain, SIGNAL(valueChanged(double)), this, SLOT(onEdited()));
         connect(m_triggerMode, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
         connect(m_triggerSource, SIGNAL(editingFinished()), this, SLOT(onEdited()));
+        syncOverrideEditorsEnabled();
     }
 
 protected:
@@ -332,16 +341,34 @@ protected:
     {
         m_dev->clear();
         if (m_sol) {
+            StationCfg* station = 0;
+            if (m_tool) {
+                m_sol->findJobCfgOfTool(m_tool->id, &station);
+            }
+            HardwareConfigStore store(m_sol);
             for (int i = 0; i < static_cast<int>(m_sol->inventory.size()); ++i) {
                 const HardwareDevice& d = m_sol->inventory[static_cast<size_t>(i)];
                 if (d.kind != DeviceKind::DeviceCamera) {
                     continue;
                 }
-                QString label = qs(d.name);
-                if (d.cameraBackend == CameraBackend::CameraBackendFile) {
-                    label += T(" [文件源]");
+                if (station && !store.isCameraAllowedForStation(*station, d.id)) {
+                    continue;
                 }
+                QString label = qs(d.name) + T("（相机）");
                 m_dev->addItem(label, qs(d.id));
+            }
+            // Q9 provisional: image sources are not restricted by station checks
+            for (int i = 0; i < static_cast<int>(m_sol->imageSources.size()); ++i) {
+                const ImageSourceConfig& s = m_sol->imageSources[static_cast<size_t>(i)];
+                QString label = qs(s.name) + T("（仿真图源）");
+                m_dev->addItem(label, qs(s.id));
+            }
+            // If current tool points to a camera excluded by station, still show it marked
+            if (m_tool && !m_tool->deviceId.toString().empty() && m_dev->findData(qs(m_tool->deviceId)) < 0) {
+                const HardwareDevice* d = m_sol->findDevice(m_tool->deviceId);
+                if (d) {
+                    m_dev->addItem(qs(d->name) + T("（不在本工站可用相机中）"), qs(d->id));
+                }
             }
         }
         if (!m_tool) {
@@ -351,24 +378,72 @@ protected:
         m_dev->setCurrentIndex(ix >= 0 ? ix : 0);
         m_path->setText(qs(m_tool->params.value("path").toString()));
         setCombo(m_mode, qs(m_tool->params.value("sourceMode").toString()));
-        m_exp->setValue(m_tool->params.value("exposureUs").toInt(10000));
-        // 统一键名 gain；兼容旧参数 gainDb
-        if (m_tool->params.contains("gain")) {
-            m_gain->setValue(m_tool->params.value("gain").toDouble());
-        } else {
-            m_gain->setValue(m_tool->params.value("gainDb").toDouble());
+        const bool overrideParams = m_tool->params.value("overrideCameraParams").toBool(false)
+            || m_tool->params.contains("exposureUs")
+            || m_tool->params.contains("gain")
+            || m_tool->params.contains("gainDb")
+            || m_tool->params.contains("triggerMode");
+        // 旧工具若已写入参数，视为覆盖；新工具默认跟随设备
+        const bool legacyHasParams = m_tool->params.contains("exposureUs")
+            || m_tool->params.contains("gain")
+            || m_tool->params.contains("gainDb")
+            || m_tool->params.contains("triggerMode");
+        m_ckOverrideParams->setChecked(m_tool->params.value("overrideCameraParams").toBool(legacyHasParams));
+        double defExp = 10000.0;
+        double defGain = 0.0;
+        QString defTrig = QLatin1String("Software");
+        QString defSrc = QLatin1String("Software");
+        if (m_sol) {
+            const HardwareDevice* d = m_sol->findDevice(m_tool->deviceId);
+            if (d && d->kind == DeviceKind::DeviceCamera) {
+                defExp = d->cameraSettings.exposureUs;
+                if (defExp <= 0.0) {
+                    defExp = d->defaultParams.value("exposureUs").toDouble(10000.0);
+                }
+                defGain = d->cameraSettings.gain;
+                defTrig = qs(d->defaultParams.value("triggerMode").toString());
+                if (defTrig.isEmpty()) {
+                    defTrig = QLatin1String("Software");
+                }
+                defSrc = qs(d->defaultParams.value("triggerSource").toString());
+                if (defSrc.isEmpty()) {
+                    defSrc = QLatin1String("Software");
+                }
+            }
         }
-        setCombo(m_triggerMode, qs(m_tool->params.value("triggerMode").toString()));
+        if (m_ckOverrideParams->isChecked() && m_tool->params.contains("exposureUs")) {
+            m_exp->setValue(m_tool->params.value("exposureUs").toInt(static_cast<int>(defExp)));
+        } else {
+            m_exp->setValue(static_cast<int>(defExp));
+        }
+        if (m_ckOverrideParams->isChecked() && (m_tool->params.contains("gain") || m_tool->params.contains("gainDb"))) {
+            if (m_tool->params.contains("gain")) {
+                m_gain->setValue(m_tool->params.value("gain").toDouble());
+            } else {
+                m_gain->setValue(m_tool->params.value("gainDb").toDouble());
+            }
+        } else {
+            m_gain->setValue(defGain);
+        }
+        if (m_ckOverrideParams->isChecked() && m_tool->params.contains("triggerMode")) {
+            setCombo(m_triggerMode, qs(m_tool->params.value("triggerMode").toString()));
+        } else {
+            setCombo(m_triggerMode, defTrig);
+        }
         if (m_triggerMode->currentIndex() < 0) {
             setCombo(m_triggerMode, QLatin1String("Continuous"));
         }
-        {
-            const QString src = qs(m_tool->params.value("triggerSource").toString());
-            m_triggerSource->setText(src.isEmpty() ? QLatin1String("Line1") : src);
+        if (m_ckOverrideParams->isChecked() && m_tool->params.contains("triggerSource")) {
+            m_triggerSource->setText(qs(m_tool->params.value("triggerSource").toString()));
+        } else {
+            m_triggerSource->setText(defSrc);
         }
+        syncOverrideEditorsEnabled();
+        (void)overrideParams;
     }
     void saveToTool()
     {
+        syncOverrideEditorsEnabled();
         if (!m_tool) {
             return;
         }
@@ -387,12 +462,24 @@ protected:
             m_tool->params.raw().erase("grabPath");
             m_tool->params.insert("pathChanged", 1);
         }
-        m_tool->params.insert("exposureUs", m_exp->value());
-        m_tool->params.insert("gain", m_gain->value());
         m_tool->params.raw().erase("gainDb");
         if (!m_file) {
-            m_tool->params.insert("triggerMode", ss(comboVal(m_triggerMode)));
-            m_tool->params.insert("triggerSource", ss(m_triggerSource->text().trimmed()));
+            if (m_ckOverrideParams->isChecked()) {
+                m_tool->params.insert("overrideCameraParams", true);
+                m_tool->params.insert("exposureUs", m_exp->value());
+                m_tool->params.insert("gain", m_gain->value());
+                m_tool->params.insert("triggerMode", ss(comboVal(m_triggerMode)));
+                m_tool->params.insert("triggerSource", ss(m_triggerSource->text().trimmed()));
+            } else {
+                m_tool->params.insert("overrideCameraParams", false);
+                m_tool->params.raw().erase("exposureUs");
+                m_tool->params.raw().erase("gain");
+                m_tool->params.raw().erase("triggerMode");
+                m_tool->params.raw().erase("triggerSource");
+            }
+        } else {
+            m_tool->params.insert("exposureUs", m_exp->value());
+            m_tool->params.insert("gain", m_gain->value());
         }
     }
 
@@ -412,10 +499,27 @@ private:
             onEdited();
         }
     }
+    void syncOverrideEditorsEnabled()
+    {
+        const bool on = m_file || (m_ckOverrideParams && m_ckOverrideParams->isChecked());
+        if (m_exp) {
+            m_exp->setEnabled(on);
+        }
+        if (m_gain) {
+            m_gain->setEnabled(on);
+        }
+        if (m_triggerMode) {
+            m_triggerMode->setEnabled(on);
+        }
+        if (m_triggerSource) {
+            m_triggerSource->setEnabled(on);
+        }
+    }
     bool m_file;
     QComboBox* m_dev;
     QLineEdit* m_path;
     QComboBox* m_mode;
+    QCheckBox* m_ckOverrideParams;
     QSpinBox* m_exp;
     QDoubleSpinBox* m_gain;
     QComboBox* m_triggerMode;

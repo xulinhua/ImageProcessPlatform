@@ -108,6 +108,37 @@ const HardwareDevice* Solution::findDevice(const ObjectId& id) const
     return 0;
 }
 
+ImageSourceConfig* Solution::findImageSource(const ObjectId& id)
+{
+    for (int i = 0; i < static_cast<int>(imageSources.size()); ++i) {
+        if (imageSources[static_cast<size_t>(i)].id == id) {
+            return &imageSources[static_cast<size_t>(i)];
+        }
+    }
+    return 0;
+}
+
+const ImageSourceConfig* Solution::findImageSource(const ObjectId& id) const
+{
+    for (int i = 0; i < static_cast<int>(imageSources.size()); ++i) {
+        if (imageSources[static_cast<size_t>(i)].id == id) {
+            return &imageSources[static_cast<size_t>(i)];
+        }
+    }
+    return 0;
+}
+
+bool Solution::commitImageSource(const ImageSourceConfig& draft)
+{
+    ImageSourceConfig* cur = findImageSource(draft.id);
+    if (!cur) {
+        return false;
+    }
+    *cur = draft;
+    dirty = true;
+    return true;
+}
+
 // 按 id 查找通信通道
 CommChannel* Solution::findCommChannel(const ObjectId& id)
 {
@@ -636,13 +667,13 @@ Solution Solution::makeEmpty()
 {
     Solution s;
     s.name = std::string(Translate::tr("未命名方案"));
-    HardwareDevice d;
-    d.id = ObjectId::create();
-    d.name = std::string(Translate::tr("文件夹"));
-    d.kind = DeviceKind::DeviceFolder;
-    d.cameraBackend = CameraBackend::CameraBackendFile;
-    d.defaultParams.insert("folder", AppPaths::exeDir() + "/samples");
-    s.inventory.push_back(d);
+    ImageSourceConfig src;
+    src.id = ObjectId::create();
+    src.name = std::string(Translate::tr("文件夹"));
+    src.sourceKind = ImageSourceKind::SourceFolder;
+    src.folder = AppPaths::exeDir() + "/samples";
+    src.loop = true;
+    s.imageSources.push_back(src);
 
     s.dirty = true;
     return s;

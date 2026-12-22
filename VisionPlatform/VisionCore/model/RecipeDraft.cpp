@@ -216,6 +216,8 @@ void StationRecipe::loadFrom(const StationCfg& st)
     timeoutMs = st.timeoutMs;
     failPolicy = st.failPolicy;
     boundDevices = st.boundDevices;
+    resources = st.resources;
+    cameraScope = st.cameraScope;
     jobs.clear();
     for (size_t i = 0; i < st.jobs.size(); ++i) {
         jobs.push_back(st.jobs[i].clone());
@@ -236,6 +238,8 @@ void StationRecipe::applyTo(StationCfg* st) const
     st->timeoutMs = timeoutMs;
     st->failPolicy = failPolicy;
     st->boundDevices = boundDevices;
+    st->resources = resources;
+    st->cameraScope = cameraScope;
     st->jobs = jobs;
     st->commChannelId = commChannelId;
 }
@@ -254,6 +258,15 @@ bool StationRecipe::equals(const StationRecipe& other) const
     for (size_t i = 0; i < boundDevices.size(); ++i) {
         if (boundDevices[i].deviceId != other.boundDevices[i].deviceId
             || boundDevices[i].enabled != other.boundDevices[i].enabled) {
+            return false;
+        }
+    }
+    if (cameraScope.customized != other.cameraScope.customized
+        || cameraScope.excludedCameraIds.size() != other.cameraScope.excludedCameraIds.size()) {
+        return false;
+    }
+    for (size_t i = 0; i < cameraScope.excludedCameraIds.size(); ++i) {
+        if (cameraScope.excludedCameraIds[i] != other.cameraScope.excludedCameraIds[i]) {
             return false;
         }
     }
@@ -335,6 +348,8 @@ bool Solution::commitStation(const StationCfg& draft)
     st->timeoutMs = draft.timeoutMs;
     st->failPolicy = draft.failPolicy;
     st->boundDevices = draft.boundDevices;
+    st->resources = draft.resources;
+    st->cameraScope = draft.cameraScope;
     st->jobs = draft.jobs;
     st->commChannelId = draft.commChannelId;
     return true;

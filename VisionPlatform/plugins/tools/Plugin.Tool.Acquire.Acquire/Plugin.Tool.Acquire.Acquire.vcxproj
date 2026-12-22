@@ -65,10 +65,10 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SolutionDir)VisionPluginAPI;$(SolutionDir)VisionCam;$(SolutionDir)VisionCamVirtual;$(SolutionDir)VisionCamVirtual\source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)VisionPluginAPI;$(SolutionDir)VisionCore;$(SolutionDir)VisionCore\device;$(SolutionDir)VisionCam;$(SolutionDir)VisionCamVirtual;$(SolutionDir)VisionCamVirtual\source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>VisionToolBase.lib;VisionCommon.lib;VisionCamVirtual.lib;VisionCam.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>VisionToolBase.lib;VisionCommon.lib;VisionCore.lib;VisionCamVirtual.lib;VisionCam.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -85,6 +85,7 @@
     <ProjectReference Include="..\..\..\VisionCommon\VisionCommon.vcxproj"><Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E402}</Project></ProjectReference>
     <ProjectReference Include="..\..\..\VisionCamVirtual\VisionCamVirtual.vcxproj"><Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E40A}</Project></ProjectReference>
     <ProjectReference Include="..\..\..\VisionCam\VisionCam.vcxproj"><Project>{C4E91A10-7C22-4F18-9A01-A0B1C2D3E501}</Project></ProjectReference>
+    <ProjectReference Include="..\..\..\VisionCore\VisionCore.vcxproj"><Project>{B4E91A10-7C22-4F18-9A01-A0B1C2D3E414}</Project></ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

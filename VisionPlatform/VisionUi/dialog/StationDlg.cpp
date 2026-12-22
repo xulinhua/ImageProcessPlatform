@@ -8,6 +8,8 @@
 
 #include "StationDlg.h"
 #include "Solution.h"
+#include "HardwareConfigStore.h"
+#include "HardwareDevice.h"
 #include "QtConv.h"
 #include "RecipeDraft.h"
 #include "VpUtil.h"
@@ -82,8 +84,18 @@ Solution* solution, const QString& stationId, QWidget* parent)
     m_timeout = new QSpinBox(this);
     m_timeout->setRange(1, 600000);
     m_timeout->setSuffix(QLatin1String(" ms"));
-    m_devices = new QListWidget(this);
-    m_devices->setMaximumHeight(110);
+    m_cameras = new QTableWidget(this);
+    m_cameras->setColumnCount(6);
+    {
+        QStringList ch;
+        ch << T("勾选") << T("相机") << T("厂商") << T("型号") << T("序列号") << T("本工站内的引用");
+        m_cameras->setHorizontalHeaderLabels(ch);
+    }
+    m_cameras->horizontalHeader()->setStretchLastSection(true);
+    m_cameras->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_cameras->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_cameras->verticalHeader()->setVisible(false);
+    m_cameras->setMaximumHeight(160);
 
     QFormLayout* form = new QFormLayout();
     form->addRow(T("工站名称"), m_name);
@@ -91,7 +103,7 @@ Solution* solution, const QString& stationId, QWidget* parent)
     form->addRow(T("工位编号"), m_code);
     form->addRow(T("流程执行方式"), m_schedule);
     form->addRow(T("默认超时"), m_timeout);
-    form->addRow(T("绑定设备"), m_devices);
+    form->addRow(T("可用相机"), m_cameras);
 
     // 流程表与增删、打开、切换使能按钮；打开流程不受编辑权限限制
     m_jobs = new QTableWidget(this);
@@ -143,7 +155,7 @@ Solution* solution, const QString& stationId, QWidget* parent)
     m_code->setReadOnly(!canEdit);
     m_schedule->setEnabled(canEdit);
     m_timeout->setEnabled(canEdit);
-    m_devices->setEnabled(canEdit);
+    m_cameras->setEnabled(canEdit);
 
     // 在 draft 上编辑，另存打开时快照用于判断是否改过
     StationCfg* formal = m_sol->findStationConfig(oid(stationId));
@@ -156,7 +168,7 @@ Solution* solution, const QString& stationId, QWidget* parent)
     connect(m_code, SIGNAL(textEdited(QString)), this, SLOT(onEdited()));
     connect(m_schedule, SIGNAL(currentIndexChanged(int)), this, SLOT(onEdited()));
     connect(m_timeout, SIGNAL(valueChanged(int)), this, SLOT(onEdited()));
-    connect(m_devices, SIGNAL(itemChanged(QListWidgetItem*)), this, SLOT(onEdited()));
+    connect(m_cameras, SIGNAL(itemChanged(QTableWidgetItem*)), this, SLOT(onCameraItemChanged(QTableWidgetItem*)));
     load();
 }
 
@@ -168,21 +180,52 @@ void StationDlg::load()
     m_code->setText(qs(m_draft.stationCode));
     m_schedule->setCurrentIndex(m_draft.jobSchedule == JobSchedule::ScheduleParallel ? 1 : 0);
     m_timeout->setValue(m_draft.timeoutMs);
-    m_devices->clear();
-    for (int i = 0; i < m_sol->inventory.size(); ++i) {
-        const HardwareDevice& d = m_sol->inventory[i];
-        QListWidgetItem* it = new QListWidgetItem(qs(d.name), m_devices);
-        it->setFlags(it->flags() | Qt::ItemIsUserCheckable);
-        it->setData(Qt::UserRole, qs(d.id));
-        bool on = false;
-        for (int b = 0; b < static_cast<int>(m_draft.boundDevices.size()); ++b) {
-            if (m_draft.boundDevices[static_cast<size_t>(b)].deviceId == d.id
-                && m_draft.boundDevices[static_cast<size_t>(b)].enabled) {
-                on = true;
+    m_cameras->blockSignals(true);
+    m_cameras->setRowCount(0);
+    for (int i = 0; i < static_cast<int>(m_sol->inventory.size()); ++i) {
+        const HardwareDevice& d = m_sol->inventory[static_cast<size_t>(i)];
+        if (d.kind != DeviceKind::DeviceCamera) {
+            continue;
+        }
+        const int r = m_cameras->rowCount();
+        m_cameras->insertRow(r);
+        QTableWidgetItem* ck = new QTableWidgetItem();
+        ck->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+        ck->setData(Qt::UserRole, qs(d.id));
+        bool excluded = false;
+        for (size_t b = 0; b < m_draft.cameraScope.excludedCameraIds.size(); ++b) {
+            if (m_draft.cameraScope.excludedCameraIds[b] == d.id) {
+                excluded = true;
+                break;
             }
         }
-        it->setCheckState(on ? Qt::Checked : Qt::Unchecked);
+        ck->setCheckState(excluded ? Qt::Unchecked : Qt::Checked);
+        m_cameras->setItem(r, 0, ck);
+        m_cameras->setItem(r, 1, new QTableWidgetItem(qs(d.name)));
+        m_cameras->setItem(r, 2, new QTableWidgetItem(qs(d.identity.vendor.empty()
+            ? d.defaultParams.value("vendor").toString() : d.identity.vendor)));
+        m_cameras->setItem(r, 3, new QTableWidgetItem(qs(d.identity.model.empty()
+            ? d.defaultParams.value("model").toString() : d.identity.model)));
+        m_cameras->setItem(r, 4, new QTableWidgetItem(qs(d.identity.serialNumber.empty()
+            ? d.defaultParams.value("serialNumber").toString() : d.identity.serialNumber)));
+        QString refs;
+        for (size_t ji = 0; ji < m_draft.jobs.size(); ++ji) {
+            const JobCfg& job = m_draft.jobs[ji];
+            for (size_t ti = 0; ti < job.tools.size(); ++ti) {
+                if (job.tools[ti].deviceId == d.id) {
+                    if (!refs.isEmpty()) {
+                        refs += QLatin1String("; ");
+                    }
+                    refs += qs(job.name) + QLatin1String(" / ") + qs(job.tools[ti].name);
+                }
+            }
+        }
+        if (refs.isEmpty()) {
+            refs = QString::fromUtf8("-");
+        }
+        m_cameras->setItem(r, 5, new QTableWidgetItem(refs));
     }
+    m_cameras->blockSignals(false);
     m_jobs->setRowCount(0);
     for (int i = 0; i < static_cast<int>(m_draft.jobs.size()); ++i) {
         const JobCfg& j = m_draft.jobs[static_cast<size_t>(i)];
@@ -209,13 +252,29 @@ void StationDlg::flushUiToDraft()
     m_draft.stationCode = ss(m_code->text().trimmed());
     m_draft.jobSchedule = static_cast<JobSchedule>(m_schedule->currentData().toInt());
     m_draft.timeoutMs = m_timeout->value();
-    m_draft.boundDevices.clear();
-    for (int i = 0; i < m_devices->count(); ++i) {
-        QListWidgetItem* it = m_devices->item(i);
+    m_draft.cameraScope.excludedCameraIds.clear();
+    m_draft.cameraScope.customized = true;
+    // 保留非相机的旧绑定；相机可用性改由 cameraScope 表示
+    std::vector<DeviceRef> kept;
+    for (size_t i = 0; i < m_draft.boundDevices.size(); ++i) {
+        const HardwareDevice* d = m_sol->findDevice(m_draft.boundDevices[i].deviceId);
+        if (!d || d->kind != DeviceKind::DeviceCamera) {
+            kept.push_back(m_draft.boundDevices[i]);
+        }
+    }
+    m_draft.boundDevices = kept;
+    for (int i = 0; i < m_cameras->rowCount(); ++i) {
+        QTableWidgetItem* it = m_cameras->item(i, 0);
+        if (!it) {
+            continue;
+        }
+        const ObjectId id = oid(it->data(Qt::UserRole).toString());
         if (it->checkState() == Qt::Checked) {
             DeviceRef r;
-            r.deviceId = oid(it->data(Qt::UserRole).toString());
+            r.deviceId = id;
             m_draft.boundDevices.push_back(r);
+        } else {
+            m_draft.cameraScope.excludedCameraIds.push_back(id);
         }
     }
 }
@@ -228,6 +287,39 @@ void StationDlg::markDraftDirty()
 }
 
 // 表单变化
+void StationDlg::onCameraItemChanged(QTableWidgetItem* item)
+{
+    if (!item || item->column() != 0) {
+        return;
+    }
+    if (item->checkState() != Qt::Unchecked) {
+        markDraftDirty();
+        return;
+    }
+    const ObjectId id = oid(item->data(Qt::UserRole).toString());
+    QStringList used;
+    for (size_t ji = 0; ji < m_draft.jobs.size(); ++ji) {
+        const JobCfg& job = m_draft.jobs[ji];
+        for (size_t ti = 0; ti < job.tools.size(); ++ti) {
+            if (job.tools[ti].deviceId == id) {
+                used << (qs(job.name) + QLatin1String(" / ") + qs(job.tools[ti].name));
+            }
+        }
+    }
+    if (!used.isEmpty()) {
+        const QString msg = T("以下工具仍使用该相机，取消勾选后它们将标为不可用。确定取消？")
+            + QLatin1String("\n\n") + used.join(QLatin1String("\n"));
+        if (QMessageBox::question(this, T("取消勾选相机"), msg,
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+            m_cameras->blockSignals(true);
+            item->setCheckState(Qt::Checked);
+            m_cameras->blockSignals(false);
+            return;
+        }
+    }
+    markDraftDirty();
+}
+
 void StationDlg::onEdited()
 {
     markDraftDirty();

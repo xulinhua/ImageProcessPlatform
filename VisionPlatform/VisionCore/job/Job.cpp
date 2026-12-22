@@ -11,6 +11,9 @@
 #include "AppPaths.h"
 #include "CompositeDef.h"
 #include "Solution.h"
+#include "HardwareConfigStore.h"
+#include "HardwareRuntime.h"
+#include "LogMgr.h"
 #include "SolutionDataPaths.h"
 #include "TextEncoding.h"
 #include "ParamKeys.h"
@@ -722,6 +725,35 @@ std::string resolveGrabPath(const std::string& paramPath, const HardwareDevice* 
     return p;
 }
 
+// 仿真图源路径：相对路径再试 exe 目录
+std::string resolveImageSourcePath(const std::string& paramPath, const ImageSourceConfig* src)
+{
+    std::string p = paramPath;
+    if (p.empty() && src) {
+        p = src->folder;
+    }
+    if (!p.empty() && !grabPathExists(p)) {
+        const std::string alt = joinGrabPath(AppPaths::exeDir(), p);
+        if (grabPathExists(alt)) {
+            p = alt;
+        }
+    }
+    return p;
+}
+
+// 把图源文件列表拼成换行串，供采集工具读取
+std::string packImageSourceFiles(const ImageSourceConfig& src)
+{
+    std::string packed;
+    for (size_t i = 0; i < src.files.size(); ++i) {
+        if (i > 0) {
+            packed += "\n";
+        }
+        packed += src.files[i];
+    }
+    return packed;
+}
+
 // 采集设备状态。真相机还没接 SDK
 std::string cameraDeviceStatus(const HardwareDevice* dev)
 {
@@ -737,7 +769,7 @@ std::string cameraDeviceStatus(const HardwareDevice* dev)
     if (dev->kind == DeviceKind::DeviceCamera) {
         if (dev->cameraBackend == CameraBackend::CameraBackendSdk) {
             const std::string vendor = dev->defaultParams.value("vendor").toString();
-            if (vendor.empty()) {
+            if (vendor.empty() && dev->identity.vendor.empty()) {
                 return std::string("no_sdk");
             }
             return std::string("sdk");
@@ -745,6 +777,18 @@ std::string cameraDeviceStatus(const HardwareDevice* dev)
         return std::string("no_sdk");
     }
     return std::string("not_acquire");
+}
+
+// 仿真图源状态
+std::string imageSourceStatus(const ImageSourceConfig* src)
+{
+    if (!src) {
+        return std::string("missing");
+    }
+    if (src->sourceKind == ImageSourceKind::SourceFileList) {
+        return std::string("image");
+    }
+    return std::string("folder");
 }
 
 // 把各工具名字和数值放进引用表，键是工具 id
@@ -1178,37 +1222,67 @@ ToolOut Job::runToolBody(Solution* sol, const ObjectId& toolId, const ToolCfg* r
     }
     if (execTool.type == ToolType::Acquire) {
         const HardwareDevice* dev = sol ? sol->findDevice(execTool.deviceId) : nullptr;
-        in.param.run.insert("deviceStatus", cameraDeviceStatus(dev));
-        if (dev && dev->kind == DeviceKind::DeviceCamera && dev->cameraBackend == CameraBackend::CameraBackendSdk) {
-            in.param.run.insert("vendor", dev->defaultParams.value("vendor").toString());
-            in.param.run.insert("serialNumber", dev->defaultParams.value("serialNumber").toString());
-            in.param.run.insert("model", dev->defaultParams.value("model").toString());
-            if (dev->defaultParams.value("exposureUs").toDouble(0.0) > 0.0 && in.param.run.value("exposureUs").toDouble(0.0) <= 0.0) {
-                in.param.run.insert("exposureUs", dev->defaultParams.value("exposureUs"));
+        const ImageSourceConfig* imgSrc = (!dev && sol) ? sol->findImageSource(execTool.deviceId) : nullptr;
+        in.param.run.insert("deviceId", execTool.deviceId.toString());
+        if (imgSrc) {
+            in.param.run.insert("deviceStatus", imageSourceStatus(imgSrc));
+            if (imgSrc->sourceKind == ImageSourceKind::SourceFileList
+                && in.param.run.value("sourceMode").toString() != "file") {
+                in.param.run.insert("images", packImageSourceFiles(*imgSrc));
             }
-            if (dev->defaultParams.contains("gain") && !in.param.run.contains("gain")) {
-                in.param.run.insert("gain", dev->defaultParams.value("gain"));
-            } else if (dev->defaultParams.contains("gainDb") && !in.param.run.contains("gain") && !in.param.run.contains("gainDb")) {
-                in.param.run.insert("gain", dev->defaultParams.value("gainDb"));
+            if (imgSrc->sourceKind == ImageSourceKind::SourceFolder
+                && in.param.run.value("path").toString().empty()
+                && in.param.run.value("sourceMode").toString() != "file") {
+                in.param.run.insert("path", imgSrc->folder);
+                in.param.run.insert("sourceMode", std::string("folder"));
             }
-            if (!dev->defaultParams.value("triggerMode").toString().empty() && in.param.run.value("triggerMode").toString().empty()) {
-                in.param.run.insert("triggerMode", dev->defaultParams.value("triggerMode").toString());
+            const std::string resolved = resolveImageSourcePath(in.param.run.value("path").toString(), imgSrc);
+            if (!resolved.empty()) {
+                in.param.run.insert("path", resolved);
             }
-            if (!dev->defaultParams.value("triggerSource").toString().empty() && in.param.run.value("triggerSource").toString().empty()) {
-                in.param.run.insert("triggerSource", dev->defaultParams.value("triggerSource").toString());
+        } else {
+            std::string status = cameraDeviceStatus(dev);
+            if (dev && dev->kind == DeviceKind::DeviceCamera && st) {
+                HardwareConfigStore scopeStore(sol);
+                if (!scopeStore.isCameraAllowedForStation(*st, dev->id)) {
+                    status = "camera_not_in_station";
+                    LogMgr::writeSystem(LogLevel::LogLevelError, "acquire",
+                        std::string("camera not allowed in station: ") + dev->name);
+                }
             }
-        }
-        if (dev && dev->kind == DeviceKind::DeviceImage && in.param.run.value("sourceMode").toString() != "file") {
-            in.param.run.insert("images", dev->defaultParams.value("images").toString());
-        }
-        if (dev && dev->kind == DeviceKind::DeviceFolder && in.param.run.value("path").toString().empty()
-            && in.param.run.value("sourceMode").toString() != "file") {
-            in.param.run.insert("path", dev->defaultParams.value("folder").toString());
-            in.param.run.insert("sourceMode", std::string("folder"));
-        }
-        const std::string resolved = resolveGrabPath(in.param.run.value("path").toString(), dev);
-        if (!resolved.empty()) {
-            in.param.run.insert("path", resolved);
+            in.param.run.insert("deviceStatus", status);
+            if (dev && dev->kind == DeviceKind::DeviceCamera && dev->cameraBackend == CameraBackend::CameraBackendSdk) {
+                std::string vendor = dev->identity.vendor;
+                if (vendor.empty()) {
+                    vendor = dev->defaultParams.value("vendor").toString();
+                }
+                std::string serial = dev->identity.serialNumber;
+                if (serial.empty()) {
+                    serial = dev->defaultParams.value("serialNumber").toString();
+                }
+                std::string model = dev->identity.model;
+                if (model.empty()) {
+                    model = dev->defaultParams.value("model").toString();
+                }
+                in.param.run.insert("vendor", vendor);
+                in.param.run.insert("serialNumber", serial);
+                in.param.run.insert("model", model);
+                // 仅透传工具覆盖；设备默认由 HardwareRuntime::applySettings 在连接时写入
+                // 参数优先级：工具覆盖 > 设备默认 > 相机当前值
+                (void)dev;
+            }
+            if (dev && dev->kind == DeviceKind::DeviceImage && in.param.run.value("sourceMode").toString() != "file") {
+                in.param.run.insert("images", dev->defaultParams.value("images").toString());
+            }
+            if (dev && dev->kind == DeviceKind::DeviceFolder && in.param.run.value("path").toString().empty()
+                && in.param.run.value("sourceMode").toString() != "file") {
+                in.param.run.insert("path", dev->defaultParams.value("folder").toString());
+                in.param.run.insert("sourceMode", std::string("folder"));
+            }
+            const std::string resolved = resolveGrabPath(in.param.run.value("path").toString(), dev);
+            if (!resolved.empty()) {
+                in.param.run.insert("path", resolved);
+            }
         }
         const int64_t fid = ++m_runtime.frameSeq;
         in.runtime.insert("frameId", static_cast<double>(fid));

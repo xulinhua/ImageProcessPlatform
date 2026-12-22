@@ -13,6 +13,7 @@
 #include "ToolTreeIcons.h"
 #include "QtConv.h"
 #include "Solution.h"
+#include "HardwareConfigStore.h"
 #include "JobCfg.h"
 #include "ToolCfg.h"
 #include "RoiConv.h"
@@ -60,6 +61,21 @@
 #include <QVBoxLayout>
 
 namespace Vision {
+
+namespace {
+ObjectId firstAllowedCameraId(Solution* sol, StationCfg* st)
+{
+    if (!sol || !st) {
+        return ObjectId();
+    }
+    HardwareConfigStore store(sol);
+    const std::vector<ObjectId> cams = store.allowedCamerasForStation(*st);
+    if (!cams.empty()) {
+        return cams[0];
+    }
+    return ObjectId();
+}
+}
 
 enum class TreeRole {
     RoleId = Qt::UserRole,
@@ -1478,12 +1494,14 @@ void DesignWorkspace::onCanvasMenu(const QString& id, int kind, const QPoint& gl
         return;
     }
     ObjectId dev;
-    StationCfg* st = nullptr;
-    if (!job->tools.empty()) {
-        m_sol->findJobCfgOfTool(job->tools[0].id, &st);
-    }
-    if (st && !st->boundDevices.empty()) {
-        dev = st->boundDevices[0].deviceId;
+    if (ss(tn) == "camera.acquire") {
+        StationCfg* st = nullptr;
+        if (!job->tools.empty()) {
+            m_sol->findJobCfgOfTool(job->tools[0].id, &st);
+        }
+        if (st) {
+            dev = firstAllowedCameraId(m_sol, st);
+        }
     }
     const ToolCfg t = ToolCfg::make(ss(tn), dev);
     if (!job->insertTool(t, oid(id.isEmpty() ? m_toolId : id))) {
@@ -1515,9 +1533,11 @@ void DesignWorkspace::onAlgLibDouble(QTreeWidgetItem* item, int)
         return;
     }
     ObjectId dev;
-    StationCfg* st = m_sol->findStationCfgOfJob(job->id);
-    if (st && !st->boundDevices.empty()) {
-        dev = st->boundDevices[0].deviceId;
+    if (ss(tn) == "camera.acquire") {
+        StationCfg* st = m_sol->findStationCfgOfJob(job->id);
+        if (st) {
+            dev = firstAllowedCameraId(m_sol, st);
+        }
     }
     const ToolCfg t = ToolCfg::make(ss(tn), dev);
     if (!job->insertTool(t, oid(m_toolId))) {

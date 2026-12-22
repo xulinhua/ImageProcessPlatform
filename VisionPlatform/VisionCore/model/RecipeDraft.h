@@ -45,6 +45,8 @@ struct VISIONCORE_API StationRecipe {
     int timeoutMs;                       ///< 默认超时
     FailPolicy failPolicy;               ///< 失败策略
     std::vector<DeviceRef> boundDevices; ///< 绑定设备
+    std::vector<StationResourceBinding> resources; ///< 资源分配
+    StationCameraScope cameraScope; ///< 可用相机（排除列表）
     std::vector<JobCfg> jobs;               ///< 本工站流程
     std::string commChannelId;           ///< 通信通道
 

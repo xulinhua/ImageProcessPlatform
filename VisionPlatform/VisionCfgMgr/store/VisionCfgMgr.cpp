@@ -7,6 +7,7 @@
  */
 
 #include "VisionCfgMgr.h"
+#include "HardwareConfigStore.h"
 #include "AppPaths.h"
 #include "SolutionDataPaths.h"
 #include "TextEncoding.h"
@@ -1125,6 +1126,27 @@ static JsonValue stationToJson(const StationCfg& st)
         bound.append(b);
     }
     o.set("boundDevices", bound);
+    JsonValue resources;
+    resources.makeArray();
+    for (int i = 0; i < static_cast<int>(st.resources.size()); ++i) {
+        JsonValue b;
+        b.makeObject();
+        b.set("role", stationResourceRoleToPersist(st.resources[static_cast<size_t>(i)].role));
+        b.set("targetId", st.resources[static_cast<size_t>(i)].targetId.toString());
+        b.set("enabled", st.resources[static_cast<size_t>(i)].enabled);
+        resources.append(b);
+    }
+    o.set("resources", resources);
+    JsonValue scope;
+    scope.makeObject();
+    scope.set("customized", st.cameraScope.customized);
+    JsonValue excluded;
+    excluded.makeArray();
+    for (int i = 0; i < static_cast<int>(st.cameraScope.excludedCameraIds.size()); ++i) {
+        excluded.append(st.cameraScope.excludedCameraIds[static_cast<size_t>(i)].toString());
+    }
+    scope.set("excludedCameraIds", excluded);
+    o.set("cameraScope", scope);
     JsonValue jobs;
     jobs.makeArray();
     for (int i = 0; i < static_cast<int>(st.jobs.size()); ++i) {
@@ -1158,6 +1180,22 @@ static StationCfg stationFromJson(const JsonValue& o)
         r.enabled = bound.at(i).value("enabled").toBool(true);
         st.boundDevices.push_back(r);
     }
+    const JsonValue resources = o.value("resources");
+    for (int i = 0; i < resources.size(); ++i) {
+        StationResourceBinding r;
+        r.role = stationResourceRoleFromPersist(resources.at(i).value("role").toString());
+        r.targetId = ObjectId(resources.at(i).value("targetId").toString());
+        r.enabled = resources.at(i).value("enabled").toBool(true);
+        st.resources.push_back(r);
+    }
+    const JsonValue scope = o.value("cameraScope");
+    if (scope.isObject()) {
+        st.cameraScope.customized = scope.value("customized").toBool(false);
+        const JsonValue excluded = scope.value("excludedCameraIds");
+        for (int i = 0; i < excluded.size(); ++i) {
+            st.cameraScope.excludedCameraIds.push_back(ObjectId(excluded.at(i).toString()));
+        }
+    }
     const JsonValue jobs = o.value("jobs");
     for (int i = 0; i < jobs.size(); ++i) {
         st.jobs.push_back(jobFromJson(jobs.at(i)));
@@ -1188,12 +1226,300 @@ static void clearPersistNoise(Solution& s)
     }
 }
 
+static JsonValue cameraSettingsToJson(const CameraSettings& s)
+{
+    JsonValue o;
+    o.makeObject();
+    o.set("exposureUs", s.exposureUs);
+    o.set("gain", s.gain);
+    o.set("triggerMode", cameraTriggerSettingToPersist(s.triggerMode));
+    o.set("triggerSource", s.triggerSource);
+    o.set("triggerDelayUs", s.triggerDelayUs);
+    o.set("frameRate", s.frameRate);
+    o.set("pixelFormat", s.pixelFormat);
+    JsonValue roi;
+    roi.makeObject();
+    roi.set("x", s.roi.x);
+    roi.set("y", s.roi.y);
+    roi.set("w", s.roi.w);
+    roi.set("h", s.roi.h);
+    o.set("roi", roi);
+    o.set("bufferCount", s.bufferCount);
+    o.set("grabTimeoutMs", s.grabTimeoutMs);
+    JsonValue rc;
+    rc.makeObject();
+    rc.set("enabled", s.reconnect.enabled);
+    rc.set("intervalMs", s.reconnect.intervalMs);
+    rc.set("maxCount", s.reconnect.maxCount);
+    o.set("reconnect", rc);
+    return o;
+}
+
+static CameraSettings cameraSettingsFromJson(const JsonValue& o)
+{
+    CameraSettings s;
+    s.exposureUs = o.value("exposureUs").toDouble(10000.0);
+    s.gain = o.value("gain").toDouble(0.0);
+    s.triggerMode = cameraTriggerSettingFromPersist(o.value("triggerMode").toString());
+    s.triggerSource = o.value("triggerSource").toString();
+    s.triggerDelayUs = o.value("triggerDelayUs").toDouble(0.0);
+    s.frameRate = o.value("frameRate").toDouble(0.0);
+    s.pixelFormat = o.value("pixelFormat").toString();
+    const JsonValue roi = o.value("roi");
+    s.roi.x = roi.value("x").toInt(0);
+    s.roi.y = roi.value("y").toInt(0);
+    s.roi.w = roi.value("w").toInt(0);
+    s.roi.h = roi.value("h").toInt(0);
+    s.bufferCount = o.value("bufferCount").toInt(8);
+    s.grabTimeoutMs = o.value("grabTimeoutMs").toInt(5000);
+    const JsonValue rc = o.value("reconnect");
+    s.reconnect.enabled = rc.value("enabled").toBool(true);
+    s.reconnect.intervalMs = rc.value("intervalMs").toInt(2000);
+    s.reconnect.maxCount = rc.value("maxCount").toInt(0);
+    return s;
+}
+
+static JsonValue identityToJson(const DeviceIdentity& idn)
+{
+    JsonValue o;
+    o.makeObject();
+    o.set("vendor", idn.vendor);
+    o.set("model", idn.model);
+    o.set("serialNumber", idn.serialNumber);
+    o.set("transport", deviceTransportToPersist(idn.transport));
+    o.set("address", idn.address);
+    o.set("userDefinedName", idn.userDefinedName);
+    return o;
+}
+
+static DeviceIdentity identityFromJson(const JsonValue& o)
+{
+    DeviceIdentity idn;
+    idn.vendor = o.value("vendor").toString();
+    idn.model = o.value("model").toString();
+    idn.serialNumber = o.value("serialNumber").toString();
+    idn.transport = deviceTransportFromPersist(o.value("transport").toString());
+    idn.address = o.value("address").toString();
+    idn.userDefinedName = o.value("userDefinedName").toString();
+    return idn;
+}
+
+static JsonValue deviceToJson4(const HardwareDevice& d)
+{
+    JsonValue o;
+    o.makeObject();
+    o.set("id", d.id.toString());
+    o.set("name", d.name);
+    o.set("kind", deviceKindToPersist(d.kind));
+    o.set("driverId", d.driverId);
+    o.set("enabled", d.enabled);
+    o.set("autoConnect", d.autoConnect);
+    o.set("note", d.note);
+    o.set("identity", identityToJson(d.identity));
+    if (d.kind == DeviceKind::DeviceCamera) {
+        o.set("settings", cameraSettingsToJson(d.cameraSettings));
+    } else if (d.kind == DeviceKind::DevicePlc) {
+        JsonValue ps;
+        ps.makeObject();
+        ps.set("commChannelId", d.plcSettings.commChannelId);
+        ps.set("slaveId", d.plcSettings.slaveId);
+        o.set("settings", ps);
+    } else if (d.kind == DeviceKind::DeviceLight) {
+        JsonValue ps;
+        ps.makeObject();
+        ps.set("channelCount", d.lightSettings.channelCount);
+        ps.set("triggerMode", d.lightSettings.triggerMode);
+        ps.set("controllerId", d.lightSettings.controllerId);
+        o.set("settings", ps);
+    } else if (d.kind == DeviceKind::DeviceControlCard) {
+        JsonValue ps;
+        ps.makeObject();
+        ps.set("cardIndex", d.ioMotionSettings.cardIndex);
+        ps.set("address", d.ioMotionSettings.address);
+        o.set("settings", ps);
+    }
+    return o;
+}
+
+static HardwareDevice deviceFromJson4(const JsonValue& o)
+{
+    HardwareDevice d;
+    d.id = ObjectId(o.value("id").toString());
+    d.name = o.value("name").toString();
+    {
+        bool kindOk = true;
+        d.kind = deviceKindFromPersist(o.value("kind").toString(), &kindOk);
+        if (!kindOk) {
+            // 未知枚举保留为 Undefined，保存时 persistEnumsOk 会拒绝并提示
+            d.kind = DeviceKind::DeviceKindUndefined;
+        }
+    }
+    d.driverId = o.value("driverId").toString();
+    d.enabled = o.value("enabled").toBool(true);
+    d.autoConnect = o.value("autoConnect").toBool(true);
+    d.note = o.value("note").toString();
+    d.identity = identityFromJson(o.value("identity"));
+    const JsonValue settings = o.value("settings");
+    if (d.kind == DeviceKind::DeviceCamera) {
+        d.cameraBackend = CameraBackend::CameraBackendSdk;
+        d.cameraSettings = cameraSettingsFromJson(settings);
+    } else if (d.kind == DeviceKind::DevicePlc) {
+        d.plcSettings.commChannelId = settings.value("commChannelId").toString();
+        d.plcSettings.slaveId = settings.value("slaveId").toInt(1);
+    } else if (d.kind == DeviceKind::DeviceLight) {
+        d.lightSettings.channelCount = settings.value("channelCount").toInt(1);
+        d.lightSettings.triggerMode = settings.value("triggerMode").toString();
+        d.lightSettings.controllerId = settings.value("controllerId").toString();
+    } else if (d.kind == DeviceKind::DeviceControlCard) {
+        d.ioMotionSettings.cardIndex = settings.value("cardIndex").toInt(0);
+        d.ioMotionSettings.address = settings.value("address").toString();
+    }
+    d.syncParamsFromSettings();
+    return d;
+}
+
+static JsonValue imageSourceToJson(const ImageSourceConfig& s)
+{
+    JsonValue o;
+    o.makeObject();
+    o.set("id", s.id.toString());
+    o.set("name", s.name);
+    o.set("enabled", s.enabled);
+    o.set("sourceKind", imageSourceKindToPersist(s.sourceKind));
+    o.set("folder", s.folder);
+    o.set("loop", s.loop);
+    o.set("sortMode", s.sortMode);
+    JsonValue files;
+    files.makeArray();
+    for (size_t i = 0; i < s.files.size(); ++i) {
+        files.append(s.files[i]);
+    }
+    o.set("files", files);
+    return o;
+}
+
+static ImageSourceConfig imageSourceFromJson(const JsonValue& o)
+{
+    ImageSourceConfig s;
+    s.id = ObjectId(o.value("id").toString());
+    s.name = o.value("name").toString();
+    s.enabled = o.value("enabled").toBool(true);
+    s.sourceKind = imageSourceKindFromPersist(o.value("sourceKind").toString());
+    s.folder = o.value("folder").toString();
+    s.loop = o.value("loop").toBool(true);
+    s.sortMode = o.value("sortMode").toString();
+    if (s.sortMode.empty()) {
+        s.sortMode = "name";
+    }
+    const JsonValue files = o.value("files");
+    for (int i = 0; i < files.size(); ++i) {
+        s.files.push_back(files.at(i).toString());
+    }
+    return s;
+}
+
+static void splitImageLines(const std::string& packed, std::vector<std::string>* out)
+{
+    if (!out) {
+        return;
+    }
+    std::string cur;
+    for (size_t k = 0; k < packed.size(); ++k) {
+        const char c = packed[k];
+        if (c == '\n' || c == '\r') {
+            if (!cur.empty()) {
+                out->push_back(cur);
+                cur.clear();
+            }
+        } else {
+            cur += c;
+        }
+    }
+    if (!cur.empty()) {
+        out->push_back(cur);
+    }
+}
+
+static void migrateInventoryToFormat4(Solution* s)
+{
+    if (!s) {
+        return;
+    }
+    std::vector<HardwareDevice> kept;
+    for (size_t i = 0; i < s->inventory.size(); ++i) {
+        HardwareDevice d = s->inventory[i];
+        if (d.kind == DeviceKind::DeviceCamera && d.cameraBackend == CameraBackend::CameraBackendFile) {
+            d.kind = DeviceKind::DeviceFolder;
+        }
+        d.syncSettingsFromParams();
+        if (d.kind == DeviceKind::DeviceFolder) {
+            ImageSourceConfig src;
+            src.id = d.id;
+            src.name = d.name;
+            src.enabled = d.enabled;
+            src.sourceKind = ImageSourceKind::SourceFolder;
+            src.folder = d.defaultParams.value("folder").toString();
+            if (src.folder.empty()) {
+                src.folder = d.defaultParams.value("file").toString();
+            }
+            src.loop = d.defaultParams.value("loop").toBool(true);
+            s->imageSources.push_back(src);
+            continue;
+        }
+        if (d.kind == DeviceKind::DeviceImage) {
+            ImageSourceConfig src;
+            src.id = d.id;
+            src.name = d.name;
+            src.enabled = d.enabled;
+            src.sourceKind = ImageSourceKind::SourceFileList;
+            splitImageLines(d.defaultParams.value("images").toString(), &src.files);
+            s->imageSources.push_back(src);
+            continue;
+        }
+        if (d.kind == DeviceKind::DeviceCamera) {
+            d.cameraBackend = CameraBackend::CameraBackendSdk;
+            if (d.driverId.empty() && !d.identity.vendor.empty()) {
+                d.driverId = std::string("cam.") + d.identity.vendor;
+            }
+        }
+        d.syncParamsFromSettings();
+        kept.push_back(d);
+    }
+    s->inventory.swap(kept);
+
+    for (size_t si = 0; si < s->stations.size(); ++si) {
+        StationCfg& st = s->stations[si];
+        if (st.resources.empty() && !st.boundDevices.empty()) {
+            for (size_t bi = 0; bi < st.boundDevices.size(); ++bi) {
+                StationResourceBinding rb;
+                rb.targetId = st.boundDevices[bi].deviceId;
+                rb.enabled = st.boundDevices[bi].enabled;
+                const HardwareDevice* d = s->findDevice(rb.targetId);
+                const ImageSourceConfig* img = s->findImageSource(rb.targetId);
+                if (d && d->kind == DeviceKind::DevicePlc) {
+                    rb.role = StationResourceRole::ResourcePlc;
+                } else if (d && d->kind == DeviceKind::DeviceControlCard) {
+                    rb.role = StationResourceRole::ResourceIo;
+                } else if (d && d->kind == DeviceKind::DeviceLight) {
+                    rb.role = StationResourceRole::ResourceLight;
+                } else {
+                    rb.role = StationResourceRole::ResourceCapture;
+                }
+                (void)img;
+                st.resources.push_back(rb);
+            }
+        }
+        st.cameraScope.excludedCameraIds.clear();
+        st.cameraScope.customized = false;
+    }
+}
+
 // 方案可存盘 JSON。saveMeta 为假时不含保存者和时间
 static JsonValue solutionToJson(const Solution& s, bool saveMeta)
 {
     JsonValue root;
     root.makeObject();
-    root.set("format", 3);
+    root.set("format", 4);
     root.set("name", s.name);
     if (saveMeta) {
         JsonValue savedBy;
@@ -1205,21 +1531,25 @@ static JsonValue solutionToJson(const Solution& s, bool saveMeta)
         root.set("platformVersion", VISION_VERSION_STRING);
     }
     root.set("runtimeStationLayout", static_cast<int>(s.runtimeStationLayout));
-    // 设备台账、通信通道、工站、项目组合工具依次写出
-    JsonValue inv;
-    inv.makeArray();
+    // format4：hardware.devices + hardware.imageSources
+    JsonValue hardware;
+    hardware.makeObject();
+    JsonValue devices;
+    devices.makeArray();
     for (int i = 0; i < static_cast<int>(s.inventory.size()); ++i) {
-        const HardwareDevice& d = s.inventory[static_cast<size_t>(i)];
-        JsonValue o;
-        o.makeObject();
-        o.set("id", d.id.toString());
-        o.set("name", d.name);
-        o.set("kind", static_cast<int>(d.kind));
-        o.set("cameraBackend", static_cast<int>(d.cameraBackend));
-        o.set("params", paramsToJson(d.defaultParams));
-        inv.append(o);
+        HardwareDevice d = s.inventory[static_cast<size_t>(i)];
+        d.syncSettingsFromParams();
+        d.syncParamsFromSettings();
+        devices.append(deviceToJson4(d));
     }
-    root.set("inventory", inv);
+    hardware.set("devices", devices);
+    JsonValue imageSources;
+    imageSources.makeArray();
+    for (int i = 0; i < static_cast<int>(s.imageSources.size()); ++i) {
+        imageSources.append(imageSourceToJson(s.imageSources[static_cast<size_t>(i)]));
+    }
+    hardware.set("imageSources", imageSources);
+    root.set("hardware", hardware);
     JsonValue chs;
     chs.makeArray();
     for (int i = 0; i < static_cast<int>(s.commChannels.size()); ++i) {
@@ -1401,6 +1731,14 @@ bool VisionCfgMgr::saveSolution(const Solution& s, std::string* error)
     if (!persistEnumsOk(s, error)) {
         return false;
     }
+    // format4 保存前备份旧文件
+    {
+        std::string oldText;
+        if (readFileUtf8(s.filePath, &oldText) && !oldText.empty()) {
+            const std::string bak = s.filePath + ".bak";
+            writeFileAtomic(bak, oldText);
+        }
+    }
     const JsonValue root = solutionToJson(s, true);
     if (!writeFileAtomic(s.filePath, JsonValue::stringify(root, true))) {
         if (error) {
@@ -1466,7 +1804,7 @@ bool VisionCfgMgr::loadSolution(const std::string& path, Solution* s, std::strin
         return false;
     }
     const int format = root.value("format").toInt(1);
-    if (format > 3) {
+    if (format > 4) {
         if (error) {
             *error = std::string(Translate::tr("方案文件版本更高，请升级软件"));
         }
@@ -1480,37 +1818,51 @@ bool VisionCfgMgr::loadSolution(const std::string& path, Solution* s, std::strin
     s->lastSavedAt = root.value("lastSavedAt").toString();
     s->platformVersion = root.value("platformVersion").toString();
     s->runtimeStationLayout = runtimeStationLayoutFromInt(root.value("runtimeStationLayout").toInt(0));
-    // 设备台账：format 1 的旧种类整型需迁移；文件源相机统一归为文件夹设备
+    // 设备台账 / 仿真图源
     s->inventory.clear();
-    const JsonValue inv = root.value("inventory");
-    for (int i = 0; i < inv.size(); ++i) {
-        const JsonValue o = inv.at(i);
-        HardwareDevice d;
-        d.id = ObjectId(o.value("id").toString());
-        d.name = o.value("name").toString();
-        const int kindInt = o.value("kind").toInt();
-        if (format < 2) {
-            migrateLegacyDeviceKind(kindInt, &d.kind, &d.cameraBackend);
-        } else {
-            if (kindInt < 0 || kindInt >= static_cast<int>(DeviceKind::DeviceKindMax)) {
-                d.kind = DeviceKind::DeviceKindUndefined;
+    s->imageSources.clear();
+    if (format >= 4 && root.contains("hardware")) {
+        const JsonValue hardware = root.value("hardware");
+        const JsonValue devices = hardware.value("devices");
+        for (int i = 0; i < devices.size(); ++i) {
+            s->inventory.push_back(deviceFromJson4(devices.at(i)));
+        }
+        const JsonValue imageSources = hardware.value("imageSources");
+        for (int i = 0; i < imageSources.size(); ++i) {
+            s->imageSources.push_back(imageSourceFromJson(imageSources.at(i)));
+        }
+    } else {
+        const JsonValue inv = root.value("inventory");
+        for (int i = 0; i < inv.size(); ++i) {
+            const JsonValue o = inv.at(i);
+            HardwareDevice d;
+            d.id = ObjectId(o.value("id").toString());
+            d.name = o.value("name").toString();
+            const int kindInt = o.value("kind").toInt();
+            if (format < 2) {
+                migrateLegacyDeviceKind(kindInt, &d.kind, &d.cameraBackend);
             } else {
-                d.kind = static_cast<DeviceKind>(kindInt);
-            }
-            if (o.contains("cameraBackend")) {
-                const int back = o.value("cameraBackend").toInt(-1);
-                if (back == static_cast<int>(CameraBackend::CameraBackendFile) || back == static_cast<int>(CameraBackend::CameraBackendSdk)) {
-                    d.cameraBackend = static_cast<CameraBackend>(back);
+                if (kindInt < 0 || kindInt >= static_cast<int>(DeviceKind::DeviceKindMax)) {
+                    d.kind = DeviceKind::DeviceKindUndefined;
                 } else {
-                    d.cameraBackend = CameraBackend::CameraBackendUndefined;
+                    d.kind = static_cast<DeviceKind>(kindInt);
+                }
+                if (o.contains("cameraBackend")) {
+                    const int back = o.value("cameraBackend").toInt(-1);
+                    if (back == static_cast<int>(CameraBackend::CameraBackendFile) || back == static_cast<int>(CameraBackend::CameraBackendSdk)) {
+                        d.cameraBackend = static_cast<CameraBackend>(back);
+                    } else {
+                        d.cameraBackend = CameraBackend::CameraBackendUndefined;
+                    }
+                }
+                if (d.kind == DeviceKind::DeviceCamera && d.cameraBackend == CameraBackend::CameraBackendFile) {
+                    d.kind = DeviceKind::DeviceFolder;
                 }
             }
-            if (d.kind == DeviceKind::DeviceCamera && d.cameraBackend == CameraBackend::CameraBackendFile) {
-                d.kind = DeviceKind::DeviceFolder;
-            }
+            d.defaultParams = paramsFromJson(o.value("params"));
+            d.syncSettingsFromParams();
+            s->inventory.push_back(d);
         }
-        d.defaultParams = paramsFromJson(o.value("params"));
-        s->inventory.push_back(d);
     }
     s->commChannels.clear();
     const JsonValue chs = root.value("commChannels");
@@ -1535,6 +1887,9 @@ bool VisionCfgMgr::loadSolution(const std::string& path, Solution* s, std::strin
             st.commChannelId.clear();
         }
         s->stations.push_back(st);
+    }
+    if (format < 4) {
+        migrateInventoryToFormat4(s);
     }
     s->composites.clear();
     const JsonValue comps = root.value("composites");
@@ -1743,6 +2098,131 @@ AppSettings VisionCfgMgr::loadSettings()
     AppSettings s;
     loadSettings(&s, 0);
     return s;
+}
+
+
+bool VisionCfgMgr::exportHardware(const Solution& s, const std::string& path, std::string* error)
+{
+    JsonValue root;
+    root.makeObject();
+    root.set("format", 4);
+    root.set("kind", "hardware");
+    JsonValue hardware;
+    hardware.makeObject();
+    JsonValue devices;
+    devices.makeArray();
+    for (int i = 0; i < static_cast<int>(s.inventory.size()); ++i) {
+        HardwareDevice d = s.inventory[static_cast<size_t>(i)];
+        d.syncSettingsFromParams();
+        d.syncParamsFromSettings();
+        devices.append(deviceToJson4(d));
+    }
+    hardware.set("devices", devices);
+    JsonValue imageSources;
+    imageSources.makeArray();
+    for (int i = 0; i < static_cast<int>(s.imageSources.size()); ++i) {
+        imageSources.append(imageSourceToJson(s.imageSources[static_cast<size_t>(i)]));
+    }
+    hardware.set("imageSources", imageSources);
+    root.set("hardware", hardware);
+    const std::string text = JsonValue::stringify(root, true);
+    if (!writeFileAtomic(path, text)) {
+        if (error) {
+            *error = Translate::tr("写入失败");
+        }
+        return false;
+    }
+    return true;
+}
+
+bool VisionCfgMgr::importHardware(Solution* s, const std::string& path, std::string* error)
+{
+    if (!s) {
+        if (error) {
+            *error = Translate::tr("方案无效");
+        }
+        return false;
+    }
+    std::string text;
+    if (!readFileUtf8(path, &text)) {
+        if (error) {
+            *error = Translate::tr("读取失败");
+        }
+        return false;
+    }
+    std::string parseErr;
+    const JsonValue root = JsonValue::parse(text, &parseErr);
+    if (!parseErr.empty() || !root.isObject()) {
+        if (error) {
+            *error = parseErr.empty() ? Translate::tr("JSON 无效") : parseErr;
+        }
+        return false;
+    }
+    const JsonValue hardware = root.value("hardware");
+    if (!hardware.isObject()) {
+        if (error) {
+            *error = Translate::tr("缺少 hardware 节点");
+        }
+        return false;
+    }
+    HardwareConfigStore store(s);
+    const JsonValue devices = hardware.value("devices");
+    int addedDevices = 0;
+    for (int i = 0; i < devices.size(); ++i) {
+        HardwareDevice d = deviceFromJson4(devices.at(i));
+        if (d.name.empty()) {
+            d.name = "Device";
+        }
+        const ObjectId fileId = d.id;
+        if (fileId.isNull() || store.findDevice(fileId) || store.findImageSource(fileId)) {
+            d.id = ObjectId::create();
+        }
+        if (d.kind == DeviceKind::DeviceCamera && !d.identity.serialNumber.empty()) {
+            bool serialTaken = false;
+            for (size_t k = 0; k < s->inventory.size(); ++k) {
+                const HardwareDevice& ex = s->inventory[k];
+                if (ex.kind == DeviceKind::DeviceCamera
+                    && ex.identity.serialNumber == d.identity.serialNumber
+                    && ex.identity.vendor == d.identity.vendor) {
+                    serialTaken = true;
+                    break;
+                }
+            }
+            if (serialTaken) {
+                d.identity.serialNumber.clear();
+            }
+        }
+        d.name = store.makeUniqueName(d.name);
+        std::string addErr;
+        if (store.addDevice(d, &addErr)) {
+            ++addedDevices;
+        }
+    }
+    const JsonValue imageSources = hardware.value("imageSources");
+    int addedSources = 0;
+    for (int i = 0; i < imageSources.size(); ++i) {
+        ImageSourceConfig src = imageSourceFromJson(imageSources.at(i));
+        if (src.name.empty()) {
+            src.name = "ImageSource";
+        }
+        const ObjectId fileId = src.id;
+        if (fileId.isNull() || store.findDevice(fileId) || store.findImageSource(fileId)) {
+            src.id = ObjectId::create();
+        }
+        src.name = store.makeUniqueName(src.name);
+        std::string addErr;
+        if (store.addImageSource(src, &addErr)) {
+            ++addedSources;
+        }
+    }
+    if (addedDevices == 0 && addedSources == 0) {
+        if (error) {
+            *error = Translate::tr("未导入任何设备或图源");
+        }
+        return false;
+    }
+    s->dirty = true;
+    return true;
 }
 
 JsonValue compositeExportJob(const JobCfg& j)

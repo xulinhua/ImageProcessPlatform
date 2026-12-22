@@ -30,6 +30,8 @@ call "%~dp0run_moc.bat" "%SLN%VisionUi\dialog\StationDlg.h" "%INTDIR%moc_Station
 if errorlevel 1 exit /b 1
 call "%~dp0run_moc.bat" "%SLN%VisionUi\dialog\DeviceMgrDlg.h" "%INTDIR%moc_DeviceMgrDlg.cpp" "%MOC%" %I% %D%
 if errorlevel 1 exit /b 1
+call "%~dp0run_moc.bat" "%SLN%VisionUi\dialog\AddDeviceDlg.h" "%INTDIR%moc_AddDeviceDlg.cpp" "%MOC%" %I% %D%
+if errorlevel 1 exit /b 1
 call "%~dp0run_moc.bat" "%SLN%VisionUi\dialog\DeviceDlg.h" "%INTDIR%moc_DeviceDlg.cpp" "%MOC%" %I% %D%
 if errorlevel 1 exit /b 1
 call "%~dp0run_moc.bat" "%SLN%VisionUi\dialog\CommMgrDlg.h" "%INTDIR%moc_CommMgrDlg.cpp" "%MOC%" %I% %D%

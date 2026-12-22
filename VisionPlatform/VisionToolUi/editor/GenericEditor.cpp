@@ -285,15 +285,25 @@ private:
             if (m_sol) {
                 for (int i = 0; i < static_cast<int>(m_sol->inventory.size()); ++i) {
                     const HardwareDevice& d = m_sol->inventory[static_cast<size_t>(i)];
-                    if ((m_tool->type == ToolType::Acquire || m_tool->type == ToolType::Calib)
-                        && d.kind != DeviceKind::DeviceCamera && d.kind != DeviceKind::DeviceFolder && d.kind != DeviceKind::DeviceImage) {
-                        continue;
+                    if (m_tool->type == ToolType::Acquire || m_tool->type == ToolType::Calib) {
+                        if (d.kind != DeviceKind::DeviceCamera
+                            && d.kind != DeviceKind::DeviceFolder
+                            && d.kind != DeviceKind::DeviceImage) {
+                            continue;
+                        }
                     }
                     QString label = qs(d.name);
                     if (m_tool->type == ToolType::Acquire) {
                         label += QLatin1String(" [") + QString::fromUtf8(deviceKindTitle(d.kind).c_str()) + QLatin1Char(']');
                     }
                     box->addItem(label, qs(d.id));
+                }
+                if (m_tool->type == ToolType::Acquire || m_tool->type == ToolType::Calib) {
+                    for (int i = 0; i < static_cast<int>(m_sol->imageSources.size()); ++i) {
+                        const ImageSourceConfig& s = m_sol->imageSources[static_cast<size_t>(i)];
+                        QString label = qs(s.name) + T(" [仿真图源]");
+                        box->addItem(label, qs(s.id));
+                    }
                 }
             }
             const QString curDev = qs(m_tool->deviceId);

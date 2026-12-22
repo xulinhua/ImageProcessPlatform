@@ -18,6 +18,7 @@ class QLineEdit;
 class QCheckBox;
 class QComboBox;
 class QTableWidget;
+class QTableWidgetItem;
 class QSpinBox;
 class QListWidget;
 class QCloseEvent;
@@ -29,7 +30,7 @@ struct Solution;
 
 /**
  * @class StationDlg
- * @brief 单工站配置：名称、编号、编排、超时、绑定设备、JobCfg 列表
+ * @brief 单工站配置：名称、编号、编排、超时、可用相机、JobCfg 列表
  */
 class VISION_UI_API StationDlg : public QDialog {
     Q_OBJECT
@@ -60,6 +61,8 @@ private slots:
     void onOpenJob();
     /** @brief 切换当前流程使能 */
     void onToggleJobEnabled();
+    /** @brief 可用相机勾选变化（取消前确认引用） */
+    void onCameraItemChanged(QTableWidgetItem* item);
 
 protected:
     /** @brief 取消关闭前确认 */
@@ -95,7 +98,7 @@ private:
     QComboBox* m_schedule;   ///< 串行/并行执行
     QSpinBox* m_timeout;      ///< 默认超时 ms
     QTableWidget* m_jobs;    ///< 本工站 JobCfg 表
-    QListWidget* m_devices;   ///< 绑定设备勾选
+    QTableWidget* m_cameras;  ///< 可用相机勾选表
 };
 
 }

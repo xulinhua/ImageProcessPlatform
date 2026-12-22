@@ -7,6 +7,9 @@
  */
 
 #include "JobDlg.h"
+#include "HardwareConfigStore.h"
+#include "Solution.h"
+#include "StationCfg.h"
 #include "DraftRegistry.h"
 #include "Job.h"
 #include "JobCanvas.h"
@@ -67,6 +70,21 @@
 #include <QWidget>
 
 namespace Vision {
+
+namespace {
+ObjectId firstAllowedCameraId(Solution* sol, StationCfg* st)
+{
+    if (!sol || !st) {
+        return ObjectId();
+    }
+    HardwareConfigStore store(sol);
+    const std::vector<ObjectId> cams = store.allowedCamerasForStation(*st);
+    if (!cams.empty()) {
+        return cams[0];
+    }
+    return ObjectId();
+}
+}
 
 enum class JobToolListRole {
     ToolListId = Qt::UserRole,           ///< 节点 id
@@ -1047,10 +1065,12 @@ void JobDlg::onAdd()
     }
     // 新工具绑定工站第一台设备
     ObjectId dev;
-    for (int i = 0; i < m_sol->stations.size(); ++i) {
-        for (int j = 0; j < m_sol->stations[i].jobs.size(); ++j) {
-            if (m_sol->stations[i].jobs[j].id == job->id && !m_sol->stations[i].boundDevices.empty()) {
-                dev = m_sol->stations[i].boundDevices[0].deviceId;
+    if (ss(tn) == "camera.acquire") {
+        for (int i = 0; i < static_cast<int>(m_sol->stations.size()); ++i) {
+            for (int j = 0; j < static_cast<int>(m_sol->stations[static_cast<size_t>(i)].jobs.size()); ++j) {
+                if (m_sol->stations[static_cast<size_t>(i)].jobs[static_cast<size_t>(j)].id == job->id) {
+                    dev = firstAllowedCameraId(m_sol, &m_sol->stations[static_cast<size_t>(i)]);
+                }
             }
         }
     }

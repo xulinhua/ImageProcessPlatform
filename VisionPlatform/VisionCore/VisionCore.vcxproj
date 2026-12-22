@@ -86,6 +86,9 @@
     <ClCompile Include="composite\CompositeAccess.cpp" />
     <ClCompile Include="station\Station.cpp" />
     <ClCompile Include="device\DeviceControl.cpp" />
+    <ClCompile Include="device\HardwareRuntime.cpp" />
+    <ClCompile Include="device\HardwareConfigStore.cpp" />
+    <ClCompile Include="device\HardwareDevice.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="solution\Solution.h" />
@@ -93,6 +96,8 @@
     <ClInclude Include="var\VarStore.h" />
     <ClInclude Include="ui\UiPage.h" />
     <ClInclude Include="device\HardwareDevice.h" />
+    <ClInclude Include="device\HardwareRuntime.h" />
+    <ClInclude Include="device\HardwareConfigStore.h" />
     <ClInclude Include="solution\AppMode.h" />
     <ClInclude Include="station\StationEnums.h" />
     <ClInclude Include="device\DeviceControl.h" />
