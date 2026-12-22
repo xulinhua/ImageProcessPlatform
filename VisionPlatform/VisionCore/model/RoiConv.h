@@ -1,6 +1,6 @@
 /**
  * @file RoiConv.h
- * @brief ROI 涓?Drawing 浜掕浆锛氳鍙疯В鏋愩€佺绫诲悕銆佹槑缁嗕笌鏍囨敞閿氱偣
+ * @brief ROI 与 Drawing 互转：行号解析、种类名、明细与标注锚点
  * @author Hoson
  *
  * @copyright Copyright (c) 2026 Hoson. All rights reserved.
